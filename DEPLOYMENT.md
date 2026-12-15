@@ -105,28 +105,47 @@ Run these steps **before** pushing to GitHub:
 
 ---
 
-## 4. Post-Deployment Verification Checklist
+## 4. Post-Deployment Verification Checklist (Detailed)
 
-Run through these checks right after deploying:
+Run through these 4 checks right after deploying so you know every layer (frontend, Cloudflare Worker, GitHub Actions, and self-auditing ledger) is actually working in production:
 
-- **1. Verify Static Assets & UI:**
-  - Open `https://likelygold.<your-subdomain>.workers.dev` on desktop and mobile.
-  - Confirm the **LikelyGold** splash animation plays smoothly and reveals the hero card.
-  - Toggle **Dark ↔ Light mode** (confirm radial reveal transition and readable contrast).
-  - Toggle `24K / 22K / 18K`, `10g / 1g`, and `With 3% GST / Base Rate`.
-  - Switch `Tomorrow` → `7 Days` and confirm the **"Heads Up: 7-Day Predictions May Be Wrong"** warning banner + both SVG charts render cleanly.
-  - Test **"Will It Hit My Price?"** with a chip (`+1%`) and confirm the ~0.8s simulation state appears before displaying the percentage odds.
-- **2. Verify Active Edge Worker (`GET /api/live-rate`):**
-  - Open `https://likelygold.<your-subdomain>.workers.dev/api/live-rate`.
-  - Confirm HTTP `200` JSON with `xau_usd`, `usd_inr`, `updated_at_utc`, and `rates`.
-  - Confirm the UI header shows the green pulsing **`Live · <time> IST`** badge (instead of `Snapshot`).
-- **3. Verify Automated GitHub Pipeline End-to-End:**
-  - Go to **GitHub → Actions → Update Gold Forecast & News → Run workflow**.
-  - Wait ~2–4 minutes for completion; verify a new `"chore: update forecast, news, and ledger [skip ci]"` commit lands on `main`.
-  - Verify Cloudflare automatically rebuilds and updates the site timestamp (`generated_at_utc`).
-  - Run **Weekly Backtest & Self-Audit → Run workflow** once to confirm [reports/weekly_audit.md](reports/weekly_audit.md) builds cleanly in CI.
-- **4. Verify Accuracy Ledger Backfill (Next Day):**
-  - After tomorrow's run, inspect [data/ledger.jsonl](data/ledger.jsonl) and `/data/scorecard.json` to confirm yesterday's prediction resolved (`resolved: true`) and updated the footer's 30-day track record.
+- **1. Verify Static Assets, Branding & Responsive UI:**
+  - Open `https://likelygold.<your-subdomain>.workers.dev` on both desktop and mobile (or browser DevTools mobile emulation) and confirm there are no `404` or console errors.
+  - **Splash & Branding:** Confirm the **LikelyGold** bullion-cone splash animation plays for ~1 second and smoothly fades into the main dashboard with zero layout jump, and verify the browser tab displays the **LikelyGold** favicon.
+  - **Dark ↔ Light Theme Toggle:** Click the Sun/Moon icon in the top-right bar; confirm the radial circular reveal transitions cleanly from dark obsidian to light stone and back, and persists across page refresh (`localStorage`).
+  - **Parity Toggles:** Switch `24K → 22K → 18K`, `10g → 1g`, and `With 3% GST → Base Rate`. Confirm the hero rupee figure tweens smoothly, `22K ≈ 91.6%` of `24K`, `18K = 75%` of `24K`, and removing GST drops the rate by `~2.91%` (`1 / 1.03`).
+  - **7-Day Outlook & Charts:** Click **`7 Days`** on the hero card; confirm the rose warning banner (**"Heads Up: 7-Day Predictions May Be Wrong"**) appears, the **7-Day Outlook Cone** SVG updates when hovering/tapping `Now` / `D1`–`D7`, and the **Where 7-Day Prices Cluster Most** curve updates below it.
+  - **Target-Price Simulator:** Under **"Will It Hit My Price?"**, tap `+1%` (or enter a custom `₹` amount and click **Check Odds**). Confirm it pauses in the **"Simulating"** equalizer state (~0.8s: *"Checking recent swings…"* → *"Testing thousands of price paths…"*) before revealing the `%` result.
+  - **News Tabs & Plain English:** Switch between **India** and **Global** tabs in **Today's Gold News** and confirm 3–4 clickable headlines appear per tab with plain-English tags (`May Push Up`, `May Pull Down`, `Neutral`) and zero statistical jargon.
+
+- **2. Verify Active Edge Worker (`GET /api/live-rate`) & Caching:**
+  - Open `https://likelygold.<your-subdomain>.workers.dev/api/live-rate` directly in your browser (or `curl -i`).
+  - **Expected Result:** HTTP `200 OK`, `Content-Type: application/json`, and `Cache-Control: public, max-age=180` containing:
+    - `xau_usd` + `xau_source` (normally `"gold-api"`, or `"twelvedata"` fallback)
+    - `usd_inr` + `fx_source` (normally `"twelvedata"`, or `"frankfurter"` fallback if `TWELVE_DATA_API_KEY` wasn't set or hit rate limits)
+    - `updated_at_utc` + `rates` (`with_gst` and `without_gst` for `24K`, `22K`, `18K`)
+  - **Verify UI Live Sync:** Refresh the main site and look at the top-right status pill — it should show a green pulsing **`Live · <time> IST`** badge (instead of `Snapshot`).
+  - **If it shows `Snapshot` or `/api/live-rate` returns `503`:**
+    - Check **Cloudflare Dashboard → Workers & Pages → `likelygold` → Logs (Real-time Logs)** while refreshing `/api/live-rate`.
+    - Re-run `npx wrangler secret put TWELVE_DATA_API_KEY` inside `web/` if Twelve Data failed auth.
+
+- **3. Verify Automated GitHub Actions → Cloudflare Rebuild Pipeline:**
+  - Open your public GitHub repo → **Actions → `Update Gold Forecast & News` → Run workflow** (`main` branch).
+  - **What happens inside CI (~2–4 minutes):**
+    1. Python 3.13 installs `engine/requirements.txt` and runs `python engine/run_pipeline.py`.
+    2. It syncs `data/market_cache.parquet`, fetches live quotes + RSS news, runs 1 Gemini API call for `web/public/data/news.json`, and writes `web/public/data/latest.json`, `web/public/data/scorecard.json`, and `data/ledger.jsonl`.
+    3. `github-actions[bot]` commits and pushes `"chore: update forecast, news, and ledger [skip ci]"` to `main`.
+  - **Verify Auto-Deploy Triggered:**
+    - Check **Cloudflare Dashboard → Workers & Pages → `likelygold` → Deployments** (or GitHub Actions deploy job) to confirm a new build started right after that bot commit and succeeded.
+    - Visit `https://likelygold.<your-subdomain>.workers.dev/data/news.json` and check `generated_at_utc` matches the new run and `ai_summarized: true` (if `ai_summarized: false`, double-check `GEMINI_API_KEY` in GitHub Secrets).
+  - **Verify Weekly Audit Workflow:**
+    - Trigger **Actions → `Weekly Backtest & Self-Audit` → Run workflow** once and verify [reports/weekly_audit.md](reports/weekly_audit.md) updates cleanly with the single-variable ablation table without modifying `engine/config/constants.py`.
+
+- **4. Verify Self-Auditing Ledger Backfill (After 24 Hours):**
+  - Wait until after the next trading day's scheduled run (e.g., `12:30 PM` or `5:30 PM IST` the following day).
+  - Open [data/ledger.jsonl](data/ledger.jsonl) on GitHub: the prior day's entry should flip from `"resolved": false` to `"resolved": true`, recording `actual_24k_10g`, `error_inr_10g`, `hit_likely`, `hit_safe`, and `conformal_state_after`.
+  - Visit `/data/scorecard.json` and check the **footer** on the live website — `resolved_days` should increment and display `"X of Y days landed inside our Likely Range"`.
+  - **If `resolved_days` stays `0` after 2 trading days:** Check the `Update Gold Forecast & News` Actions log for `yfinance` / `Twelve Data` fetch errors so you know `data/market_cache.parquet` is advancing with new dates.
 
 ---
 
