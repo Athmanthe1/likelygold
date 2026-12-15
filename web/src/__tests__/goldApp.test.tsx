@@ -1,0 +1,313 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "../App";
+import {
+  buildDistributionCurve,
+  buildSevenDayFanSeries,
+  computeTargetOdds,
+  formatInr,
+  interpolateCdfProbability,
+  reanchorPriceBands,
+} from "../lib/goldMath";
+import type { GoldNewsPayload, LatestForecast, ScorecardPayload } from "../types/gold";
+// @ts-expect-error Worker JS module export tested directly
+import { calculateRateTable } from "../../worker/index.js";
+
+const BANNED_JARGON = [
+  "gjr-garch",
+  "garch",
+  "conformal",
+  "quantile",
+  "winkler",
+  "fhs",
+  "log-return",
+  "std dev",
+  "inav",
+  "heteroskedasticity",
+  "variance",
+  "ablation",
+  "ewma",
+];
+
+function makeLinearCdf(spanHalf = 0.02): number[] {
+  return Array.from({ length: 101 }, (_, i) => -spanHalf + (2 * spanHalf * i) / 100);
+}
+
+const SAMPLE_RATES = {
+  with_gst: {
+    "24K": { "10g": 128487, "1g": 12848.7 },
+    "22K": { "10g": 117694, "1g": 11769.4 },
+    "18K": { "10g": 96365, "1g": 9636.5 },
+  },
+  without_gst: {
+    "24K": { "10g": 124745, "1g": 12474.5 },
+    "22K": { "10g": 114266, "1g": 11426.6 },
+    "18K": { "10g": 93559, "1g": 9355.9 },
+  },
+};
+
+const BANDS_1D = {
+  safe_low: -0.015,
+  likely_low: -0.008,
+  median: 0.0,
+  likely_high: 0.012,
+  safe_high: 0.018,
+};
+
+const BANDS_7D = {
+  safe_low: -0.048,
+  likely_low: -0.028,
+  median: 0.003,
+  likely_high: 0.036,
+  safe_high: 0.054,
+};
+
+const SAMPLE_LATEST: LatestForecast = {
+  schema_version: "1.0",
+  generated_at_utc: "2026-12-14T18:08:27+00:00",
+  ui_labels: { likely_band: "Likely Range", safe_band: "Safe Outer Range" },
+  spot_context: {
+    xau_usd: 3661.74,
+    xau_source: "gold-api",
+    usd_inr: 92.14,
+    fx_source: "twelvedata",
+    overnight_global_shift_pct: -1.8,
+    gst_rate: 0.03,
+    ibja_reference_24k_10g: 125780,
+    ibja_source: "ibja",
+    spot_divergence_warning: null,
+  },
+  rates: SAMPLE_RATES,
+  market_mood: "Calm Market",
+  event_alert: null,
+  takeaway: "Gold markets look steady right now.",
+  horizons: {
+    "1d": {
+      label: "Tomorrow",
+      bands_pct: BANDS_1D,
+      cdf_101: makeLinearCdf(0.02),
+      price_bands: reanchorPriceBands(SAMPLE_RATES, BANDS_1D),
+    },
+    "7d": {
+      label: "7 Days",
+      bands_pct: BANDS_7D,
+      cdf_101: makeLinearCdf(0.06),
+      price_bands: reanchorPriceBands(SAMPLE_RATES, BANDS_7D),
+    },
+  },
+};
+
+const SAMPLE_NEWS: GoldNewsPayload = {
+  schema_version: "1.0",
+  generated_at_utc: "2026-12-14T18:23:01+00:00",
+  ai_summarized: true,
+  surprise_shock_alert: null,
+  daily_news_takeaway: "Dollar strength is weighing on gold today.",
+  india: [
+    {
+      headline: "Gold ETF inflows in India surged",
+      source: "Kitco",
+      url: "https://example.com/in1",
+      published_at: "2026-12-14T16:00:00+00:00",
+      impact_summary: "Strong domestic ETF buying supports Indian bullion.",
+      sentiment_label: "May Push Up",
+    },
+  ],
+  global: [
+    {
+      headline: "US Dollar rally pressures global gold",
+      source: "FXStreet",
+      url: "https://example.com/gl1",
+      published_at: "2026-12-14T16:30:00+00:00",
+      impact_summary: "A stronger dollar pulls international gold lower.",
+      sentiment_label: "May Pull Down",
+    },
+  ],
+};
+
+const SAMPLE_SCORECARD: ScorecardPayload = {
+  schema_version: "1.0",
+  updated_at_utc: "2026-12-14T18:08:27+00:00",
+  title: "Accuracy Track Record (Last 30 Days)",
+  window_days: 30,
+  resolved_days: 0,
+  likely_hits: 0,
+  safe_hits: 0,
+  likely_accuracy_pct: null,
+  safe_accuracy_pct: null,
+  avg_error_inr_10g: null,
+  summary_text: "Tracking started today",
+};
+
+describe("India Gold Forecast utilities & worker math", () => {
+  it("formats Indian rupee amounts with lakh/crore comma grouping", () => {
+    expect(formatInr(128487)).toBe("₹1,28,487");
+    expect(formatInr(12848.72, true)).toBe("₹12,848.72");
+  });
+
+  it("computes smooth CDF interpolation and target-price odds above & below current rate", () => {
+    const cdf = makeLinearCdf(0.02);
+    expect(interpolateCdfProbability(cdf, 0)).toBeCloseTo(0.5, 4);
+
+    // Below current rate -> drop probability
+    const dropOdds = computeTargetOdds(99_000, 100_000, cdf, "1d");
+    expect(dropOdds.direction).toBe("drop");
+    expect(dropOdds.probabilityPct).toBe(25);
+    expect(dropOdds.strengthLabel).toBe("Possible");
+    expect(dropOdds.message).toBe("25% chance it drops to ₹99,000 or lower tomorrow");
+
+    // Above current rate -> rise probability over 7 days
+    const riseOdds = computeTargetOdds(101_000, 100_000, cdf, "7d");
+    expect(riseOdds.direction).toBe("rise");
+    expect(riseOdds.probabilityPct).toBe(25);
+    expect(riseOdds.message).toBe("25% chance it rises to ₹1,01,000 or higher within 7 days");
+  });
+
+  it("builds 7-day fan cone and distribution curve from real forecast arrays", () => {
+    const band1d = SAMPLE_LATEST.horizons["1d"].price_bands.with_gst["24K"]["10g"];
+    const band7d = SAMPLE_LATEST.horizons["7d"]!.price_bands.with_gst["24K"]["10g"];
+    const fan = buildSevenDayFanSeries(128487, band1d, band7d);
+
+    expect(fan).toHaveLength(8);
+    expect(fan[0].likelyLow).toBe(128487);
+    expect(fan[1].likelyLow).toBe(band1d.likely_low);
+    expect(fan[7].safeHigh).toBe(band7d.safe_high);
+
+    const curve = buildDistributionCurve(128487, SAMPLE_LATEST.horizons["1d"].cdf_101, 20);
+    expect(curve).toHaveLength(20);
+    expect(Math.max(...curve.map((c) => c.density))).toBeCloseTo(1, 4);
+  });
+
+  it("computes deterministic purity, unit, and GST ratios in edge worker", () => {
+    const table = calculateRateTable(3600, 90);
+    const p24Gst = table.with_gst["24K"]["10g"];
+    const p24Base = table.without_gst["24K"]["10g"];
+    const p22Gst = table.with_gst["22K"]["10g"];
+    const p18Gst = table.with_gst["18K"]["10g"];
+
+    expect(p24Gst / p24Base).toBeCloseTo(1.03, 2);
+    expect(p22Gst / p24Gst).toBeCloseTo(0.916, 2);
+    expect(p18Gst / p24Gst).toBeCloseTo(0.75, 2);
+    expect(table.with_gst["24K"]["1g"]).toBeCloseTo(p24Gst / 10, 1);
+  });
+});
+
+describe("App integration, 7-day charts, simulated odds, theme toggle, and jargon guard", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage?.clear?.();
+  });
+
+  function stubFetch(withLive = false) {
+    const liveRates = calculateRateTable(3700, 92.5);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/data/latest.json")) {
+          return new Response(JSON.stringify(SAMPLE_LATEST), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        if (url.includes("/data/news.json")) {
+          return new Response(JSON.stringify(SAMPLE_NEWS), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        if (url.includes("/data/scorecard.json")) {
+          return new Response(JSON.stringify(SAMPLE_SCORECARD), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        if (withLive && url.includes("/api/live-rate")) {
+          return new Response(
+            JSON.stringify({
+              xau_usd: 3700,
+              xau_source: "gold-api",
+              usd_inr: 92.5,
+              fx_source: "frankfurter",
+              updated_at_utc: "2026-12-14T18:35:00+00:00",
+              rates: liveRates,
+            }),
+            { status: 200, headers: { "content-type": "application/json" } }
+          );
+        }
+        return new Response("Not Found", { status: 404 });
+      })
+    );
+    return liveRates;
+  }
+
+  it("switches purity/GST/news/theme, opens 7-day chart with warning, simulates odds, and contains zero banned jargon", async () => {
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    stubFetch(false);
+
+    const { container } = render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText("₹1,28,487")).toBeInTheDocument();
+    });
+
+    expect(screen.getAllByText(/Likely/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Snapshot ·/)).toBeInTheDocument();
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+
+    // Default dark mode -> toggle to light mode -> toggle back to dark mode
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Switch to light mode/i }));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: /Switch to dark mode/i }));
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    // Toggle purity 22K and Base Rate (hero price tweens smoothly)
+    fireEvent.click(screen.getByRole("button", { name: "22K" }));
+    await waitFor(() => {
+      expect(screen.getByText("₹1,17,694")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Base Rate" }));
+    await waitFor(() => {
+      expect(screen.getByText("₹1,14,266")).toBeInTheDocument();
+    });
+
+    // Switch to 7 Days view -> verify warning banner and 7-day SVG fan chart appear
+    fireEvent.click(screen.getAllByRole("button", { name: "7 Days" })[0]);
+    expect(screen.getByText(/Heads Up: 7-Day Predictions May Be Wrong/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /7-day gold price range chart/i })).toBeInTheDocument();
+
+    // Trigger target-odds simulation via +1% chip -> verifies Simulating state then settles
+    fireEvent.click(screen.getByRole("button", { name: /\+1%/ }));
+    expect(screen.getByText(/Simulating/i)).toBeInTheDocument();
+    await waitFor(
+      () => {
+        expect(screen.queryByText(/Simulating/i)).not.toBeInTheDocument();
+      },
+      { timeout: 2000 }
+    );
+    expect(screen.getByText(/chance it rises/i)).toBeInTheDocument();
+
+    // Switch news tab India -> Global
+    expect(screen.getByText("Gold ETF inflows in India surged")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Global" }));
+    expect(screen.getByText("US Dollar rally pressures global gold")).toBeInTheDocument();
+
+    // Strict UI Jargon Guard
+    const renderedText = (container.textContent ?? "").toLowerCase();
+    for (const term of BANNED_JARGON) {
+      expect(renderedText).not.toContain(term);
+    }
+  });
+
+  it("re-anchors tomorrow and 7-day bands and displays Live badge when /api/live-rate returns 200", async () => {
+    const liveRates = stubFetch(true);
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText(/Live ·/)).toBeInTheDocument();
+    });
+    expect(screen.getByText(formatInr(liveRates.with_gst["24K"]["10g"]))).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,234 @@
+"""Unit tests for Milestone 2 quant models, zero look-ahead alignment, conformal math, and schemas."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from engine.conformal import AdaptiveConformalCalibrator, blend_and_calibrate
+from engine.model_garch import compute_clock_lag_scale, forecast_garch_fhs
+from engine.model_lgbm import (
+    build_features_and_targets,
+    enforce_quantile_order,
+    quantiles_to_cdf_101,
+)
+from engine.run_pipeline import (
+    backfill_ledger,
+    build_scorecard,
+    run_pipeline,
+    validate_latest_schema,
+    validate_scorecard_schema,
+)
+
+
+def _make_synthetic_panel(n_days: int = 160) -> pd.DataFrame:
+    rng = np.random.default_rng(123)
+    dates = pd.bdate_range("2026-01-01", periods=n_days, tz="UTC")
+    xau = 3500.0 * np.exp(np.cumsum(rng.normal(0.0002, 0.009, size=n_days)))
+    fx = 90.0 * np.exp(np.cumsum(rng.normal(0.0001, 0.003, size=n_days)))
+
+    return pd.DataFrame(
+        {
+            "xau_open": xau * (1.0 + rng.normal(0, 0.002, size=n_days)),
+            "xau_high": xau * (1.0 + np.abs(rng.normal(0.005, 0.002, size=n_days))),
+            "xau_low": xau * (1.0 - np.abs(rng.normal(0.005, 0.002, size=n_days))),
+            "xau_close": xau,
+            "usd_inr": fx,
+            "vix": 16.0 + rng.normal(0, 1.5, size=n_days),
+            "gvz": 15.0 + rng.normal(0, 1.2, size=n_days),
+            "gld": xau / 10.0,
+            "gdx": 40.0 + rng.normal(0, 1.0, size=n_days),
+            "goldbees_ns": 95.0 * (xau / 3500.0) * (fx / 90.0),
+            "si_f": 40.0 + rng.normal(0, 0.5, size=n_days),
+            "hg_f": 4.2 + rng.normal(0, 0.1, size=n_days),
+            "dx_y_nyb": 103.0 + rng.normal(0, 0.5, size=n_days),
+            "tnx": 4.1 + rng.normal(0, 0.05, size=n_days),
+            "dfii10": 1.8 + rng.normal(0, 0.03, size=n_days),
+            "dgs10": 4.1 + rng.normal(0, 0.04, size=n_days),
+            "gvzcls": 15.5 + rng.normal(0, 1.0, size=n_days),
+            "dtwexbgs": 122.0 + rng.normal(0, 0.5, size=n_days),
+            "dcoilwtico": 72.0 + rng.normal(0, 1.5, size=n_days),
+        },
+        index=dates,
+    )
+
+
+def test_zero_lookahead_utc_alignment() -> None:
+    """Mutating Day T observables across US/FRED/NSE must NEVER alter Day T features."""
+    panel_orig = _make_synthetic_panel(100)
+    X_orig, y1_orig, _ = build_features_and_targets(panel_orig, target_decision_hour_utc=6.5)
+
+    target_dt = panel_orig.index[70]
+    panel_mutated = panel_orig.copy()
+    # Corrupt same-day T closes for US, FRED, and NSE
+    panel_mutated.loc[target_dt, "xau_close"] = 99999.0
+    panel_mutated.loc[target_dt, "vix"] = 999.0
+    panel_mutated.loc[target_dt, "goldbees_ns"] = 9999.0
+    panel_mutated.loc[target_dt, "dfii10"] = 50.0
+    # Also corrupt T-1 for FRED (which has T+1 publication lag -> unavailable by T 06:30 UTC)
+    prev_dt = panel_orig.index[69]
+    panel_mutated.loc[prev_dt, "dfii10"] = -50.0
+
+    X_mut, y1_mut, _ = build_features_and_targets(panel_mutated, target_decision_hour_utc=6.5)
+
+    pd.testing.assert_series_equal(X_orig.loc[target_dt], X_mut.loc[target_dt])
+    # Target y_1d[target_dt] DOES change because it measures day T realization
+    assert y1_orig.loc[target_dt] != y1_mut.loc[target_dt]
+
+
+def test_quantile_ordering_and_cdf_101() -> None:
+    crossing = {"p05": 0.02, "p15": -0.01, "p50": 0.005, "p85": 0.001, "p95": -0.03}
+    ordered = enforce_quantile_order(crossing)
+    assert ordered["p05"] <= ordered["p15"] <= ordered["p50"] <= ordered["p85"] <= ordered["p95"]
+
+    cdf = quantiles_to_cdf_101(ordered)
+    assert len(cdf) == 101
+    assert all(cdf[i] <= cdf[i + 1] for i in range(100))
+
+
+def test_conformal_update_math_and_event_widening() -> None:
+    cal = AdaptiveConformalCalibrator(
+        alpha_likely=0.30,
+        alpha_safe=0.10,
+        eta_likely=0.01,
+        eta_safe=0.01,
+        q_likely=0.0,
+        q_safe=0.0,
+    )
+    raw = {"p05": -0.02, "p15": -0.01, "p50": 0.0, "p85": 0.01, "p95": 0.02}
+
+    calm_bands = cal.apply(raw, is_macro_event=False, horizon_days=1)
+    event_bands = cal.apply(raw, is_macro_event=True, horizon_days=1)
+    assert (event_bands["p85"] - event_bands["p15"]) > (calm_bands["p85"] - calm_bands["p15"])
+    assert (event_bands["p95"] - event_bands["p05"]) > (calm_bands["p95"] - calm_bands["p05"])
+
+    # Miss both bands -> q_likely increases by eta * (1 - 0.30), q_safe increases by eta * (1 - 0.10)
+    res_miss = cal.update(realized_return=0.05, calibrated_quantiles=calm_bands)
+    assert res_miss["miss_likely"] == 1.0
+    assert res_miss["miss_safe"] == 1.0
+    assert cal.q_likely == pytest.approx(0.007, abs=1e-9)
+    assert cal.q_safe == pytest.approx(0.009, abs=1e-9)
+
+    # Hit both bands -> q decreases by eta * alpha
+    res_hit = cal.update(realized_return=0.0, calibrated_quantiles=calm_bands)
+    assert res_hit["miss_likely"] == 0.0
+    assert res_hit["miss_safe"] == 0.0
+    assert cal.q_likely == pytest.approx(0.007 - 0.003, abs=1e-9)
+    assert cal.q_safe == pytest.approx(0.009 - 0.001, abs=1e-9)
+
+
+def test_garch_fhs_and_clock_lag_scaling() -> None:
+    panel = _make_synthetic_panel(140)
+    fc = forecast_garch_fhs(
+        panel["xau_close"],
+        panel["usd_inr"],
+        n_paths=1000,
+        current_utc_hour=2.0,
+        apply_clock_lag=True,
+    )
+    assert 0.35 <= fc.clock_lag_scale <= 1.0
+    assert len(fc.cdf_1d) == 101
+    assert len(fc.cdf_7d) == 101
+    q1 = fc.quantiles_1d
+    assert q1["p05"] <= q1["p15"] <= q1["p50"] <= q1["p85"] <= q1["p95"]
+    assert 0.35 <= compute_clock_lag_scale(10.0, 11.5) < compute_clock_lag_scale(13.0, 11.5) <= 1.0
+
+
+def test_pipeline_schema_compliance_and_ledger_backfill(tmp_path: Path) -> None:
+    panel = _make_synthetic_panel(150)
+    # Build synthetic cache Parquet so run_pipeline runs completely offline without touching prod data/
+    cache_rows = []
+    fetched = pd.Timestamp("2026-08-01T00:00:00Z")
+    for ts, row in panel.iterrows():
+        for sym, src, col in (
+            ("GC=F", "yfinance", "xau_close"),
+            ("INR=X", "yfinance", "usd_inr"),
+            ("^VIX", "yfinance", "vix"),
+            ("GLD", "yfinance", "gld"),
+            ("GDX", "yfinance", "gdx"),
+            ("GOLDBEES.NS", "yfinance", "goldbees_ns"),
+            ("DFII10", "fred", "dfii10"),
+        ):
+            cache_rows.append(
+                {
+                    "timestamp": ts,
+                    "symbol": sym,
+                    "source": src,
+                    "open": float(row["xau_open"]) if sym == "GC=F" else np.nan,
+                    "high": float(row["xau_high"]) if sym == "GC=F" else np.nan,
+                    "low": float(row["xau_low"]) if sym == "GC=F" else np.nan,
+                    "close": float(row[col]),
+                    "volume": 1000.0,
+                    "fetched_at": fetched,
+                }
+            )
+    cache_path = tmp_path / "market_cache.parquet"
+    pd.DataFrame(cache_rows).to_parquet(cache_path, index=False)
+
+    ledger_path = tmp_path / "ledger.jsonl"
+    latest_path = tmp_path / "latest.json"
+    scorecard_path = tmp_path / "scorecard.json"
+
+    res = run_pipeline(
+        cache_path=cache_path,
+        ledger_path=ledger_path,
+        latest_path=latest_path,
+        scorecard_path=scorecard_path,
+        refresh_cache=False,
+        use_live_quotes=False,
+    )
+
+    validate_latest_schema(res["latest"])
+    validate_scorecard_schema(res["scorecard"])
+    assert latest_path.exists()
+    assert scorecard_path.exists()
+    assert ledger_path.exists()
+
+    # Verify ledger backfill on a past unresolved entry
+    past_target_dt = str(panel.index[-2].date())
+    sample_entries = [
+        {
+            "prediction_date": str(panel.index[-3].date()),
+            "target_date": past_target_dt,
+            "anchor_24k_10g": 115000.0,
+            "predicted_median_24k_10g": 115100.0,
+            "bands_pct_1d": {
+                "safe_low": -0.02,
+                "likely_low": -0.01,
+                "median": 0.001,
+                "likely_high": 0.01,
+                "safe_high": 0.02,
+            },
+            "resolved": False,
+        }
+    ]
+    cal = AdaptiveConformalCalibrator()
+    backfilled = backfill_ledger(sample_entries, panel, cal)
+    assert backfilled[0]["resolved"] is True
+    assert backfilled[0]["actual_24k_10g"] > 0
+    scorecard = build_scorecard(backfilled, datetime.now(timezone.utc))
+    assert scorecard["resolved_days"] == 1
+    validate_scorecard_schema(scorecard)
+
+
+def test_ui_jargon_guard_rejects_banned_terms() -> None:
+    bad_payload = {
+        "schema_version": "1.0",
+        "updated_at_utc": "2026-12-14T00:00:00Z",
+        "title": "GJR-GARCH Accuracy",
+        "window_days": 30,
+        "resolved_days": 0,
+        "likely_hits": 0,
+        "safe_hits": 0,
+        "likely_accuracy_pct": None,
+        "safe_accuracy_pct": None,
+        "avg_error_inr_10g": None,
+        "summary_text": "ok",
+        "recent_entries": [],
+    }
+    with pytest.raises(ValueError, match="Forbidden UI jargon"):
+        validate_scorecard_schema(bad_payload)

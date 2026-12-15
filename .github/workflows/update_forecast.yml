@@ -1,0 +1,45 @@
+name: Update Gold Forecast & News
+
+on:
+  schedule:
+    - cron: "0 3,7,12,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-forecast:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: "engine/requirements.txt"
+
+      - name: Install dependencies
+        run: pip install -r engine/requirements.txt
+
+      - name: Run forecast, news, and ledger pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: python engine/run_pipeline.py
+
+      - name: Commit updated forecast data if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data/latest.json web/public/data/news.json web/public/data/scorecard.json data/ledger.jsonl
+          if git diff --staged --quiet; then
+            echo "No forecast data changes to commit."
+          else
+            git commit -m "chore: update forecast, news, and ledger [skip ci]"
+            git push
+          fi

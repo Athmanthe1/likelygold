@@ -1,0 +1,23 @@
+# Quantitative Model & Pipeline Objectives (Self-Audit Reference)
+# Used by backtest.py and weekly_audit.py to evaluate live forecast health.
+
+coverage_targets:
+  likely_band:
+    nominal: 0.70
+    min_acceptable: 0.67
+    max_acceptable: 0.73
+  safe_band:
+    nominal: 0.90
+    min_acceptable: 0.87
+    max_acceptable: 0.93
+
+accuracy_targets:
+  forecast_24h_mae_max_inr: 2000.0
+  overnight_nowcast_mae_max_inr: 450.0
+  beat_naive_garch_winkler_score: true
+
+failure_triggers:
+  consecutive_safe_band_misses_max: 3
+  rolling_30d_likely_coverage_min: 0.62
+  max_source_staleness_hours: 48
+  max_spot_divergence_pct: 2.0

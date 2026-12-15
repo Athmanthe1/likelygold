@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LikelyGold">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#172030" />
+      <stop offset="100%" stop-color="#0B0F16" />
+    </linearGradient>
+    <linearGradient id="coneGrad" x1="12" y1="38" x2="52" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5D076" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#E5B84B" stop-opacity="0.18" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bgGrad)" stroke="#E5B84B" stroke-opacity="0.55" stroke-width="2" />
+  <path d="M13 38 L51 15 L51 47 Z" fill="url(#coneGrad)" />
+  <path d="M13 38 L51 15 M13 38 L51 47" stroke="#E5B84B" stroke-opacity="0.65" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M13 38 Q30 32 51 27" fill="none" stroke="#FDE68A" stroke-width="3.6" stroke-linecap="round" />
+  <circle cx="13" cy="38" r="4.5" fill="#FDE68A" />
+  <circle cx="51" cy="27" r="3.4" fill="#E5B84B" />
+</svg>

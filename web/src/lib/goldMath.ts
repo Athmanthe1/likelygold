@@ -1,0 +1,348 @@
+import type {
+  ForecastHorizon,
+  LatestForecast,
+  LiveRateResponse,
+  PriceBand,
+  PriceBandTable,
+  Purity,
+  RateTable,
+  TaxMode,
+  WeightUnit,
+} from "../types/gold";
+
+const inrWholeFormatter = new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 0,
+});
+
+const inrDecimalFormatter = new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+export function formatInr(amount: number, showDecimals = false): string {
+  if (!Number.isFinite(amount)) {
+    return "₹0";
+  }
+  const formatted = showDecimals
+    ? inrDecimalFormatter.format(amount)
+    : inrWholeFormatter.format(Math.round(amount));
+  return `₹${formatted}`;
+}
+
+export function formatIstTimestamp(isoUtc: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) {
+    return "Updated recently";
+  }
+  return (
+    new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(date) + " IST"
+  );
+}
+
+export function formatRelativeTime(isoUtc: string, nowMs = Date.now()): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) {
+    return "Today";
+  }
+  const diffMins = Math.max(1, Math.floor((nowMs - date.getTime()) / 60_000));
+  if (diffMins < 60) {
+    return `${diffMins}m ago`;
+  }
+  const diffHours = Math.floor(diffMins / 60);
+  if (diffHours < 24) {
+    return `${diffHours}h ago`;
+  }
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays}d ago`;
+}
+
+const PURITIES: Purity[] = ["24K", "22K", "18K"];
+const UNITS: WeightUnit[] = ["10g", "1g"];
+const TAX_MODES: TaxMode[] = ["with_gst", "without_gst"];
+
+export function reanchorPriceBands(rates: RateTable, bandsPct: PriceBand): PriceBandTable {
+  const table = {} as PriceBandTable;
+  for (const tax of TAX_MODES) {
+    table[tax] = {} as Record<Purity, Record<WeightUnit, PriceBand>>;
+    for (const purity of PURITIES) {
+      table[tax][purity] = {} as Record<WeightUnit, PriceBand>;
+      for (const unit of UNITS) {
+        const anchor = rates[tax][purity][unit];
+        table[tax][purity][unit] = {
+          safe_low: Math.round(anchor * (1 + bandsPct.safe_low) * 100) / 100,
+          likely_low: Math.round(anchor * (1 + bandsPct.likely_low) * 100) / 100,
+          median: Math.round(anchor * (1 + bandsPct.median) * 100) / 100,
+          likely_high: Math.round(anchor * (1 + bandsPct.likely_high) * 100) / 100,
+          safe_high: Math.round(anchor * (1 + bandsPct.safe_high) * 100) / 100,
+        };
+      }
+    }
+  }
+  return table;
+}
+
+export function mergeLiveRateIntoForecast(
+  snapshot: LatestForecast,
+  live: LiveRateResponse
+): LatestForecast {
+  const bands1d = reanchorPriceBands(live.rates, snapshot.horizons["1d"].bands_pct);
+  const horizon7d = snapshot.horizons["7d"];
+  const bands7d = horizon7d ? reanchorPriceBands(live.rates, horizon7d.bands_pct) : null;
+
+  return {
+    ...snapshot,
+    generated_at_utc: live.updated_at_utc,
+    spot_context: {
+      ...snapshot.spot_context,
+      xau_usd: live.xau_usd,
+      xau_source: live.xau_source,
+      usd_inr: live.usd_inr,
+      fx_source: live.fx_source,
+    },
+    rates: live.rates,
+    horizons: {
+      "1d": {
+        ...snapshot.horizons["1d"],
+        price_bands: bands1d,
+      },
+      ...(horizon7d && bands7d
+        ? {
+            "7d": {
+              ...horizon7d,
+              price_bands: bands7d,
+            },
+          }
+        : {}),
+    },
+  };
+}
+
+/**
+ * Smoothly interpolate cumulative probability P(return <= targetReturn)
+ * over the 101-point sorted return array (representing 0%..100%).
+ */
+export function interpolateCdfProbability(cdf101: number[], targetReturn: number): number {
+  if (!cdf101 || cdf101.length === 0) {
+    return 0.5;
+  }
+  const n = cdf101.length;
+  if (targetReturn <= cdf101[0]) {
+    return 0.0;
+  }
+  if (targetReturn >= cdf101[n - 1]) {
+    return 1.0;
+  }
+
+  for (let i = 0; i < n - 1; i++) {
+    const lo = cdf101[i];
+    const hi = cdf101[i + 1];
+    if (targetReturn >= lo && targetReturn <= hi) {
+      const pLo = i / (n - 1);
+      const pHi = (i + 1) / (n - 1);
+      if (Math.abs(hi - lo) < 1e-12) {
+        return (pLo + pHi) / 2;
+      }
+      const frac = (targetReturn - lo) / (hi - lo);
+      return pLo + frac * (pHi - pLo);
+    }
+  }
+  return 0.5;
+}
+
+export interface TargetOddsResult {
+  direction: "drop" | "rise";
+  probabilityPct: number;
+  strengthLabel: "Low chance" | "Possible" | "Likely";
+  message: string;
+}
+
+export function computeTargetOdds(
+  targetPrice: number,
+  currentPrice: number,
+  cdf101: number[],
+  horizon: ForecastHorizon = "1d"
+): TargetOddsResult {
+  const targetReturn = targetPrice / currentPrice - 1;
+  const cdfProb = interpolateCdfProbability(cdf101, targetReturn);
+  const isDrop = targetPrice <= currentPrice;
+  const rawProb = isDrop ? cdfProb : 1 - cdfProb;
+  const probabilityPct = Math.max(1, Math.min(99, Math.round(rawProb * 100)));
+
+  let strengthLabel: "Low chance" | "Possible" | "Likely" = "Low chance";
+  if (probabilityPct >= 60) {
+    strengthLabel = "Likely";
+  } else if (probabilityPct >= 25) {
+    strengthLabel = "Possible";
+  }
+
+  const formattedTarget = formatInr(targetPrice);
+  const horizonPhrase = horizon === "7d" ? "within 7 days" : "tomorrow";
+  const message = isDrop
+    ? `${probabilityPct}% chance it drops to ${formattedTarget} or lower ${horizonPhrase}`
+    : `${probabilityPct}% chance it rises to ${formattedTarget} or higher ${horizonPhrase}`;
+
+  return {
+    direction: isDrop ? "drop" : "rise",
+    probabilityPct,
+    strengthLabel,
+    message,
+  };
+}
+
+export function buildDynamicTakeaway(
+  purity: Purity,
+  unit: WeightUnit,
+  band: PriceBand,
+  marketMood: string,
+  eventAlert: string | null,
+  horizon: ForecastHorizon = "1d"
+): string {
+  const lo = formatInr(band.likely_low);
+  const hi = formatInr(band.likely_high);
+  if (horizon === "7d") {
+    return `Over the next 7 days, ${purity} gold is estimated between ${lo} and ${hi} per ${unit} — treat multi-day ranges as a rough guide only.`;
+  }
+  if (eventAlert) {
+    return `Major global economic news is scheduled soon, so ${purity} gold may swing between ${lo} and ${hi} per ${unit} tomorrow.`;
+  }
+  if (marketMood.toLowerCase().includes("swing")) {
+    return `Global prices have been choppy recently; ${purity} gold is likely to trade between ${lo} and ${hi} per ${unit} tomorrow.`;
+  }
+  return `Gold markets look steady right now, with ${purity} rates likely to stay between ${lo} and ${hi} per ${unit} tomorrow.`;
+}
+
+export interface FanPoint {
+  day: number;
+  label: string;
+  safeLow: number;
+  likelyLow: number;
+  median: number;
+  likelyHigh: number;
+  safeHigh: number;
+}
+
+/**
+ * Builds Day 0..Day 7 cone points anchored strictly to currentRate (Day 0),
+ * 1d price bands (Day 1), and 7d price bands (Day 7) with sqrt(t) scaling in between.
+ */
+export function buildSevenDayFanSeries(
+  currentRate: number,
+  band1d: PriceBand,
+  band7d: PriceBand
+): FanPoint[] {
+  const points: FanPoint[] = [];
+  const sqrt1 = 1;
+  const sqrt7 = Math.sqrt(7);
+
+  for (let day = 0; day <= 7; day++) {
+    if (day === 0) {
+      points.push({
+        day: 0,
+        label: "Now",
+        safeLow: currentRate,
+        likelyLow: currentRate,
+        median: currentRate,
+        likelyHigh: currentRate,
+        safeHigh: currentRate,
+      });
+      continue;
+    }
+    if (day === 1) {
+      points.push({
+        day: 1,
+        label: "Day 1",
+        safeLow: band1d.safe_low,
+        likelyLow: band1d.likely_low,
+        median: band1d.median,
+        likelyHigh: band1d.likely_high,
+        safeHigh: band1d.safe_high,
+      });
+      continue;
+    }
+    if (day === 7) {
+      points.push({
+        day: 7,
+        label: "Day 7",
+        safeLow: band7d.safe_low,
+        likelyLow: band7d.likely_low,
+        median: band7d.median,
+        likelyHigh: band7d.likely_high,
+        safeHigh: band7d.safe_high,
+      });
+      continue;
+    }
+
+    const frac = (Math.sqrt(day) - sqrt1) / (sqrt7 - sqrt1);
+    const lerp = (a: number, b: number) => a + (b - a) * frac;
+    points.push({
+      day,
+      label: `Day ${day}`,
+      safeLow: lerp(band1d.safe_low, band7d.safe_low),
+      likelyLow: lerp(band1d.likely_low, band7d.likely_low),
+      median: lerp(band1d.median, band7d.median),
+      likelyHigh: lerp(band1d.likely_high, band7d.likely_high),
+      safeHigh: lerp(band1d.safe_high, band7d.safe_high),
+    });
+  }
+
+  return points;
+}
+
+export interface DistributionBin {
+  price: number;
+  ret: number;
+  density: number; // normalized 0..1
+}
+
+/**
+ * Derives a smooth empirical price density curve directly from the 101-point cdf_101 array.
+ */
+export function buildDistributionCurve(
+  currentRate: number,
+  cdf101: number[],
+  numBins = 28
+): DistributionBin[] {
+  if (!cdf101 || cdf101.length < 2 || currentRate <= 0) {
+    return [];
+  }
+
+  const minRet = cdf101[0];
+  const maxRet = cdf101[cdf101.length - 1];
+  const span = Math.max(1e-6, maxRet - minRet);
+  const step = span / (numBins - 1);
+  const bandwidth = span * 0.085;
+
+  const bins: DistributionBin[] = [];
+  let maxDensity = 0;
+
+  // Evaluate kernel-smoothed derivative of empirical CDF across evenly spaced return bins
+  for (let b = 0; b < numBins; b++) {
+    const r = minRet + b * step;
+    let score = 0;
+    for (let i = 0; i < cdf101.length; i++) {
+      const z = (r - cdf101[i]) / bandwidth;
+      score += Math.exp(-0.5 * z * z);
+    }
+    if (score > maxDensity) {
+      maxDensity = score;
+    }
+    bins.push({
+      ret: r,
+      price: currentRate * (1 + r),
+      density: score,
+    });
+  }
+
+  const norm = maxDensity > 0 ? maxDensity : 1;
+  return bins.map((bin) => ({
+    ...bin,
+    density: bin.density / norm,
+  }));
+}
