@@ -295,6 +295,13 @@ export function buildSevenDayFanSeries(
   return points;
 }
 
+export function scaleRelativeLevel(currentRate: number, pctOffset: number): number {
+  if (!Number.isFinite(currentRate) || !Number.isFinite(pctOffset)) {
+    return currentRate;
+  }
+  return Math.round(currentRate * (1 + pctOffset) * 100) / 100;
+}
+
 export interface DistributionBin {
   price: number;
   ret: number;

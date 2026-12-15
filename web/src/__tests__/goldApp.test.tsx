@@ -95,6 +95,48 @@ const SAMPLE_LATEST: LatestForecast = {
       price_bands: reanchorPriceBands(SAMPLE_RATES, BANDS_7D),
     },
   },
+  technicals: {
+    summary: {
+      overall_signal: "Bullish",
+      oscillator_signal: "Bullish",
+      moving_average_signal: "Bullish",
+      osc_counts: { bullish: 3, neutral: 1, bearish: 0 },
+      ma_counts: { bullish: 5, neutral: 0, bearish: 1 },
+    },
+    pivots_pct_from_spot: {
+      s3: -0.025,
+      s2: -0.016,
+      s1: -0.008,
+      pivot: 0.001,
+      r1: 0.009,
+      r2: 0.017,
+      r3: 0.026,
+    },
+    range_pct_from_spot: {
+      high_20d: 0.03,
+      low_20d: -0.03,
+      high_52w: 0.08,
+      low_52w: -0.18,
+    },
+    oscillators: [
+      { name: "RSI (14)", value: "58.4", note: "Positive Momentum", signal: "Bullish" },
+      { name: "MACD (12, 26, 9)", value: "+140", note: "Above Signal", signal: "Bullish" },
+      { name: "Stochastic (14, 3)", value: "62.1", note: "Mid-Range", signal: "Neutral" },
+      { name: "10-Day Momentum", value: "+1.42%", note: "10-session shift", signal: "Bullish" },
+    ],
+    moving_averages: [
+      { period: "20D", sma_pct_from_spot: -0.012, ema_pct_from_spot: -0.009, signal: "Bullish" },
+      { period: "50D", sma_pct_from_spot: -0.025, ema_pct_from_spot: -0.018, signal: "Bullish" },
+    ],
+    macro_pulse: {
+      dxy: 104.2,
+      real_yield_10y_pct: 1.95,
+      vix: 15.8,
+      gold_silver_ratio: 88.4,
+      nifty_5d_pct: 0.85,
+      etf_spread_5d_pct: -0.22,
+    },
+  },
 };
 
 const SAMPLE_NEWS: GoldNewsPayload = {
@@ -130,13 +172,31 @@ const SAMPLE_SCORECARD: ScorecardPayload = {
   updated_at_utc: "2026-12-14T18:08:27+00:00",
   title: "Accuracy Track Record (Last 30 Days)",
   window_days: 30,
-  resolved_days: 0,
-  likely_hits: 0,
-  safe_hits: 0,
-  likely_accuracy_pct: null,
-  safe_accuracy_pct: null,
-  avg_error_inr_10g: null,
-  summary_text: "Tracking started today",
+  resolved_days: 2,
+  likely_hits: 2,
+  safe_hits: 2,
+  likely_accuracy_pct: 100,
+  safe_accuracy_pct: 100,
+  avg_error_inr_10g: 420,
+  summary_text: "2 of 2 days landed inside our Likely Range",
+  recent_entries: [
+    {
+      date: "2026-12-13",
+      predicted_median_24k_10g: 124500,
+      actual_24k_10g: 124850,
+      hit_likely: true,
+      hit_safe: true,
+      error_inr_10g: 350,
+    },
+    {
+      date: "2026-12-14",
+      predicted_median_24k_10g: 125000,
+      actual_24k_10g: 125490,
+      hit_likely: true,
+      hit_safe: true,
+      error_inr_10g: 490,
+    },
+  ],
 };
 
 describe("India Gold Forecast utilities & worker math", () => {
@@ -294,7 +354,17 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     fireEvent.click(screen.getByRole("tab", { name: "Global" }));
     expect(screen.getByText("US Dollar rally pressures global gold")).toBeInTheDocument();
 
-    // Strict UI Jargon Guard
+    // Open Pro Trader view and verify indicator meter + S/R ladder render
+    fireEvent.click(screen.getByRole("button", { name: "Pro Trader" }));
+    expect(screen.getByLabelText(/Pro Trader Technical/i)).toBeInTheDocument();
+    expect(screen.getByText(/What Indicators Say/i)).toBeInTheDocument();
+    expect(screen.getByText(/Support & Resistance Levels/i)).toBeInTheDocument();
+
+    // Expand 30-day accuracy chart from footer
+    fireEvent.click(screen.getByRole("button", { name: /View Accuracy Chart/i }));
+    expect(screen.getByRole("img", { name: /30-day accuracy track record chart/i })).toBeInTheDocument();
+
+    // Strict UI Jargon Guard (checks both Simple & Pro Trader DOM)
     const renderedText = (container.textContent ?? "").toLowerCase();
     for (const term of BANNED_JARGON) {
       expect(renderedText).not.toContain(term);

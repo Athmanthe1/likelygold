@@ -7,6 +7,7 @@ import io
 import logging
 import math
 import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -55,7 +56,7 @@ TWELVE_DATA_FALLBACK_MAP: dict[str, str] = {
     "GDX": "GDX",
 }
 
-FRED_HTTP_TIMEOUT_SEC: float = 30.0
+FRED_HTTP_TIMEOUT_SEC: float = 12.0
 
 YFINANCE_SYMBOLS: tuple[str, ...] = (
     "GC=F",
@@ -71,6 +72,9 @@ YFINANCE_SYMBOLS: tuple[str, ...] = (
     "4GLD.DE",
     "GOLDBEES.NS",
     "GOLDIETF.NS",
+    "^NSEI",
+    "TIP",
+    "TLT",
 )
 
 FRED_SERIES: tuple[str, ...] = (
@@ -507,15 +511,25 @@ def fetch_all_fred(
     timeout: float = FRED_HTTP_TIMEOUT_SEC,
     session: requests.Session | None = None,
 ) -> pd.DataFrame:
-    """Fetch all configured FRED series with resilient per-series error handling."""
-    frames: list[pd.DataFrame] = []
-    for series_id in series_ids:
+    """Fetch all configured FRED series concurrently when no shared session is provided."""
+    ids = list(series_ids)
+    if not ids:
+        return pd.DataFrame(columns=list(CACHE_COLUMNS))
+
+    def _fetch_one(sid: str) -> pd.DataFrame:
         try:
-            df = fetch_fred_series(series_id, timeout=timeout, session=session)
-            if not df.empty:
-                frames.append(df)
+            return fetch_fred_series(sid, timeout=timeout, session=session)
         except Exception as exc:
-            logger.warning("Failed FRED fetch for %s: %s", series_id, exc)
+            logger.warning("Failed FRED fetch for %s: %s", sid, exc)
+            return pd.DataFrame(columns=list(CACHE_COLUMNS))
+
+    if session is None and len(ids) > 1:
+        with ThreadPoolExecutor(max_workers=min(5, len(ids))) as pool:
+            raw_frames = list(pool.map(_fetch_one, ids))
+    else:
+        raw_frames = [_fetch_one(sid) for sid in ids]
+
+    frames = [df for df in raw_frames if not df.empty]
     if not frames:
         return pd.DataFrame(columns=list(CACHE_COLUMNS))
     return pd.concat(frames, ignore_index=True)

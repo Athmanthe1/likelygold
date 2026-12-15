@@ -34,6 +34,7 @@ from engine.ingest import (
 from engine.model_garch import forecast_garch_fhs
 from engine.model_lgbm import compute_duty_adjusted_parity_series, forecast_lgbm_quantiles
 from engine.pricing import calculate_landed_price, calculate_rate_table
+from engine.technicals import compute_technical_snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +130,7 @@ def validate_latest_schema(payload: dict[str, Any]) -> None:
             "event_alert": payload["event_alert"],
             "takeaway": payload["takeaway"],
             "labels": payload.get("ui_labels", {}),
+            "technicals": payload.get("technicals", {}),
         }
     )
 
@@ -326,7 +328,7 @@ def build_scorecard(entries: list[dict[str, Any]], now_utc: datetime) -> dict[st
                 "hit_safe": e.get("hit_safe"),
                 "error_inr_10g": e.get("error_inr_10g"),
             }
-            for e in recent[-10:]
+            for e in recent
         ],
     }
     validate_scorecard_schema(payload)
@@ -380,8 +382,8 @@ def run_pipeline(
 
     # Ledger load + backfill prior entries + recover conformal state
     calibrator = AdaptiveConformalCalibrator(
-        eta_likely=0.0020,
-        eta_safe=0.0030,
+        eta_likely=0.0010,
+        eta_safe=0.0015,
         event_widen_multiplier=1.10,
         event_extra_margin=0.0010,
     )
@@ -483,6 +485,7 @@ def run_pipeline(
                 "price_bands": _build_inr_bands(xau_quote.price, fx_quote.price, bands_pct_7d),
             },
         },
+        "technicals": compute_technical_snapshot(panel),
     }
 
     validate_latest_schema(latest_payload)

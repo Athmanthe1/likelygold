@@ -63,6 +63,21 @@ def test_rss_deduplication_and_gold_keyword_filter(monkeypatch: pytest.MonkeyPat
     assert len(fetched) == 1
     assert "MCX Gold" in fetched[0].headline
 
+    # Verify non-ASCII mirror rejection and source alias normalization
+    mixed_rss = _sample_rss_xml(
+        [
+            ("Gold rises in Asia - www.investing.com", "https://inv/1", "Bullion gains", ""),
+            ("الذهب يرتفع عالميا - شبكة تواصل الإخبارية", "https://arb/1", "Arabic mirror", ""),
+        ]
+    )
+    mock_resp.content = mixed_rss
+    cleaned = news_pipeline.fetch_rss_candidates(
+        "global",
+        feeds=(("Investing.com", "https://example.com/global", False),),
+    )
+    assert len(cleaned) == 1
+    assert cleaned[0].source == "Investing.com"
+
 
 def test_news_pipeline_gemini_structured_json_parsing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path

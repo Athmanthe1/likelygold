@@ -39,29 +39,53 @@ ALLOWED_SENTIMENT_LABELS: tuple[str, ...] = ("May Push Up", "May Pull Down", "Ne
 
 INDIA_RSS_FEEDS: tuple[tuple[str, str, bool], ...] = (
     (
-        "Google News India",
-        "https://news.google.com/rss/search?q=gold+price+india+OR+MCX+gold+OR+IBJA&hl=en-IN&gl=IN&ceid=IN:en",
-        False,
+        "Indian Finance & TV Desks",
+        "https://news.google.com/rss/search?q=(%22gold+price%22+OR+%22gold+rate%22+OR+bullion+OR+MCX+OR+IBJA)+AND+(site:cnbctv18.com+OR+site:moneycontrol.com+OR+site:livemint.com+OR+site:business-standard.com+OR+site:ndtvprofit.com+OR+site:zeebiz.com+OR+site:abplive.com+OR+site:financialexpress.com)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        True,
     ),
     (
         "Economic Times Commodities",
         "https://economictimes.indiatimes.com/markets/commodities/rssfeeds/1808152121.cms",
         True,  # filter to gold/precious-metal/rupee/RBI relevance
     ),
+    (
+        "Google News India",
+        "https://news.google.com/rss/search?q=(%22gold+price+india%22+OR+%22MCX+gold%22+OR+IBJA+OR+%22gold+rate%22)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        True,
+    ),
 )
 
 GLOBAL_RSS_FEEDS: tuple[tuple[str, str, bool], ...] = (
     (
+        "Investing.com",
+        "https://news.google.com/rss/search?q=(%22gold+price%22+OR+XAU+OR+%22COMEX+gold%22+OR+bullion)+AND+site:investing.com+when:2d&hl=en-US&gl=US&ceid=US:en",
+        True,
+    ),
+    (
         "Google News Global",
-        "https://news.google.com/rss/search?q=gold+price+XAU+OR+COMEX+gold+OR+Fed+gold&hl=en-US&gl=US&ceid=US:en",
-        False,
+        "https://news.google.com/rss/search?q=(%22gold+price%22+OR+XAU/USD+OR+%22COMEX+gold%22+OR+%22Fed+gold%22)+when:2d&hl=en-US&gl=US&ceid=US:en",
+        True,
     ),
     (
         "GoldSeek News",
         "https://news.goldseek.com/newsRSS.xml",
-        False,
+        True,
     ),
 )
+
+SOURCE_DISPLAY_ALIASES: dict[str, str] = {
+    "investing.com": "Investing.com",
+    "cnbctv18.com": "CNBC-TV18",
+    "moneycontrol.com": "Moneycontrol",
+    "livemint.com": "Livemint",
+    "business-standard.com": "Business Standard",
+    "ndtvprofit.com": "NDTV Profit",
+    "zeebiz.com": "Zee Business",
+    "news.abplive.com": "ABP Live",
+    "abplive.com": "ABP Live",
+    "financialexpress.com": "Financial Express",
+    "economictimes.indiatimes.com": "The Economic Times",
+}
 
 GOLD_KEYWORDS = (
     "gold",
@@ -115,6 +139,23 @@ class NewsDigestLLMResponse(BaseModel):
 def _clean_headline(title: str) -> str:
     text = re.sub(r"\s+", " ", title or "").strip()
     return text
+
+
+def _is_clean_english_text(text: str) -> bool:
+    """Reject non-Latin mirror aggregators (e.g. Arabic/Cyrillic rehosts) while allowing symbols."""
+    if not text:
+        return False
+    allowed_punct = set("₹€£$%+-–—•·.,:;!?()'\"’‘“”/&|@# ")
+    non_ascii_letters = sum(
+        1 for ch in text if ord(ch) > 127 and ch not in allowed_punct
+    )
+    return non_ascii_letters <= 2
+
+
+def _normalize_source_name(source: str) -> str:
+    cleaned = re.sub(r"^www\.", "", (source or "").strip(), flags=re.IGNORECASE)
+    alias = SOURCE_DISPLAY_ALIASES.get(cleaned.lower())
+    return alias or cleaned
 
 
 def _extract_source_from_google_title(title: str, default_source: str) -> tuple[str, str]:
@@ -205,9 +246,12 @@ def fetch_rss_candidates(
             headline, extracted_source = _extract_source_from_google_title(raw_title, default_source)
             entry_source_obj = getattr(entry, "source", None)
             if isinstance(entry_source_obj, dict) and entry_source_obj.get("title"):
-                source_name = str(entry_source_obj["title"]).strip()
+                source_name = _normalize_source_name(str(entry_source_obj["title"]))
             else:
-                source_name = extracted_source
+                source_name = _normalize_source_name(extracted_source)
+
+            if not (_is_clean_english_text(headline) and _is_clean_english_text(source_name)):
+                continue
 
             summary_raw = re.sub(r"<[^>]+>", " ", getattr(entry, "summary", "") or "")
             snippet = re.sub(r"\s+", " ", summary_raw).strip()[:240]
@@ -395,11 +439,15 @@ def run_news_pipeline(
     """Fetch India + Global gold RSS feeds, summarize via Gemini (with fallback), emit news.json."""
     now_utc = datetime.now(timezone.utc)
 
-    india_items = fetch_rss_candidates("india", INDIA_RSS_FEEDS, max_age_hours=48, timeout=timeout, session=session)
+    india_items = fetch_rss_candidates("india", INDIA_RSS_FEEDS, max_age_hours=24, timeout=timeout, session=session)
+    if len(india_items) < 3:
+        india_items = fetch_rss_candidates("india", INDIA_RSS_FEEDS, max_age_hours=48, timeout=timeout, session=session)
     if len(india_items) < 3:
         india_items = fetch_rss_candidates("india", INDIA_RSS_FEEDS, max_age_hours=96, timeout=timeout, session=session)
 
-    global_items = fetch_rss_candidates("global", GLOBAL_RSS_FEEDS, max_age_hours=48, timeout=timeout, session=session)
+    global_items = fetch_rss_candidates("global", GLOBAL_RSS_FEEDS, max_age_hours=24, timeout=timeout, session=session)
+    if len(global_items) < 3:
+        global_items = fetch_rss_candidates("global", GLOBAL_RSS_FEEDS, max_age_hours=48, timeout=timeout, session=session)
     if len(global_items) < 3:
         global_items = fetch_rss_candidates("global", GLOBAL_RSS_FEEDS, max_age_hours=96, timeout=timeout, session=session)
 

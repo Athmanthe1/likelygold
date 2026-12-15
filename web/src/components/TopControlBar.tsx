@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { Moon, RefreshCw, Sun } from "lucide-react";
 import { formatIstTimestamp } from "../lib/goldMath";
 import type { ThemeMode } from "../hooks/useTheme";
-import type { Purity, TaxMode, WeightUnit } from "../types/gold";
+import type { Purity, TaxMode, ViewMode, WeightUnit } from "../types/gold";
 import { LogoMark } from "./LogoMark";
 
 interface TopControlBarProps {
@@ -12,6 +12,8 @@ interface TopControlBarProps {
   onUnitChange: (u: WeightUnit) => void;
   taxMode: TaxMode;
   onTaxModeChange: (t: TaxMode) => void;
+  viewMode: ViewMode;
+  onViewModeChange: (v: ViewMode) => void;
   updatedAtUtc: string | null;
   xauUsd: number;
   usdInr: number;
@@ -32,6 +34,8 @@ export function TopControlBar({
   onUnitChange,
   taxMode,
   onTaxModeChange,
+  viewMode,
+  onViewModeChange,
   updatedAtUtc,
   xauUsd,
   usdInr,
@@ -223,6 +227,38 @@ export function TopControlBar({
               }`}
             >
               Base Rate
+            </button>
+          </div>
+
+          {/* Simple vs Pro Trader Mode Toggle */}
+          <div
+            role="group"
+            aria-label="Experience mode"
+            className="ml-auto inline-flex rounded-lg border border-stone-200/80 bg-stone-100/90 p-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]"
+          >
+            <button
+              type="button"
+              onClick={() => onViewModeChange("simple")}
+              aria-pressed={viewMode === "simple"}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+                viewMode === "simple"
+                  ? "bg-white text-stone-900 shadow-xs dark:bg-white/15 dark:text-white"
+                  : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
+            >
+              Simple
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewModeChange("pro")}
+              aria-pressed={viewMode === "pro"}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+                viewMode === "pro"
+                  ? "bg-amber-500 text-stone-950 shadow-xs dark:bg-[#E5B84B] dark:text-stone-950"
+                  : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
+            >
+              Pro Trader
             </button>
           </div>
         </div>

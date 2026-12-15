@@ -2,18 +2,37 @@ import { useEffect, useState } from "react";
 import { AccuracyFooter } from "./components/AccuracyFooter";
 import { HeroPredictionCard } from "./components/HeroPredictionCard";
 import { NewsCard } from "./components/NewsCard";
+import { ProTraderPanel } from "./components/ProTraderPanel";
 import { SplashLoader } from "./components/SplashLoader";
 import { TargetOddsCard } from "./components/TargetOddsCard";
 import { TopControlBar } from "./components/TopControlBar";
 import { useGoldData } from "./hooks/useGoldData";
 import { useTheme } from "./hooks/useTheme";
-import type { ForecastHorizon, Purity, TaxMode, WeightUnit } from "./types/gold";
+import type { ForecastHorizon, Purity, TaxMode, ViewMode, WeightUnit } from "./types/gold";
+
+const VIEW_MODE_KEY = "likelygold-view-mode";
+
+function getInitialViewMode(): ViewMode {
+  if (typeof window === "undefined") {
+    return "simple";
+  }
+  try {
+    const saved = window.localStorage?.getItem(VIEW_MODE_KEY);
+    if (saved === "pro" || saved === "simple") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return "simple";
+}
 
 export function App() {
   const [purity, setPurity] = useState<Purity>("24K");
   const [unit, setUnit] = useState<WeightUnit>("10g");
   const [taxMode, setTaxMode] = useState<TaxMode>("with_gst");
   const [horizon, setHorizon] = useState<ForecastHorizon>("1d");
+  const [viewMode, setViewMode] = useState<ViewMode>(getInitialViewMode);
 
   const { theme, toggleTheme } = useTheme();
   const { forecast, news, scorecard, isLive, isLoading, isRefreshing, error, refresh } =
@@ -21,6 +40,15 @@ export function App() {
 
   const [splashVisible, setSplashVisible] = useState(true);
   const [splashExiting, setSplashExiting] = useState(false);
+
+  const handleViewModeChange = (mode: ViewMode) => {
+    setViewMode(mode);
+    try {
+      window.localStorage?.setItem(VIEW_MODE_KEY, mode);
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   useEffect(() => {
     if (isLoading) {
@@ -72,6 +100,8 @@ export function App() {
         onUnitChange={setUnit}
         taxMode={taxMode}
         onTaxModeChange={setTaxMode}
+        viewMode={viewMode}
+        onViewModeChange={handleViewModeChange}
         updatedAtUtc={forecast.generated_at_utc}
         xauUsd={forecast.spot_context.xau_usd}
         usdInr={forecast.spot_context.usd_inr}
@@ -91,6 +121,16 @@ export function App() {
           horizon={horizon}
           onHorizonChange={setHorizon}
         />
+
+        {viewMode === "pro" && (
+          <ProTraderPanel
+            forecast={forecast}
+            scorecard={scorecard}
+            purity={purity}
+            unit={unit}
+            taxMode={taxMode}
+          />
+        )}
 
         {/* Desktop 2-column financial workspace; single stack on mobile/tablet */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">

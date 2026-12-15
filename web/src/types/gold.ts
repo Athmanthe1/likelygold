@@ -2,6 +2,8 @@ export type Purity = "24K" | "22K" | "18K";
 export type WeightUnit = "10g" | "1g";
 export type TaxMode = "with_gst" | "without_gst";
 export type ForecastHorizon = "1d" | "7d";
+export type ViewMode = "simple" | "pro";
+export type SignalDirection = "Bullish" | "Neutral" | "Bearish";
 
 export interface PriceBand {
   safe_low: number;
@@ -19,6 +21,51 @@ export interface HorizonPayload {
   bands_pct: PriceBand;
   cdf_101: number[];
   price_bands: PriceBandTable;
+}
+
+export interface TechnicalSnapshot {
+  summary: {
+    overall_signal: string;
+    oscillator_signal: string;
+    moving_average_signal: string;
+    osc_counts: { bullish: number; neutral: number; bearish: number };
+    ma_counts: { bullish: number; neutral: number; bearish: number };
+  };
+  pivots_pct_from_spot: {
+    s3: number;
+    s2: number;
+    s1: number;
+    pivot: number;
+    r1: number;
+    r2: number;
+    r3: number;
+  };
+  range_pct_from_spot: {
+    high_20d: number;
+    low_20d: number;
+    high_52w: number;
+    low_52w: number;
+  };
+  oscillators: Array<{
+    name: string;
+    value: string;
+    note: string;
+    signal: SignalDirection;
+  }>;
+  moving_averages: Array<{
+    period: string;
+    sma_pct_from_spot: number;
+    ema_pct_from_spot: number;
+    signal: SignalDirection;
+  }>;
+  macro_pulse: {
+    dxy: number | null;
+    real_yield_10y_pct: number | null;
+    vix: number | null;
+    gold_silver_ratio: number | null;
+    nifty_5d_pct: number | null;
+    etf_spread_5d_pct: number | null;
+  };
 }
 
 export interface LatestForecast {
@@ -47,6 +94,7 @@ export interface LatestForecast {
     "1d": HorizonPayload;
     "7d"?: HorizonPayload;
   };
+  technicals?: TechnicalSnapshot;
 }
 
 export interface LiveRateResponse {
@@ -79,6 +127,15 @@ export interface GoldNewsPayload {
   global: NewsStory[];
 }
 
+export interface ScorecardEntry {
+  date: string;
+  predicted_median_24k_10g: number;
+  actual_24k_10g: number;
+  hit_likely: boolean;
+  hit_safe: boolean;
+  error_inr_10g: number;
+}
+
 export interface ScorecardPayload {
   schema_version: string;
   updated_at_utc: string;
@@ -91,4 +148,5 @@ export interface ScorecardPayload {
   safe_accuracy_pct: number | null;
   avg_error_inr_10g: number | null;
   summary_text: string;
+  recent_entries?: ScorecardEntry[];
 }

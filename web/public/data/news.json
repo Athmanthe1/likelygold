@@ -1,74 +1,58 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-15T13:20:10.123312+00:00",
+  "generated_at_utc": "2026-12-15T14:29:31.824756+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Domestic gold prices are reacting to currency shifts and import duties while global markets watch US bond yields and inflation data.",
+  "daily_news_takeaway": "Gold prices are navigating mixed global inflation signals while domestic markets focus on local demand trends and price recoveries.",
   "india": [
     {
-      "headline": "Gold Prices Fall in India Amid Strong Rupee & Weak Demand",
-      "source": "Rediff MoneyWiz",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPbXZ1VE1ESlJ2dXBOUS1qelNwZUxBNXVUTTl4X0xjSmYzdDNrazQwUFJSMldaQ3VwTDZ3THFtRFRDdHljaGZfNVAtX3BieEwtZ3B3eXFXTHdPLVROcWtNMmxqbS1NdnJqdzEwVXlaejRxeHFyTVNFbkxVdHM3YXRVazhkaUlRLXJ6RUxVNGhHSUlMektCRFhWYmswZlRRMUsxT3RGbnM5QVpGaU3SAbABQVVfeXFMTnBFeWgzNXJWdkE4NVlGTU9Xb2kzQWxiTEtDbW85d0w5UkVkQjBMX0M0UERkMThQWEpWNVM5eTkyQndFZDQzNGU5blQ5dVNMYlJuS04yb29hRFpvdkRfT0kwM2E2MVp5Y0RKcDJaVy1NWUEyN2UtTHVsQmtPQkxBWWtPWVFmX2xud2VPS0hUZWoxRDBkM1dKYmp4LW9SdkdZUW9vNm5VUUxLaGh5UnUyVC0?oc=5",
-      "published_at": "2026-12-15T12:34:14+00:00",
-      "impact_summary": "A stronger rupee and softer demand are pulling domestic gold prices down for buyers.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "India's official gold imports fall 40% to $25 billion in seven months after import duty hike, but unoffic",
-      "source": "The Times of India",
-      "url": "https://news.google.com/rss/articles/CBMivwNBVV95cUxNVGFKNXRrR1QtRjNZVzVaN0R2UGxja3hNMmZnZW1TU09yMS1DMnlmdWNqVGZBTlRSc1lzSjhTZGJhczBqOU9fdEJ3eW05eEJvRDFUQ21xZW55NWVwRWtjS21BZzlPeTdrdkNjOHJhZFFuQVJ0anI1Zkg3NENCZHpDVFcxUVg5RVF1WU9va2F4TExGNGE3NlcwU3ZheDhsMjNQTldDc1ZGU2M0NUZYQ0xqY1ZrZHQ4RE9nbmI5Uk56VGo1SjVNYkd4WXRqRXhqeDdxcmZQenlCdTh0cXZuUFN0M0o2R25BRDA2WmxvWmVJT3E5RExKalhzdlM5U0JwNWNvekJLNXFmYmhBRUhXaVZ1NHhucll1Vmc2cjNrRWpsWDBna1RJUlVwdTVKTkZhQ3Y5TjYyWHBGQVZmYVZmT0FpT0VVdEF3ZmZBREF6RHVRZFYzUG5kSWFwVGxJeG02VGIzQU1semQ0a3FmcTVMZUVpc1NJbzJOSFVvUHJBZHFXeHB4VzhHVENndlZjYTV2WW9VUms1cEI1QWZuSlJPUnpKRGVIYXRJa01YX2RiZmhHa3hXN3NUbDRaUjVJSThpWmPSAcQDQVVfeXFMTWtjQ2ZMX3FJbmpsSzd5d2lCNElJcGFZR043Vl9tY2RhNlpsT0ZhWHJHN0tLSEFlaTJ2SVd0M3U3aEEzSml0OXhQVFBFRTNGX25JeDZjU0w2YmpSaXg4dWFVbHgtWHVzNGV2NzhCRURDNU55aEEyeThhQ2RobEJhV2tCMGdobGl6NXNraTl0aXpWUmdCczlieEpESmdJMUVuem9EcHE1cjYxNm5zU1EySkNIZmFoZE1xUVpoMzU0Y0ZfYUc0R0o1Sy1hMmhlYXhHSXgwN3FfOUVRNVMyd1hVaTNsU1VfRE45aWROTVl0Ukx3LUlLMkptY056Ync0dk03VE9yOXQwNnY1eU5PTUR1ekF2enpQelN4X3FjcFNFM3dFeTQ2MmZ0STNKTGpRUEpxUFlFMjk0d0NkVnR4OXlxU0hILWpzRFh6RUZTbzBzR1haZVNneksyVjM5VUQtbjFBclhCMTcxSWxibm55dVNjSDFidC1lTjBCVHp3WjVrbU43M21nc1VINHdxU0lSeXI2TFh4bHRzYmxUR2lQOVhYbzYxRGM5bGM4cHBIb0JEejgxOUlDVWIxMDZqRWVCNDNST1UyWUI?oc=5",
-      "published_at": "2026-12-15T11:16:00+00:00",
-      "impact_summary": "Higher import duties have slowed official gold imports significantly across the country.",
+      "headline": "Call to raise GST on gold: Kotak flags unofficial import surge as higher customs duty fails to check demand",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxQNzdxQzRaUzh2VlRtNjQtUUU2bk9paVpOMC1BbmppTng2alBjSjktdFZBR1NwaERPMk1aNFRJdi1YM2dodWFKdkVNVDUyb0FHMzVmczRaV0xtdGtvN2FacWdqeFFPMkxJQXVHZmM3QlVJWVVEWmtmUm5OMlo5V3RRblc3MHNJNkZiR0NfX1lzRlUxZjAzejljcGZZMlQ5X1lxVTEzeDVhamF0UEk3eUZwSW9kNkhmSGs3NVV2U0h4U25KMW9kd1JyRF9TdDBGbFM1Qnppd2ZZeV84NDFpOWNnYkhsMjltWU5WejlSbmJtdDBkQnlaLTNIYnZ5dmY2ZGPSAYQCQVVfeXFMTTJFdDNjSzhlWDJqanVaRHJQU2NKLW9hVkZtczVQUUI5c2k5REhoc3BRTWdjaDd6aEYwOXdDSVp3NEpzQXA4VmRFbU44dThacndVcVpVRVJuTUZndUZwZ1JTUHhKampOU21ESEU2RFVDLUNaX2RyRUwydnI0SnN3eDRHRWZXcWVEQ0xRSUFEV29hREd0ZktWaFYzQUtzaHpvY0gzd2xKMmNBNk9FcEdKM0VsR2F3NXZiMFpnYWpDb0lfTUhUTHRWbFN1anJueHJacHN6b2pJM1FqdzNTX3kzM0JRWjQ4OWxnUmh4V1p6UmFrRDhwTnZjUWV3YWE4WFkydE9mZ3g?oc=5",
+      "published_at": "2026-12-15T14:16:59+00:00",
+      "impact_summary": "Discussions on raising GST highlight ongoing efforts to curb unofficial gold imports.",
       "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold Rises Rs 1,098, Silver Jumps 1.68% in MCX Trade",
-      "source": "Deccan Chronicle",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQMHE3S2RtejZ5aEozYzc5M1JXa19JSGo5czZGRV9iblR2REF6emRxZWl0Um1jeGxXQzZNQWlDTTJTYVJyMFoydDRZeWlHXzFSb0JCZU8weS1zMzRHMmtYZzBNSl9LdzlwWDZvOW9Nekl0d3Rtcnd5SVg0bFBYLVN3VmJLdWo2RjRKWEk1MFJFb3ByaHcwYmsySy1Nak01cWhMajl5bGEwVFpKeTDSAbABQVVfeXFMUFd4Q2MwUDQ5cGVDTnYySDVoa3pTa0Z4ZjhJdF9aM05aNm1Ja1QzTm9MZl9QTURuS3hqblAtaEdHV1lxUHhId2xYdHFwal9FQW4wZ1dpZlJJZUFWZnJlM3R6R1I4bnV6Y2s3aFp3bU14WEJpTk5VT1hiUmN5MldReFEwSWxnbnMtQ0F5Z2VhbWRnenFSVGZSbndVZ1FNaTl4Qmw2MlhHMU13b08zT08ySDM?oc=5",
-      "published_at": "2026-12-15T08:25:33+00:00",
-      "impact_summary": "MCX gold prices have risen, increasing costs for local retail buyers.",
+      "headline": "Gold, Silver Outlook 2027: Why analysts believe bullion could shine again",
+      "source": "Zee Business",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOUXZjUy1yX0NjVkRCdUVhNjM1NngyTmxkQVYzbDgyVnUtWXlyTFBZaUVYS3ZaQXBMdjN5UlpYSUhnSXFkZmROcGUybXp6Z2Q2SWJtaUU0TjRMX0tmci1RUGJZdWxnOVU4S0VPRklzXzdIeFp6Ti11YjZkNXF6aVQzOVlOSW9lNXBFY0EtdDZ6NjRyYVBPMkg2eFRFbnFSVUs4UEpWbWZlT050N2w5aHBIVGFRelY3MkpURHVxWU9HSk5SVFZXMzFEaTNNbmhZYlZnMVFJ?oc=5",
+      "published_at": "2026-12-15T11:52:09+00:00",
+      "impact_summary": "Analysts remain optimistic about gold and silver performance looking ahead into next year.",
       "sentiment_label": "May Push Up"
     },
     {
-      "headline": "India has explored only 30% of gold potential: WGC",
-      "source": "BusinessLine",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOZW1Jb3R6c1BXNldrUVVQQUtYNmJqMkF1Yl9YaW9rcHpZQ3lVcHNQUURCaktfTmhkYTFkMGhsb29jMHBTY3RsV2hiSU9PdmxEU19fN3NzMlZ3Mmd1Z0ZTTG9wN0tLVzNxZjBWd25RemVVT01wdWVxbEs3WEQ1VFpmR2xpczQxVnE3bU1kUGUyMUd6MnNjSFE1Q1ZNMTJFQ2dIQnBtS1JuVUZXa1BvdFRWc3FnYXNiSHFwSXfSAcABQVVfeXFMT0oxVVRmUml4Vjg2V21vcUNJYkdnckJZMlViRjM3RTNMOFFUU0VCZDMtdTl3MzUwRXh6YkZSVXpWdC1YR3A4UFdIbkdoVC1iN3E0aUNzTmV0cE1kRmxNN0lSVHNteEJFVVBwaDJSYmk4d1dZamhWbW9Kb0ZkWko3Y19kRVo2X1VlQThfM09TUUJfa0VrTDZXWlFXT2hKWHp5cmxha3NEQ255SDBQOTg2anJpVnJBSWtRb2ZqOEpkSHJX?oc=5",
-      "published_at": "2026-12-15T07:54:51+00:00",
-      "impact_summary": "India has vast untapped gold potential, pointing to long-term domestic supply growth.",
+      "headline": "Gold, silver prices rebound on MCX after sharp fall: What is driving the recovery",
+      "source": "CNBC TV18",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOcWxRakM5ZWxncTN3VEUtdXRJMV9wUUtaQzdfTU9oZ1hsWVJ3Xy1oemplQ1NGeVVtNjg0eVM1bl9fQ3YtbkxMN0pBU2VhNWNCempjdC1pODV3dlNXc1p0ejFlMmY2T2V0ajZEUktETlNHWkNfZWtXb0c3Y1FMaGVvRzZCV2dwX3M1MnFNZmN4TXYtMFZfSkh4NXgyWVRBYmotYVRfYWZEbWRBZDYzX1pFYlZON2Y1ZVVvbnZfUExlMjNsZnlFQU1zV9IBzgFBVV95cUxOUGl1QjJyYVBnVXZIcHhnalV0XzltRFdmYXhqN0JEZkx2TzRyXzYyVk9xMmpjZnIzNGdNWmc2eFRlTnVUZWxKNnduc1dMYm5wbVJJbC1HSUxFTEt2SXNKV1oyX3NpQWI4Q1ViRWRTa1ZZZ2xEa1lPZmRXR1ZZblljQ2RhTVNIQjY4V3ZPWjFNbVJFMldnb3lPQ0I1enlQaWlyWExPcG9FS2FMSWFLM3FtQVptMnF5bnU1YWZxcjM2X2tUc1B6LVlURU8zTUxNdw?oc=5",
+      "published_at": "2026-12-15T08:16:04+00:00",
+      "impact_summary": "Domestic prices are showing a recovery on the exchange following recent sharp declines.",
       "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold gains 1% as US yields ease ahead of inflation data",
-      "source": "Reuters",
-      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQdjlDZGVwQXNYcTZPSVZkSldjRnhHclgtQ3FJOWJTTjdkUndZU1NDdUZ3SUxkUXNmUnREM0VlWjU5M1ctV3lRWDRtcldLMm5PSmVCVnhETTItZlFBTGx0b3ByYzU1WHRzZldCRlhva2tlMUZyRFh0QktjaWwtY0dSS1Jmdm9VclFnWE13Nm1uRDNaUnFh?oc=5",
-      "published_at": "2026-12-15T12:25:25+00:00",
-      "impact_summary": "Easing US bond yields have helped push global gold prices higher by one percent.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold Loses Its Shine as Investors Look Ahead to 2027. Forecast as of 15.12.2026",
-      "source": "LiteFinance",
-      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNOU9wekxmeWpGQmxhZE9CWm93alNGNVZYTTBLSWxkRXp6NDZLekhNVlk3Ym5lTHZMM2l0dExzQ3VRZThrQXkyQ0p3cFlXYzV3RjMtVUdLUXNTQUxIUnRBQkUyN0VVZXFTT0pXN1hiQVhxeGt3VWI5TjNlWmhsMkZqdXJOR1RUcDFVMW9zdHF0VV9SNEVSLXVvYVJqaVlFalBCYUZrNmp2Y1dwOExhS0tzQnFhMmtlUi1FUEdBcTRoUlN0TnRrenlqdDg4NFBaVWNUNDl0dFdqTDNxcF8tWWJjU2lTeWRBQ1Q2NWlEYWMxWjM?oc=5",
-      "published_at": "2026-12-15T10:48:20+00:00",
-      "impact_summary": "Global investors are looking ahead to next year, causing gold to lose some of its shine.",
+      "headline": "Gold price trying to hold support around $3,700 as PPI highlights stubborn inflation",
+      "source": "Kitco",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQLWQ0amNfQ2UyZFI2N01TRVdpcUI5bERZWmFfSENWOEkwUEpRTG9zTUNxb0NmLWxyNGhXWDRiRUFPdU5wVkNUTWJYLWVOWk9nazdjaTZEREVmRkROZ29qNlVXM3VaeS1NaHpnN3JXTVpGSkF1c1UxSzI5d0I1V2JORDNtdS16R0pQY3BZbkU4Zm5LTUhBVWlZSGcxNnd4T2hESXFmY3BEWUNlczFKY0IteVJn?oc=5",
+      "published_at": "2026-12-15T13:30:44+00:00",
+      "impact_summary": "Persistent inflation indicators are testing key support levels for international gold prices.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold Price Today: XAU/USD Faces Selling Pressure Ahead of US PPI Data",
-      "source": "Coinpedia",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPWEVZSnhUUG9WcGdkbGg1Q2hNMnJzWFdBRVFrOTJBMGlIeWIxajZtZFNaX0x0OG1MTUZxcm42NzBHQXBfSWlnUnFNbFZzTWlTYzhnVWJPNmlHOUJ5cVc1VmNqM1BaV0lMUkl3cGlwMFJGVmRxZzJzOGxHMHN4NVUtWWxHWGdXSXdvbmpxOThnN0lFQ2o5RjBEUVFTZ2pjbWQyYzhDeXlEZWw3alAx0gGyAUFVX3lxTFBzWnFMTzFwb2hrVnhsYkpjZS1UaFlURFluTVlLS1ExRXB3cUJfQzdONmhYWEdEdkZ0NVgzbFNqSXgyQnN1emhmSldNS2V2SVdZQnpRelU3TmdwZHB5NGJOMjdmbjBVeF9UeGVpOTdueEdYRDJXOEFQdE9tanFDUXZpQ2NHUGgzdk1iRjhDOERDZl8teWw4OGtkZUNwX2g1M0dtVUNQMktfTmM0N21LcTBVblE?oc=5",
-      "published_at": "2026-12-15T06:01:33+00:00",
-      "impact_summary": "Global gold is facing selling pressure as markets await important US inflation data.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold price forecast: Break above resistance could open path to $3,800",
+      "source": "Traders Union",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOR0cyaDE5WmRHOTlhY05Ball3Q0Y4eU1lMXdvUlViYzQtS09sSXhLQ05McHpRTUZ5bkFCbHQzMlJlMWJ2bThCZFFTSTE2bE9DTU83SkpOeElKczFrbUlEX2lVRU83ZzhxcE9HSWZ4V3FhT0ZtNmRWZVp4Mm9tX1cxWU5lR0xxSXFyZVJwQ2g1VXE?oc=5",
+      "published_at": "2026-12-15T13:05:27+00:00",
+      "impact_summary": "Market watchers note that breaking current resistance could push global prices toward higher milestones.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold Price Forecast: XAU/USD buyers gain support from lower bond yields, ignore firm USD",
-      "source": "FXStreet",
-      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOZGYzTlZzTk9pNFdDbzBWTWlxd2NDcklkRkM2dVowdXBoLU5JcXVIVjRSbjFYbkMwamowVmRPdjFVcDB4aDhXUFZXNnZJWW00YWtMMFRQVTd3eEdMMzhLQkdJWkdrXzJxTzFZLXZlWTVOUWNnc0RYMTU0M1NEUzdNOUxoTFpDRlB4NnlUaFc2YVd4R3lKUnlQVXVnNzJfS0pXNXlzN0hQQm1GZ0ZBTGYtTldLM1B4OG45RWxiRzQtakNvbEgtR2pxSTFfbTVMUQ?oc=5",
-      "published_at": "2026-12-15T03:38:30+00:00",
-      "impact_summary": "Lower bond yields are supporting international gold buyers despite a firm US dollar.",
+      "headline": "Gold rises as oil eases ahead of U.S. inflation gauge",
+      "source": "Investing.com",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOck1iUGJMd2lMdkFhTEgxYUx6aUFQcWhpTFkyZnBkQms4SWNSWkpvSHdfV2hodkd6MnZNLXFvVVUwd01rX3owcktMdVdqb1VWOWFkczBWc3NUaXZiRlpoS0Ytb1ViOVJIR0pBYTVKWV9KcFhMNVJ1NVFNbW1KS2hqcWItOW42Z0pNaGN6U2tmRTVmbzBSTWFNWElLVWNuNzk0Z01ET1NtamF1YzhNU2s5R0RwUXhGSlFoSjZ4UzNVakx5RV9xeVc0?oc=5",
+      "published_at": "2026-12-15T11:25:12+00:00",
+      "impact_summary": "Easing oil prices and upcoming inflation gauges are providing mild support to bullion.",
       "sentiment_label": "May Push Up"
     }
   ]

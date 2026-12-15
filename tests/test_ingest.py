@@ -91,7 +91,7 @@ def test_fred_csv_adapter_handles_missing_dots(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(ingest.requests, "get", fake_get)
     df = ingest.fetch_fred_series("GVZCLS")
     assert len(calls) == 2
-    assert calls[0][0] == 30.0
+    assert calls[0][0] == ingest.FRED_HTTP_TIMEOUT_SEC
     assert "User-Agent" in (calls[0][1] or {})
     assert len(df) == 2
     assert df["symbol"].unique().tolist() == ["GVZCLS"]

@@ -24,6 +24,7 @@ COLUMN_AVAILABILITY_UTC_HOURS: dict[str, float] = {
     # Indian NSE closes at 10:00 UTC (15:30 IST)
     "goldbees_ns": 10.0,
     "goldietf_ns": 10.0,
+    "nsei": 10.0,
     # European Xetra closes at 16:30 UTC
     "4gld_de": 16.5,
     # US / COMEX / Global FX daily closes at 21:00 UTC
@@ -35,6 +36,8 @@ COLUMN_AVAILABILITY_UTC_HOURS: dict[str, float] = {
     "xag_usd": 21.0,
     "gld": 21.0,
     "gdx": 21.0,
+    "tip": 21.0,
+    "tlt": 21.0,
     "gc_f": 21.0,
     "inr_x": 21.0,
     "si_f": 21.0,
@@ -288,6 +291,15 @@ def build_features_and_targets(
         features["dxy_ret_5d"] = np.log(obs["dx_y_nyb"] / obs["dx_y_nyb"].shift(5))
     if "tnx" in obs.columns:
         features["us10y_chg_5d"] = obs["tnx"] - obs["tnx"].shift(5)
+    if "nsei" in obs.columns:
+        features["nsei_ret_5d"] = np.log(obs["nsei"] / obs["nsei"].shift(5))
+    if "tip" in obs.columns:
+        features["tip_ret_5d"] = np.log(obs["tip"] / obs["tip"].shift(5))
+    if "tlt" in obs.columns:
+        features["tlt_ret_5d"] = np.log(obs["tlt"] / obs["tlt"].shift(5))
+    if "xag_usd" in obs.columns:
+        gsr = obs["xau_close"] / obs["xag_usd"].replace(0, np.nan)
+        features["gold_silver_ratio_chg_5d"] = np.log(gsr / gsr.shift(5))
 
     # Calendar flags (deterministic schedule known ahead of time)
     cal_df = compute_calendar_flags(obs.index, calendar_data=calendar_data)

@@ -232,3 +232,31 @@ def test_ui_jargon_guard_rejects_banned_terms() -> None:
     }
     with pytest.raises(ValueError, match="Forbidden UI jargon"):
         validate_scorecard_schema(bad_payload)
+
+
+def test_technical_snapshot_and_pivots_ordering() -> None:
+    from engine.run_pipeline import _assert_no_ui_jargon
+    from engine.technicals import compute_technical_snapshot
+
+    panel = _make_synthetic_panel(260)
+    panel["xau_high"] = panel["xau_close"] * 1.007
+    panel["xau_low"] = panel["xau_close"] * 0.993
+    panel["dx_y_nyb"] = 104.5
+    panel["vix"] = 16.2
+    panel["xag_usd"] = 41.5
+    panel["nsei"] = 24_500.0
+    panel["goldbees_ns"] = 78.5
+
+    snap = compute_technical_snapshot(panel)
+    piv = snap["pivots_pct_from_spot"]
+    assert piv["s3"] < piv["s2"] < piv["s1"] < piv["pivot"] < piv["r1"] < piv["r2"] < piv["r3"]
+    assert len(snap["oscillators"]) == 4
+    assert len(snap["moving_averages"]) == 6
+    assert snap["summary"]["overall_signal"] in {
+        "Strong Bullish",
+        "Bullish",
+        "Neutral",
+        "Bearish",
+        "Strong Bearish",
+    }
+    _assert_no_ui_jargon(snap)
