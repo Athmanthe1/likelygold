@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://likelygold.likelygold.workers.dev/sitemap.xml

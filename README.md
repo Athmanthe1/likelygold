@@ -6,6 +6,8 @@
 
 **Live Indian Gold Parity & Statistical Price Range Outlook — *Likely ranges, not guarantees.***
 
+**[Live App → likelygold.likelygold.workers.dev](https://likelygold.likelygold.workers.dev/)**
+
 [![Architecture](https://img.shields.io/badge/%E2%82%B90_Architecture-Cloudflare_Workers_+_GitHub_Actions-E5B84B?style=flat-square&labelColor=0D121A)](DEPLOYMENT.md)
 [![Backtest](https://img.shields.io/badge/450--Day_Walk--Forward-69.8%25_%7C_89.8%25_Coverage-22C55E?style=flat-square&labelColor=0D121A)](#quantitative-model--architecture-deep-dive)
 [![Tests](https://img.shields.io/badge/Tests-43_Python_%2B_6_Frontend_Passing-3B82F6?style=flat-square&labelColor=0D121A)](#repository-structure)
