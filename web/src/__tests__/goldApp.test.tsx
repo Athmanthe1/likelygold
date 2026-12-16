@@ -6,7 +6,10 @@ import {
   buildSevenDayFanSeries,
   computeTargetOdds,
   formatInr,
+  getAutomationStatus,
+  getNewsFreshnessStatus,
   interpolateCdfProbability,
+  mergeLiveRateIntoForecast,
   reanchorPriceBands,
 } from "../lib/goldMath";
 import type { GoldNewsPayload, LatestForecast, ScorecardPayload } from "../types/gold";
@@ -250,6 +253,28 @@ describe("India Gold Forecast utilities & worker math", () => {
     expect(p18Gst / p24Gst).toBeCloseTo(0.75, 2);
     expect(table.with_gst["24K"]["1g"]).toBeCloseTo(p24Gst / 10, 1);
   });
+
+  it("computes news freshness, automation status, and preserves pipeline timestamp on live merge", () => {
+    const now = new Date("2026-12-16T12:00:00Z").getTime();
+    expect(getNewsFreshnessStatus("2026-12-16T10:00:00Z", now).label).toBe("Latest");
+    expect(getNewsFreshnessStatus("2026-12-15T22:00:00Z", now).label).toBe("Aging");
+    expect(getNewsFreshnessStatus("2026-12-14T10:00:00Z", now).label).toBe("Needs Refresh");
+
+    expect(getAutomationStatus(["2026-12-16T08:00:00Z"], now).label).toBe("Automation Active");
+    expect(getAutomationStatus(["2026-12-15T20:00:00Z"], now).label).toBe("Automation Delayed");
+    expect(getAutomationStatus(["2026-12-14T08:00:00Z"], now).label).toBe("Automation Stalled");
+
+    const merged = mergeLiveRateIntoForecast(SAMPLE_LATEST, {
+      xau_usd: 3700,
+      xau_source: "gold-api",
+      usd_inr: 92.5,
+      fx_source: "twelvedata",
+      updated_at_utc: "2026-12-16T12:00:00Z",
+      rates: SAMPLE_RATES,
+    });
+    expect(merged.generated_at_utc).toBe("2026-12-16T12:00:00Z");
+    expect(merged.pipeline_generated_at_utc).toBe(SAMPLE_LATEST.generated_at_utc);
+  });
 });
 
 describe("App integration, 7-day charts, simulated odds, theme toggle, and jargon guard", () => {
@@ -360,7 +385,14 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     expect(screen.getByText(/What Indicators Say/i)).toBeInTheDocument();
     expect(screen.getByText(/Support & Resistance Levels/i)).toBeInTheDocument();
 
-    // Expand 30-day accuracy chart from footer
+    // Verify live market gold rate in both USD and INR is rendered visibly (Base Rate is active here)
+    expect(screen.getByText(/\$3,661\.74\/oz/)).toBeInTheDocument();
+    expect(screen.getByText(/₹1,24,745 \/ 10g/)).toBeInTheDocument();
+
+    // Expand 30-day accuracy chart & automation status panel from footer
+    fireEvent.click(screen.getByRole("button", { name: /Automation/i }));
+    expect(screen.getByText(/System & Automation Sync Status/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: /View Accuracy Chart/i }));
     expect(screen.getByRole("img", { name: /30-day accuracy track record chart/i })).toBeInTheDocument();
 

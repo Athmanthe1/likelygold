@@ -151,7 +151,15 @@ export function App() {
           </div>
         </div>
 
-        {scorecard && <AccuracyFooter scorecard={scorecard} />}
+        {scorecard && (
+          <AccuracyFooter
+            scorecard={scorecard}
+            pipelineUpdatedAtUtc={forecast.pipeline_generated_at_utc ?? forecast.generated_at_utc}
+            newsUpdatedAtUtc={news?.generated_at_utc ?? null}
+            isLive={isLive}
+            liveUpdatedAtUtc={forecast.generated_at_utc}
+          />
+        )}
       </main>
     </div>
   );

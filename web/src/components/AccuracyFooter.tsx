@@ -1,16 +1,48 @@
 import { useState } from "react";
-import { BarChart3, CheckCircle2, ChevronDown, ChevronUp, MapPin } from "lucide-react";
-import { formatInr } from "../lib/goldMath";
+import { Activity, BarChart3, CheckCircle2, ChevronDown, ChevronUp, MapPin } from "lucide-react";
+import { formatInr, formatIstTimestamp, getAutomationStatus } from "../lib/goldMath";
 import type { ScorecardPayload } from "../types/gold";
 
 interface AccuracyFooterProps {
   scorecard: ScorecardPayload;
+  pipelineUpdatedAtUtc?: string | null;
+  newsUpdatedAtUtc?: string | null;
+  isLive?: boolean;
+  liveUpdatedAtUtc?: string | null;
 }
 
-export function AccuracyFooter({ scorecard }: AccuracyFooterProps) {
-  const [expanded, setExpanded] = useState(false);
+export function AccuracyFooter({
+  scorecard,
+  pipelineUpdatedAtUtc,
+  newsUpdatedAtUtc,
+  isLive = false,
+  liveUpdatedAtUtc,
+}: AccuracyFooterProps) {
+  const [chartExpanded, setChartExpanded] = useState(false);
+  const [statusExpanded, setStatusExpanded] = useState(false);
+
   const hasLiveResolved = scorecard.resolved_days > 0;
   const entries = scorecard.recent_entries ?? [];
+
+  const autoStatus = getAutomationStatus([
+    pipelineUpdatedAtUtc,
+    newsUpdatedAtUtc,
+    scorecard.updated_at_utc,
+  ]);
+
+  const autoBadgeStyle =
+    autoStatus.level === "active"
+      ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25"
+      : autoStatus.level === "delayed"
+        ? "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25"
+        : "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25";
+
+  const autoDot =
+    autoStatus.level === "active"
+      ? "bg-emerald-500"
+      : autoStatus.level === "delayed"
+        ? "bg-amber-500"
+        : "bg-rose-500";
 
   // Build SVG bounds for 30-day accuracy chart
   const chartW = 580;
@@ -48,7 +80,7 @@ export function AccuracyFooter({ scorecard }: AccuracyFooterProps) {
       className="animate-card-enter rounded-2xl border border-stone-200 bg-white px-5 py-4 shadow-sm transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#0E131B]"
       style={{ animationDelay: "220ms" }}
     >
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
         <div className="flex items-start gap-2.5">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div className="text-xs text-stone-600 dark:text-zinc-400">
@@ -78,15 +110,33 @@ export function AccuracyFooter({ scorecard }: AccuracyFooterProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Automation Health Pill (click to inspect pipeline timestamps) */}
           <button
             type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-            aria-expanded={expanded}
+            onClick={() => setStatusExpanded((prev) => !prev)}
+            aria-expanded={statusExpanded}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 transition hover:opacity-90 ${autoBadgeStyle}`}
+          >
+            <span className="relative flex h-2 w-2">
+              {autoStatus.level === "active" && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              )}
+              <span className={`relative inline-flex h-2 w-2 rounded-full ${autoDot}`} />
+            </span>
+            <span>
+              {autoStatus.label} · {autoStatus.ageText}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setChartExpanded((prev) => !prev)}
+            aria-expanded={chartExpanded}
             className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-semibold text-stone-700 transition hover:border-amber-400/60 hover:text-amber-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:border-[#E5B84B]/50 dark:hover:text-[#F5D076]"
           >
             <BarChart3 className="h-3.5 w-3.5" />
-            <span>{expanded ? "Hide Accuracy Chart" : "View Accuracy Chart"}</span>
-            {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            <span>{chartExpanded ? "Hide Accuracy Chart" : "View Accuracy Chart"}</span>
+            {chartExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </button>
 
           <span
@@ -99,8 +149,57 @@ export function AccuracyFooter({ scorecard }: AccuracyFooterProps) {
         </div>
       </div>
 
+      {/* Expandable System & Automation Status Panel */}
+      {statusExpanded && (
+        <div className="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/90 p-3.5 text-xs dark:border-white/[0.07] dark:bg-[#090D13]">
+          <div className="mb-2.5 flex items-center gap-1.5 font-semibold text-stone-800 dark:text-zinc-200">
+            <Activity className="h-3.5 w-3.5 text-amber-600 dark:text-[#E5B84B]" />
+            <span>System &amp; Automation Sync Status</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="rounded-lg border border-stone-200/70 bg-white px-3 py-2 dark:border-white/[0.06] dark:bg-white/[0.02]">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-zinc-400">
+                Live Rate Edge Feed
+              </p>
+              <p className="mt-0.5 font-semibold text-stone-900 dark:text-zinc-100">
+                {isLive ? "Live (Every 3 min)" : "Snapshot Fallback"}
+              </p>
+              <p className="font-mono-num text-[11px] text-stone-500 dark:text-zinc-400">
+                {liveUpdatedAtUtc ? formatIstTimestamp(liveUpdatedAtUtc) : "Using saved snapshot"}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-stone-200/70 bg-white px-3 py-2 dark:border-white/[0.06] dark:bg-white/[0.02]">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-zinc-400">
+                Forecast &amp; Accuracy Engine
+              </p>
+              <p className="mt-0.5 font-semibold text-stone-900 dark:text-zinc-100">
+                {autoStatus.label}
+              </p>
+              <p className="font-mono-num text-[11px] text-stone-500 dark:text-zinc-400">
+                {pipelineUpdatedAtUtc
+                  ? formatIstTimestamp(pipelineUpdatedAtUtc)
+                  : formatIstTimestamp(scorecard.updated_at_utc)}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-stone-200/70 bg-white px-3 py-2 dark:border-white/[0.06] dark:bg-white/[0.02]">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500 dark:text-zinc-400">
+                News Automation (4× Daily)
+              </p>
+              <p className="mt-0.5 font-semibold text-stone-900 dark:text-zinc-100">
+                {newsUpdatedAtUtc ? "Synced" : "Pending"}
+              </p>
+              <p className="font-mono-num text-[11px] text-stone-500 dark:text-zinc-400">
+                {newsUpdatedAtUtc ? formatIstTimestamp(newsUpdatedAtUtc) : "Not loaded"}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Expandable 30-Day Accuracy Chart */}
-      {expanded && (
+      {chartExpanded && (
         <div className="mt-4 rounded-xl border border-stone-200/80 bg-stone-50/90 p-4 dark:border-white/[0.07] dark:bg-[#090D13]">
           {entries.length === 0 ? (
             <p className="text-xs text-stone-600 dark:text-zinc-400">

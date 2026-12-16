@@ -99,6 +99,7 @@ export function mergeLiveRateIntoForecast(
   return {
     ...snapshot,
     generated_at_utc: live.updated_at_utc,
+    pipeline_generated_at_utc: snapshot.pipeline_generated_at_utc ?? snapshot.generated_at_utc,
     spot_context: {
       ...snapshot.spot_context,
       xau_usd: live.xau_usd,
@@ -293,6 +294,81 @@ export function buildSevenDayFanSeries(
   }
 
   return points;
+}
+
+export type FreshnessLevel = "fresh" | "aging" | "stale";
+export type AutomationLevel = "active" | "delayed" | "stalled";
+
+export interface FreshnessStatus {
+  level: FreshnessLevel;
+  label: "Latest" | "Aging" | "Needs Refresh";
+  ageText: string;
+  istText: string;
+}
+
+export interface AutomationStatus {
+  level: AutomationLevel;
+  label: "Automation Active" | "Automation Delayed" | "Automation Stalled";
+  ageText: string;
+  istText: string;
+  latestIso: string;
+}
+
+export function getNewsFreshnessStatus(isoUtc: string, nowMs = Date.now()): FreshnessStatus {
+  const date = new Date(isoUtc);
+  const ts = date.getTime();
+  if (Number.isNaN(ts)) {
+    return { level: "stale", label: "Needs Refresh", ageText: "Unknown", istText: "Unknown" };
+  }
+  const ageHours = Math.max(0, (nowMs - ts) / 3_600_000);
+  const ageText = formatRelativeTime(isoUtc, nowMs);
+  const istText = formatIstTimestamp(isoUtc);
+
+  if (ageHours <= 8) {
+    return { level: "fresh", label: "Latest", ageText, istText };
+  }
+  if (ageHours <= 24) {
+    return { level: "aging", label: "Aging", ageText, istText };
+  }
+  return { level: "stale", label: "Needs Refresh", ageText, istText };
+}
+
+export function getAutomationStatus(
+  timestamps: Array<string | null | undefined>,
+  nowMs = Date.now()
+): AutomationStatus {
+  let latestTs = -Infinity;
+  let latestIso = "";
+  for (const iso of timestamps) {
+    if (!iso) continue;
+    const t = new Date(iso).getTime();
+    if (Number.isFinite(t) && t > latestTs) {
+      latestTs = t;
+      latestIso = iso;
+    }
+  }
+
+  if (!latestIso || !Number.isFinite(latestTs)) {
+    return {
+      level: "stalled",
+      label: "Automation Stalled",
+      ageText: "Unknown",
+      istText: "Unknown",
+      latestIso: "",
+    };
+  }
+
+  const ageHours = Math.max(0, (nowMs - latestTs) / 3_600_000);
+  const ageText = formatRelativeTime(latestIso, nowMs);
+  const istText = formatIstTimestamp(latestIso);
+
+  if (ageHours <= 12) {
+    return { level: "active", label: "Automation Active", ageText, istText, latestIso };
+  }
+  if (ageHours <= 24) {
+    return { level: "delayed", label: "Automation Delayed", ageText, istText, latestIso };
+  }
+  return { level: "stalled", label: "Automation Stalled", ageText, istText, latestIso };
 }
 
 export function scaleRelativeLevel(currentRate: number, pctOffset: number): number {

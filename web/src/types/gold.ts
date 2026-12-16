@@ -71,6 +71,7 @@ export interface TechnicalSnapshot {
 export interface LatestForecast {
   schema_version: string;
   generated_at_utc: string;
+  pipeline_generated_at_utc?: string;
   ui_labels: {
     likely_band: string;
     safe_band: string;

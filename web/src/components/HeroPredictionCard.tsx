@@ -126,6 +126,32 @@ export function HeroPredictionCard({
               </span>
             </p>
           )}
+
+          {/* Live Market Gold Rate in Rupees & Dollars (visible on all screen sizes) */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/90 bg-stone-100/75 px-2.5 py-1 text-stone-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300">
+              <span className="text-stone-500 dark:text-zinc-400">Global Spot:</span>
+              <strong className="font-mono-num font-semibold text-stone-900 dark:text-white">
+                ${forecast.spot_context.xau_usd.toLocaleString("en-US", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+                /oz
+              </strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/90 bg-stone-100/75 px-2.5 py-1 text-stone-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300">
+              <span className="text-stone-500 dark:text-zinc-400">India 24K:</span>
+              <strong className="font-mono-num font-semibold text-stone-900 dark:text-white">
+                {formatInr(forecast.rates[taxMode]["24K"]["10g"])} / 10g
+              </strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/90 bg-stone-100/75 px-2.5 py-1 text-stone-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300">
+              <span className="text-stone-500 dark:text-zinc-400">USD/INR:</span>
+              <strong className="font-mono-num font-semibold text-stone-900 dark:text-white">
+                ₹{forecast.spot_context.usd_inr.toFixed(2)}
+              </strong>
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

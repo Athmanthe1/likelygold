@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { AlertCircle, ExternalLink } from "lucide-react";
-import { formatRelativeTime } from "../lib/goldMath";
+import { AlertCircle, Clock, ExternalLink, Sparkles } from "lucide-react";
+import { formatRelativeTime, getNewsFreshnessStatus } from "../lib/goldMath";
 import type { GoldNewsPayload, SentimentLabel } from "../types/gold";
 
 interface NewsCardProps {
@@ -25,6 +25,21 @@ const SENTIMENT_BORDER: Record<SentimentLabel, string> = {
 export function NewsCard({ news }: NewsCardProps) {
   const [activeTab, setActiveTab] = useState<"india" | "global">("india");
   const stories = activeTab === "india" ? news.india : news.global;
+  const freshness = getNewsFreshnessStatus(news.generated_at_utc);
+
+  const freshnessBadgeStyle =
+    freshness.level === "fresh"
+      ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25"
+      : freshness.level === "aging"
+        ? "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25"
+        : "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25";
+
+  const freshnessDot =
+    freshness.level === "fresh"
+      ? "bg-emerald-500"
+      : freshness.level === "aging"
+        ? "bg-amber-500"
+        : "bg-rose-500";
 
   return (
     <section
@@ -32,13 +47,30 @@ export function NewsCard({ news }: NewsCardProps) {
       className="animate-card-enter rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#0E131B] sm:p-6"
       style={{ animationDelay: "160ms" }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-stone-900 dark:text-zinc-100">
-            Today&apos;s Gold News
-          </h2>
-          <p className="text-xs text-stone-500 dark:text-zinc-400">
-            What is moving gold prices today
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-bold text-stone-900 dark:text-zinc-100">
+              Today&apos;s Gold News
+            </h2>
+            <span
+              title={`Last fetched: ${freshness.istText}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${freshnessBadgeStyle}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${freshnessDot}`} />
+              <span>
+                {freshness.label} · {freshness.ageText}
+              </span>
+            </span>
+          </div>
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-stone-500 dark:text-zinc-400">
+            <Clock className="h-3 w-3" />
+            <span>Checked {freshness.istText}</span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1">
+              {news.ai_summarized && <Sparkles className="h-3 w-3 text-amber-500 dark:text-[#E5B84B]" />}
+              {news.ai_summarized ? "AI Summary" : "Raw Headlines"}
+            </span>
           </p>
         </div>
 

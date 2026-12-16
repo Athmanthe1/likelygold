@@ -9,6 +9,7 @@ import logging
 import os
 import re
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -341,15 +342,27 @@ def _summarize_with_gemini(
     client = genai.Client(api_key=api_key)
     prompt = _build_news_prompt(india_items, global_items)
 
-    response = client.models.generate_content(
-        model=model_name,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0.2,
-            response_mime_type="application/json",
-            response_json_schema=NewsDigestLLMResponse.model_json_schema(),
-        ),
-    )
+    last_exc: Exception | None = None
+    response = None
+    for attempt in range(2):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.2,
+                    response_mime_type="application/json",
+                    response_json_schema=NewsDigestLLMResponse.model_json_schema(),
+                ),
+            )
+            break
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0:
+                time.sleep(1.5)
+    if response is None:
+        assert last_exc is not None
+        raise last_exc
 
     parsed = NewsDigestLLMResponse.model_validate_json(response.text)
 
