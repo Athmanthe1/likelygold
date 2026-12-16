@@ -170,4 +170,28 @@ export default {
 
     return new Response("Not Found", { status: 404 });
   },
+
+  async scheduled(_controller, env) {
+    const token = env?.GITHUB_DISPATCH_TOKEN;
+    if (!token) {
+      return;
+    }
+    const repo = env?.GITHUB_REPO || "Athmanthe1/likelygold";
+    const resp = await fetch(
+      `https://api.github.com/repos/${repo}/actions/workflows/update_forecast.yml/dispatches`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "User-Agent": "LikelyGoldEdgeCron/1.0",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+        body: JSON.stringify({ ref: "main" }),
+      }
+    );
+    if (!resp.ok) {
+      throw new Error(`GitHub dispatch failed: HTTP ${resp.status}`);
+    }
+  },
 };

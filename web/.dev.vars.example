@@ -1,2 +1,4 @@
 # Local Cloudflare Wrangler secrets (never commit .dev.vars!)
 TWELVE_DATA_API_KEY=
+# Optional: fine-grained GitHub PAT (Actions: Read & write) for exact-minute Cloudflare cron dispatch
+GITHUB_DISPATCH_TOKEN=

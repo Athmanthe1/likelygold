@@ -275,9 +275,9 @@ def test_github_workflow_yaml_validity() -> None:
     on_update = update_wf.get("on") or update_wf.get(True)
     on_retrain = retrain_wf.get("on") or retrain_wf.get(True)
 
-    assert on_update["schedule"][0]["cron"] == "0 3,7,12,17 * * *"
+    assert on_update["schedule"][0]["cron"] == "35 3,7,12,17 * * *"
     assert "workflow_dispatch" in on_update
-    assert on_retrain["schedule"][0]["cron"] == "0 2 * * 0"
+    assert on_retrain["schedule"][0]["cron"] == "27 2 * * 0"
     assert "workflow_dispatch" in on_retrain
 
     update_steps = update_wf["jobs"]["update-forecast"]["steps"]
