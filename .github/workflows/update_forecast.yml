@@ -40,6 +40,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No forecast data changes to commit."
           else
-            git commit -m "chore: update forecast, news, and ledger [skip ci]"
+            git commit -m "chore: update forecast, news, and ledger"
             git push
           fi

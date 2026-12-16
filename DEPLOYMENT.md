@@ -99,7 +99,7 @@ Run these steps **before** pushing to GitHub:
     - Select your `likelygold` GitHub repository and branch `main`.
     - Set **Build command:** `cd web && npm ci && npm run build`
     - Set **Deploy command:** `cd web && npx wrangler deploy`
-    - *(Note: `[skip ci]` in GitHub Action commits prevents recursive GitHub Actions loops while still allowing Cloudflare Git Builds to deploy fresh data automatically!)*
+    - *(Note: `update_forecast.yml` intentionally omits `[skip ci]` because Cloudflare Workers Builds skips commits containing `[skip ci]`, and our GitHub workflows do not trigger `on: push`.)*
   - **Option 2 (Alternative — Deploy directly from GitHub Actions):**
     - Create a Cloudflare API token (**Edit Cloudflare Workers** template), add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to GitHub Secrets, and add a `cloudflare/wrangler-action@v3` step (`workingDirectory: web`, building `npm ci && npm run build` before deploy).
 
