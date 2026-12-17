@@ -1,74 +1,74 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-17T10:28:46.915255+00:00",
-  "ai_summarized": false,
+  "generated_at_utc": "2026-12-17T18:02:54.138535+00:00",
+  "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Latest India and global gold headlines are listed below; watch US dollar moves and rupee rates for near-term price direction.",
+  "daily_news_takeaway": "Gold prices are finding some relief as the dollar softens, while domestic demand and strong investment inflows keep local sentiment optimistic.",
   "india": [
     {
-      "headline": "Gold Rate Today in Maharashtra (17 Dec 2026)",
-      "source": "Kotak Neo",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5tREFWVDVKTWlJdDNOdUVxRml4NnZxVDF2YkZyckROdnBCMXNTdUFnYlp4eEtDZTFUbkZlZXp2RE1oVmVHclB4a0VRcUtHMkxRUUQ0ZGk4OHF1ZExsRDRiYUdiV1U4TW41QkJSbFJjVDNKOTRqckE?oc=5",
-      "published_at": "2026-12-17T09:27:34+00:00",
-      "impact_summary": "Update from Kotak Neo; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold ETF inflows in India: November flows hit $1 billion, highest since January; should you invest in yellow metal now?",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxNVUlMenVEU1JRUURmOE9CSXk4d1V2R21vc2xqUW9EMXI4ZTZjSWUxSnNNRDUxOGphQllaak5PSFU5YW9TeVU1dnBTMnBYTDI4WTF6WHV1dVNrMFp0c0t6Znd6a2Z5dkl0Q09YVTFGcE93R2dqMThYbDBLV0NidmRnYzNPXzk2ZmtrY0plZkdzVDNlVEJ1Ml9TNXJodDRJLWJzUkI0d05BemY2azFBV3BZRHotWm9qeUtLcEJiVmh3MjR3TFRUTEpiOG8ySTRyZzJ0eXRKdVdrZ19FTHdMaHU4LV84WllldjRScGtzYV9fT1paXzlqMHdtdnVpR0Q0MmhKMVBFQV9oUE1id256blJVWm1B0gGXAkFVX3lxTFBEVG1VRng0ZnRiX0lLbGtJb0VHRjdISzlOdkZETHZZVXlXOHhacmpGVXlxd3pnWlVaVktCYl8xNlpRNUlMZUlQaGZpdVRmQXpEamt1S3lFN2FPdTNYN3RtMUxZT04wUlRqOFJCbGlvZzNEWTM1Q19XMGliVDRvWXRCOFRmUF9vTUhNdWlhV3lrSllaaHFsRlBkcTRMbkN0eVIwdmx5R2pISk1DNXRnYzVVNThYTlZHNGhHeXlBam9peF9TUWo0R2JHUXpwZ2p1MVlqa3pNQVNlQlFneF9nRXF1cTU5UXVUbFptbkpjV3J1N0dwdkdDeC1uU2p2WDVQaXBvZjJQS21qQUF6R1BPZW5SekFPWmZ6OA?oc=5",
+      "published_at": "2026-12-17T11:31:03+00:00",
+      "impact_summary": "Strong mutual fund inflows show heavy domestic interest, which can provide underlying support for local bullion demand.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold Rate Today in Begusarai 17th December, 2026 : 22 & 24 Carat, Todays Gold Price in Begusarai",
-      "source": "Business Today",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1Pc3RnQTM3S1FYZ3lBdm1DWU13VDI1TElWWGhlQXhMZWJ0S1RXYjlScmFtNzV5em9CQXhIa2pRNjRub2pmdE1wRThzYXR0cnVTcklHOTVsV3ljT2swZ05DVzF0dEFtZFc4YWh2ZW9YbUtFaUJvQlE?oc=5",
-      "published_at": "2026-12-17T09:21:43+00:00",
-      "impact_summary": "Update from Business Today; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold Prices Could Rise Another Rs 12,000, Silver Rs 13,000, Says Nuvama. Here's The Case",
+      "source": "NDTV Profit",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOQ0NpWWRTVnNDVC04cmlmX1NqZnhSMDV1LVRRQ19UakNrZVpPQk1BMFFYNjl0dUtJZFE3WmJWZkhfcTFQN2tGY091RnRSM1dMSTlfUDc1TGxpTjREWm5iUnZZNFBGTEtKZmZ2WWFtM1VqemFCRlZVRTlicXRZWkZzWlRkSGp3cy1WWWVFQ2pZWVRUclV2MVAzWDJMUEZlZ2JMMGtXakhPMV9kTFBzUlVHOWQwa2c5bFNpeU1PMTN3NEJpczBYM09N0gHPAUFVX3lxTFBSY3F2YWpTRkRXd2dMQ1V6RThuNlR4S3dSWlpPblYtVkxkN2NndlNFZmdaZnZZbjBTajd6V0xmcXNwVUZyajY4NDVLdnJPSktKN2NtbHRYMENnb2dXOElleXJNNmxFNUQzejU4RC1nMnBQRmF5SzlPN0ZZcXZka1gzZzRiMXB3Y1hqbWtPQjRwd2NTNDBfaEVzQVkxNzRRelU1QkZYVEM3QUFqc2RrbGxEUFlhaXl6Wnh1RWpLdVBNTkg5WjdyNEhsdmVrNzBEOA?oc=5",
+      "published_at": "2026-12-17T10:21:40+00:00",
+      "impact_summary": "Analyst projections of higher target prices could encourage retail investors to accelerate their gold purchases.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold, silver market tracker, Dec 17: MCX gold up at \u20b91.26 lakh, silver trades 2.8% higher; check jewellery stocks today",
-      "source": "Upstox",
-      "url": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxOTTJKZ2VCMjZyQV81SlVZTk9ldHRrUUhjLXVSeXJWZ3pfZlVJSGM3Vnpsd2dxMUN5bUtUUEVaRVFKQUpFbGxWU2NtSlhYWUtGMkJUYlNaSXVlV2p3dEJ5TS1xNm9mY3B0aHZlZ0J3aDJmUGFUQ2ZLYTVITU81N3VjY1BaUUpkdzEzdm5zcWVwclgzcGVXTi1JWXM0UDlTWThmTjdteks5YnJJeGFMR09XZWNpeE9seGdZblptRjhnRWkzZEgtTWx2UjlERkQ1ZDVNTlYyQTJ6WDF1bjZlZEhrNk53S2ZrNktxMTBFMGdPTlpLWkJkZVUzSw?oc=5",
-      "published_at": "2026-12-17T09:20:08+00:00",
-      "impact_summary": "Update from Upstox; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold, silver outlook December 2026: Bullion rebounds as dollar rally stalls - Can precious metals end the year in green?",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNOV9Fc2ZyMkRUa0Njb25rUDRWZ3ZaNWp1RFVuV2xlc05iS1kybzlMOERDcTlTbjh3MUprNnBkMzduNXFVQ1o5alVYTEE4ZWVRVmVLNXJPMkVZWWJjMHdHTnEyVzYxOFVwWkRhbUNNaWZhdGZkUUZhLTJQdE5za0kzRTVvbkFPc29LbzRNcXRGRklhZFhzdldZczFqeUNqNTVleUFjNGc4dnpJTnZGZjFucFY3RUNOcUFSOGpJS0JqWUVfQnE4YmdiOTdCYllmdlNGbWtRY0tFYldFMllENjVhUnV1Qkl3LTBfalQ5ZHNmVmZMQUNJMU1KeWVkWjNrMjRLd00xZnQzZkk3WUHSAZACQVVfeXFMUE5HWVM4a016UjBieVJkUzlFendYRUJZcWtoWUZicmc2ZXAyRTh6N1paVmtmbFhfZFBIUWRjRklTc0NfaXkteDd1a2NiRUhMWG5ZclgtYzJZWWdkOVczMWRWWTRPVmQ2UWZyLXlSZVNleHNRWmltWXY0cFl2SS1PeUVDd0pfNTZtVHNmWjZUT3VXV0hwWDZoNTNSY3M1UURsOENQakFHcFU5NHlTUTRFM052dlZnZzV3RXl0Z201c1hmSWRKX2NaclBvcUY1ZFFpeUVQc3RDdnVIU3A0OXlNejVyQnpTZ0psRnNHNl9HZ3ZxaW45aks0akZEa240bG1yS1BIdHNFMURhQU5zbU1WTFk?oc=5",
+      "published_at": "2026-12-17T13:53:36+00:00",
+      "impact_summary": "A rebound in bullion prices as the dollar rally pauses gives buyers a favorable window to accumulate metal.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold Rate Today in India, 17 Dec 2026 - Live 18K, 22K & 24K Gold Prices",
-      "source": "Kotak Neo",
-      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9oS1doakpSUWg2blRCZGtNeWp5UXFadUo5cVZtTzd5bzBsdHNnUHlsTG9KVEN5UGVMaENmNVNDSGxrVmVLaHgtYWRPeEE?oc=5",
-      "published_at": "2026-12-17T08:57:02+00:00",
-      "impact_summary": "Update from Kotak Neo; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold Rate Today, December 17: Prices Fall Across Delhi, Mumbai, Chennai and Other Major Cities",
+      "source": "https://ascendants.in/",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQZGRmelhQRFFOOXBXQ0x6VlpSOUpIVEZ2WldDYWhkakhtYjdnWWw2QUhTb1FVUjVTYTZINkxoWnFJTVBtSWtURXcwRmRKUF9rNGVFYlYzMUtSM04wYVhnQzNfdlVrcGZYVHU2Z2t5bFVIc3BvT1Z5MmQ1bzhTU19ITHZtVW92OEx4NEpzcGdlTVRhSWNkSEpSaVF5SVU?oc=5",
+      "published_at": "2026-12-17T11:50:08+00:00",
+      "impact_summary": "Recent price drops across major cities offer domestic buyers a temporary relief and cheaper entry points.",
+      "sentiment_label": "May Pull Down"
     }
   ],
   "global": [
     {
-      "headline": "Goldman sees Australian slowdown risk, delays RBA rate cut to August 2027 By Investing.com",
-      "source": "Investing.com South Africa",
-      "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPWXhjSHRPZjRJNjFHaUtwRXNkNU1aMVl3NEhieVZCREJBMzRmOGEwM1ppQjkxMjlLc2tyS0FWNWpxTkU3WWRxaWdMTVBHSlBwS0JydkNSVDJPMFVMT3hsRi1pdW1RRVZVa1oybnlBWE5NNDRjV1JZVllsVUJoMWNlenJCZkFpcmZObHJpRTlDOUJ2RGFZc2xjaDNRbC1odmh1Y1R3ZGtoeGdSUWdtSnRNblRsbWpVckhKZll1cVA0NS1FX0RFa2FJODc3bXdTUQ?oc=5",
-      "published_at": "2026-12-17T09:55:14+00:00",
-      "impact_summary": "Update from Investing.com South Africa; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold price rises from two-week low as dollar eases, Fed outlook caps gains",
+      "source": "Mining.com",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPSnVqU0l0ZWV5YzNhZ3FIQTVVT0ZnTk1EVW9mX1pGSTdMX0prMldqNXAyWGVhRjFEdWZjbGxhLXpaNU9DMUo5SFl6VXU1Wi1JMUVobEJkbFllblZIV3B4UUFmVEUwV2QyOGJhTzd6UndpZmYxOVU3WXpraEZ1VW5PVXVSMmxyZXQwTXJzUXdsNWw5NmduTVhHRXNxdUlWVkcwb2pj?oc=5",
+      "published_at": "2026-12-17T17:41:16+00:00",
+      "impact_summary": "Easing of the US dollar helps gold recover from recent lows, making international bullion slightly more attractive.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "EssilorLuxottica stock: Goldman Sachs cuts price target on weaker expected revenue growth",
-      "source": "Investing.com UK",
-      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNREdBQzRZVzdpQ2N1VTNTdlc4V3NqVVZPT2N5emxYcXBwRWFGLTJpb0lIUXJHRVNJYUtVeV84RDRFTWlGMmc4dkFGTnBfbE91WGNzamw2aWFPdDJaSmNQcDAzZ19OUVRQQWFydTE3cGh0TlpKMlFmRzRGdV84WHlwWlZ2YlAzbUdodWJYdm9FMDBMWTRzRVc2UE5PWThwaDhyeGxnek1BWnFwc0paOEFsSjExMndfNnB6eUFDYnFWeTBTUXRITlN5ZGNKNWhNY2lZaGNMbVkzTXR5SDB6VFJTbE1Xbw?oc=5",
-      "published_at": "2026-12-17T09:54:00+00:00",
-      "impact_summary": "Update from Investing.com UK; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Guinea proposes doubling precious metals extraction tax to 10% at $4,000 gold price",
+      "source": "IntelliNews",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNV1VGRFFQSVJEYjUzc2VRa0FhbnI2VTdaUzBTWlk2SWdadzJoVm10Mkd3YUo1U2R1dFdZUjc1V2drT3hCUV9FbmhRbjdMN0hhUW9jZ0hiVE90YTFJMk5ySFZpVHVhb2pUSENDNjQwRXdYeFhuZzhGRFB5MFlKTWx2aGI1WFZLanQtRG81TlhsMzNiSlpRSksycWdhTVVZZUJIaDYtSTBQeXdibVlsYXc?oc=5",
+      "published_at": "2026-12-17T14:18:57+00:00",
+      "impact_summary": "Higher proposed extraction taxes in major mining regions could increase production costs and support global prices.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold price in Pakistan remain unchanged",
-      "source": "Mettis Global",
-      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5MNnUwSnJUdFVjeFpGN3JZN3B2UGFTTWcyOWFZQ0xHdmdndjl0SFU1a1FGbU95SWVoWEtoSmJPejAwSjdueVBUSm9EdWdQakIxV3pPNWljNUsyeFVpd3JQX1VxRkFPeVNjOGNFcWNkQjVTY2ZpTGhCaWdMUQ?oc=5",
-      "published_at": "2026-12-17T09:29:06+00:00",
-      "impact_summary": "Update from Mettis Global; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold price nears $3,700/oz after U.S. weekly jobless claims fall to 181k",
+      "source": "Kitco",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQdmdaTkxxVVhab3JfSWdZRWhHdU5QRFBfNDJLZDB3cUFJd1JuYWFpbXpFckpRbXh5dElTc3VsemlHYVlNVlNIR056bjVkTE5oVVl5b213S0xtMWYyWENUMmh4Y0xlQ29CY1gyQjZZSElxeHpVOThockdiNGlaVm5xYUlZdkVqNTVhdFRmRTR1ak0yQ1VCUE90SVJIWUUwRmFmYnh0bjFwRm55OVByZUdj?oc=5",
+      "published_at": "2026-12-17T13:30:30+00:00",
+      "impact_summary": "Strong economic data puts pressure on prices, potentially capping major upside momentum in the near term.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price per tola remains unchanged in Pakistan",
-      "source": "Investify",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNeU91TlNTYnA3eVZmcTk2VG54RkQtTXBQZ2JVeXpaVHV1Tk5qeGhyQzkxTEVFWkdkbThOTXJENnYweHd1Y3lCMDZvZXpoYXQyMFB6RzV0LUZIU1NVOURUWHdaMXkxUEl3MWpXNVNsRjVaOVJhVTh4YXpydkt5WUpMUkQwc3lDZnJMRDBQVGNtOFNNZVZhaDVB?oc=5",
-      "published_at": "2026-12-17T09:23:09+00:00",
-      "impact_summary": "Update from Investify; watch global spot gold and rupee moves for impact.",
+      "headline": "Gold ticks higher amid softer dollar, equity-market rally",
+      "source": "Investing.com",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQT2RRdG9HMVZtd0FTRThybWVhNzFWaEl1QzgzYXFjbzZiUWV5MGtEaVBwRFlpQzl6WUxQQ2hJYmtLemZHeU9LYlVNSWNpbGt5X2JRc0RZd29RVVVXdDVuWGNxNlJjSXJISDRSZXRhd2FJeWl1TDd3bUlYYUs4endla0lqYmRuN1pxalNqN0MybEFyWFp0RW52Zi1wQVpiVzNod3VoN3QwVDduNWlLaHZqVEU3aGtPTFExVDVBekwyRHJhdw?oc=5",
+      "published_at": "2026-12-17T11:30:02+00:00",
+      "impact_summary": "A softer dollar and concurrent equity rally create a mixed environment for precious metal values.",
       "sentiment_label": "Neutral"
     }
   ]
