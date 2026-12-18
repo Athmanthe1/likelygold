@@ -101,9 +101,9 @@ def run_single_variable_ablation(
     baseline_res = run_walk_forward_backtest(
         panel,
         eval_days=eval_days,
-        garch_weight=0.65,
-        eta_likely=0.0010,
-        eta_safe=0.0015,
+        garch_weight=0.35,
+        eta_likely=0.0008,
+        eta_safe=0.0012,
     )
     baseline_metrics: ModelMetrics = baseline_res["models"][2]
     raw_steps = baseline_res["raw_steps"]
@@ -122,7 +122,7 @@ def run_single_variable_ablation(
     candidates.append(
         AblationCandidate(
             name="Baseline (Current)",
-            change_description="garch_weight=0.65, eta=(0.0010, 0.0015), all features",
+            change_description="garch_weight=0.35, eta=(0.0008, 0.0012), all features",
             metrics=baseline_metrics,
             delta_winkler_inr=0.0,
             passes_coverage=base_cov_ok,
@@ -131,10 +131,11 @@ def run_single_variable_ablation(
     )
 
     sweep_specs = (
-        ("Blend 50/50", "garch_weight=0.50 (single change)", 0.50, 0.0010, 0.0015),
-        ("Blend 80/20", "garch_weight=0.80 (single change)", 0.80, 0.0010, 0.0015),
-        ("Faster Conformal Eta", "eta=(0.0020, 0.0030) (single change)", 0.65, 0.0020, 0.0030),
-        ("Ultra-Slow Eta", "eta=(0.0005, 0.0008) (single change)", 0.65, 0.0005, 0.0008),
+        ("Blend 50/50", "garch_weight=0.50 (single change)", 0.50, 0.0008, 0.0012),
+        ("Blend 20/80", "garch_weight=0.20 (single change)", 0.20, 0.0008, 0.0012),
+        ("Blend 65/35", "garch_weight=0.65 (single change)", 0.65, 0.0008, 0.0012),
+        ("Faster Conformal Eta", "eta=(0.0016, 0.0024) (single change)", 0.35, 0.0016, 0.0024),
+        ("Ultra-Slow Eta", "eta=(0.0005, 0.0008) (single change)", 0.35, 0.0005, 0.0008),
     )
 
     for label, desc, w_g, e_l, e_s in sweep_specs:
@@ -156,9 +157,9 @@ def run_single_variable_ablation(
     drop_res = run_walk_forward_backtest(
         panel,
         eval_days=eval_days,
-        garch_weight=0.65,
-        eta_likely=0.0010,
-        eta_safe=0.0015,
+        garch_weight=0.35,
+        eta_likely=0.0008,
+        eta_safe=0.0012,
         drop_feature_cols=NOISY_CROSS_EXCHANGE_COLS,
     )
     drop_metrics: ModelMetrics = drop_res["models"][2]

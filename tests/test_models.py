@@ -135,6 +135,9 @@ def test_garch_fhs_and_clock_lag_scaling() -> None:
     assert len(fc.cdf_7d) == 101
     q1 = fc.quantiles_1d
     assert q1["p05"] <= q1["p15"] <= q1["p50"] <= q1["p85"] <= q1["p95"]
+    assert len(fc.daily_quantiles_7d) == 7
+    for step_q in fc.daily_quantiles_7d:
+        assert step_q["p05"] <= step_q["p15"] <= step_q["p50"] <= step_q["p85"] <= step_q["p95"]
     assert 0.35 <= compute_clock_lag_scale(10.0, 11.5) < compute_clock_lag_scale(13.0, 11.5) <= 1.0
 
 
@@ -184,6 +187,12 @@ def test_pipeline_schema_compliance_and_ledger_backfill(tmp_path: Path) -> None:
 
     validate_latest_schema(res["latest"])
     validate_scorecard_schema(res["scorecard"])
+    daily_path = res["latest"]["horizons"]["7d"].get("daily_path", [])
+    assert len(daily_path) == 7
+    for idx, step in enumerate(daily_path, start=1):
+        assert step["day"] == idx
+        pb = step["price_bands"]["with_gst"]["24K"]["10g"]
+        assert pb["safe_low"] <= pb["likely_low"] <= pb["median"] <= pb["likely_high"] <= pb["safe_high"]
     assert latest_path.exists()
     assert scorecard_path.exists()
     assert ledger_path.exists()

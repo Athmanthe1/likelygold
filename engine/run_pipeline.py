@@ -123,6 +123,12 @@ def validate_latest_schema(payload: dict[str, Any]) -> None:
                     ):
                         raise ValueError(f"Invalid INR band order for {h_key}.{gst_key}.{purity}.{unit}")
 
+    daily_path = payload["horizons"].get("7d", {}).get("daily_path", [])
+    for step in daily_path:
+        b = step["bands_pct"]
+        if not (b["safe_low"] <= b["likely_low"] <= b["median"] <= b["likely_high"] <= b["safe_high"]):
+            raise ValueError(f"Invalid daily_path band order for day {step.get('day')}: {b}")
+
     # Check UI text fields specifically for jargon
     _assert_no_ui_jargon(
         {
@@ -335,6 +341,61 @@ def build_scorecard(entries: list[dict[str, Any]], now_utc: datetime) -> dict[st
     return payload
 
 
+def _build_daily_7d_path(
+    now_utc: datetime,
+    garch_daily: tuple[dict[str, float], ...],
+    lgbm_1d: dict[str, float],
+    lgbm_7d: dict[str, float],
+    calibrator: AdaptiveConformalCalibrator,
+    is_macro_event: bool,
+    garch_weight: float,
+    xau_usd: float,
+    usd_inr: float,
+) -> list[dict[str, Any]]:
+    """Build real Day 1..Day 7 forecast entries from GARCH-FHS trajectories + LGBM + Conformal."""
+    if len(garch_daily) < 7:
+        return []
+    out: list[dict[str, Any]] = []
+    sqrt1 = 1.0
+    sqrt7 = 7.0 ** 0.5
+    cur_ts = pd.Timestamp(now_utc.date(), tz="UTC")
+
+    for day in range(1, 8):
+        cur_ts += pd.Timedelta(days=1)
+        while cur_ts.day_of_week >= 5:
+            cur_ts += pd.Timedelta(days=1)
+
+        frac = (day ** 0.5 - sqrt1) / (sqrt7 - sqrt1)
+        lgbm_h = {
+            k: float(lgbm_1d[k]) + (float(lgbm_7d[k]) - float(lgbm_1d[k])) * frac
+            for k in ("p05", "p15", "p50", "p85", "p95")
+        }
+        q_h, _ = blend_and_calibrate(
+            garch_daily[day - 1],
+            lgbm_h,
+            calibrator=calibrator,
+            is_macro_event=is_macro_event,
+            horizon_days=day,
+            garch_weight=garch_weight,
+        )
+        bands_pct_h = {
+            "safe_low": round(q_h["p05"], 6),
+            "likely_low": round(q_h["p15"], 6),
+            "median": round(q_h["p50"], 6),
+            "likely_high": round(q_h["p85"], 6),
+            "safe_high": round(q_h["p95"], 6),
+        }
+        out.append(
+            {
+                "day": day,
+                "date": str(cur_ts.date()),
+                "bands_pct": bands_pct_h,
+                "price_bands": _build_inr_bands(xau_usd, usd_inr, bands_pct_h),
+            }
+        )
+    return out
+
+
 def run_pipeline(
     cache_path: Path = DEFAULT_CACHE_PATH,
     ledger_path: Path = DEFAULT_LEDGER_PATH,
@@ -344,7 +405,7 @@ def run_pipeline(
     refresh_cache: bool = True,
     use_live_quotes: bool = True,
     include_news: bool | None = None,
-    garch_weight: float = 0.65,
+    garch_weight: float = 0.35,
 ) -> dict[str, Any]:
     """Run full Milestone 2 forecast, ledger backfill, and JSON emission."""
     now_utc = datetime.now(timezone.utc)
@@ -382,8 +443,8 @@ def run_pipeline(
 
     # Ledger load + backfill prior entries + recover conformal state
     calibrator = AdaptiveConformalCalibrator(
-        eta_likely=0.0010,
-        eta_safe=0.0015,
+        eta_likely=0.0008,
+        eta_safe=0.0012,
         event_widen_multiplier=1.10,
         event_extra_margin=0.0010,
     )
@@ -483,6 +544,17 @@ def run_pipeline(
                 "bands_pct": bands_pct_7d,
                 "cdf_101": cdf_7d,
                 "price_bands": _build_inr_bands(xau_quote.price, fx_quote.price, bands_pct_7d),
+                "daily_path": _build_daily_7d_path(
+                    now_utc=now_utc,
+                    garch_daily=garch_fc.daily_quantiles_7d,
+                    lgbm_1d=lgbm_fc.quantiles_1d,
+                    lgbm_7d=lgbm_fc.quantiles_7d,
+                    calibrator=calibrator,
+                    is_macro_event=lgbm_fc.is_macro_event,
+                    garch_weight=garch_weight,
+                    xau_usd=xau_quote.price,
+                    usd_inr=fx_quote.price,
+                ),
             },
         },
         "technicals": compute_technical_snapshot(panel),

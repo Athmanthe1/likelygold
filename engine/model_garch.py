@@ -43,7 +43,7 @@ class GarchFitResult:
 
 @dataclass(frozen=True)
 class GarchForecast:
-    """Joint FHS forecast outputs for 1-day and 7-day horizons."""
+    """Joint FHS forecast outputs for 1-day, day-by-day, and 7-day horizons."""
 
     quantiles_1d: dict[str, float]
     quantiles_7d: dict[str, float]
@@ -52,6 +52,7 @@ class GarchForecast:
     cond_daily_vol_pct: float
     vol_regime_high: bool
     clock_lag_scale: float
+    daily_quantiles_7d: tuple[dict[str, float], ...] = ()
 
 
 def estimate_hourly_variance_weights(
@@ -218,6 +219,60 @@ def _simulate_fhs_paths(
     return cum_r_xau / 100.0, cum_r_fx / 100.0
 
 
+def _simulate_fhs_daily_trajectory(
+    xau_fit: GarchFitResult,
+    fx_fit: GarchFitResult,
+    horizon: int,
+    n_paths: int,
+    rng: np.random.Generator,
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Run joint FHS and return cumulative log-returns at each step 1..horizon."""
+    common_idx = xau_fit.std_resid.index.intersection(fx_fit.std_resid.index)
+    if len(common_idx) < 30:
+        z_xau_pool = xau_fit.std_resid.to_numpy(dtype=float)
+        z_fx_pool = fx_fit.std_resid.to_numpy(dtype=float)
+        min_len = min(len(z_xau_pool), len(z_fx_pool))
+        z_xau_pool = z_xau_pool[-min_len:]
+        z_fx_pool = z_fx_pool[-min_len:]
+    else:
+        z_xau_pool = xau_fit.std_resid.loc[common_idx].to_numpy(dtype=float)
+        z_fx_pool = fx_fit.std_resid.loc[common_idx].to_numpy(dtype=float)
+
+    pool_size = len(z_xau_pool)
+    h_xau = np.full(n_paths, xau_fit.last_var, dtype=float)
+    h_fx = np.full(n_paths, fx_fit.last_var, dtype=float)
+    e_xau = np.full(n_paths, xau_fit.last_resid, dtype=float)
+    e_fx = np.full(n_paths, fx_fit.last_resid, dtype=float)
+
+    cum_r_xau = np.zeros(n_paths, dtype=float)
+    cum_r_fx = np.zeros(n_paths, dtype=float)
+    snapshots: list[tuple[np.ndarray, np.ndarray]] = []
+
+    for _ in range(horizon):
+        h_xau = (
+            xau_fit.omega
+            + (xau_fit.alpha + xau_fit.gamma * (e_xau < 0.0)) * (e_xau ** 2)
+            + xau_fit.beta * h_xau
+        )
+        h_fx = (
+            fx_fit.omega
+            + (fx_fit.alpha + fx_fit.gamma * (e_fx < 0.0)) * (e_fx ** 2)
+            + fx_fit.beta * h_fx
+        )
+        h_xau = np.clip(h_xau, 1e-6, None)
+        h_fx = np.clip(h_fx, 1e-6, None)
+
+        draw_idx = rng.integers(0, pool_size, size=n_paths)
+        e_xau = np.sqrt(h_xau) * z_xau_pool[draw_idx]
+        e_fx = np.sqrt(h_fx) * z_fx_pool[draw_idx]
+
+        cum_r_xau += xau_fit.mu + e_xau
+        cum_r_fx += fx_fit.mu + e_fx
+        snapshots.append((cum_r_xau.copy() / 100.0, cum_r_fx.copy() / 100.0))
+
+    return snapshots
+
+
 def _compute_parity_simple_returns(
     r_xau: np.ndarray,
     r_fx: np.ndarray,
@@ -295,8 +350,20 @@ def forecast_garch_fhs(
         med_1d = float(np.median(ret_1d))
         ret_1d = med_1d + (ret_1d - med_1d) * clock_scale
 
-    r_xau_7d, r_fx_7d = _simulate_fhs_paths(xau_fit, fx_fit, horizon=7, n_paths=n_paths, rng=rng)
-    ret_7d = _compute_parity_simple_returns(r_xau_7d, r_fx_7d, current_xau, current_fx, local_spread)
+    traj_7d = _simulate_fhs_daily_trajectory(xau_fit, fx_fit, horizon=7, n_paths=n_paths, rng=rng)
+    daily_q_list: list[dict[str, float]] = []
+    ret_7d = np.zeros(n_paths, dtype=float)
+    for step_idx, (r_xau_step, r_fx_step) in enumerate(traj_7d):
+        ret_step = _compute_parity_simple_returns(
+            r_xau_step, r_fx_step, current_xau, current_fx, local_spread
+        )
+        if step_idx == 0 and apply_clock_lag and current_utc_hour is not None:
+            med_s = float(np.median(ret_step))
+            ret_step = med_s + (ret_step - med_s) * clock_scale
+        q_step, _ = _summarize_returns(ret_step)
+        daily_q_list.append(q_step)
+        if step_idx == 6:
+            ret_7d = ret_step
 
     q_1d, cdf_1d = _summarize_returns(ret_1d)
     q_7d, cdf_7d = _summarize_returns(ret_7d)
@@ -323,4 +390,5 @@ def forecast_garch_fhs(
         cond_daily_vol_pct=round(curr_vol, 4),
         vol_regime_high=bool(vol_regime_high),
         clock_lag_scale=round(clock_scale, 4),
+        daily_quantiles_7d=tuple(daily_q_list),
     )

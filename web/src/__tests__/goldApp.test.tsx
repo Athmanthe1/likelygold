@@ -52,7 +52,7 @@ const SAMPLE_RATES = {
 const BANDS_1D = {
   safe_low: -0.015,
   likely_low: -0.008,
-  median: 0.0,
+  median: 0.002,
   likely_high: 0.012,
   safe_high: 0.018,
 };
@@ -60,10 +60,28 @@ const BANDS_1D = {
 const BANDS_7D = {
   safe_low: -0.048,
   likely_low: -0.028,
-  median: 0.003,
+  median: 0.006,
   likely_high: 0.036,
   safe_high: 0.054,
 };
+
+const SAMPLE_DAILY_PATH_7D = Array.from({ length: 7 }, (_, i) => {
+  const day = i + 1;
+  const scale = Math.sqrt(day / 7);
+  const pct = {
+    safe_low: Number((BANDS_7D.safe_low * scale).toFixed(6)),
+    likely_low: Number((BANDS_7D.likely_low * scale).toFixed(6)),
+    median: Number((BANDS_7D.median * scale).toFixed(6)),
+    likely_high: Number((BANDS_7D.likely_high * scale).toFixed(6)),
+    safe_high: Number((BANDS_7D.safe_high * scale).toFixed(6)),
+  };
+  return {
+    day,
+    date: `2026-12-${15 + i}`,
+    bands_pct: pct,
+    price_bands: reanchorPriceBands(SAMPLE_RATES, pct),
+  };
+});
 
 const SAMPLE_LATEST: LatestForecast = {
   schema_version: "1.0",
@@ -96,6 +114,7 @@ const SAMPLE_LATEST: LatestForecast = {
       bands_pct: BANDS_7D,
       cdf_101: makeLinearCdf(0.06),
       price_bands: reanchorPriceBands(SAMPLE_RATES, BANDS_7D),
+      daily_path: SAMPLE_DAILY_PATH_7D,
     },
   },
   technicals: {
@@ -239,6 +258,14 @@ describe("India Gold Forecast utilities & worker math", () => {
     const curve = buildDistributionCurve(128487, SAMPLE_LATEST.horizons["1d"].cdf_101, 20);
     expect(curve).toHaveLength(20);
     expect(Math.max(...curve.map((c) => c.density))).toBeCloseTo(1, 4);
+
+    // Real daily_path overrides fallback interpolation
+    const customDay3 = { ...band1d, median: 131234 };
+    const fanReal = buildSevenDayFanSeries(128487, band1d, band7d, [
+      { day: 3, date: "2026-12-17", band: customDay3 },
+    ]);
+    expect(fanReal[3].median).toBe(131234);
+    expect(fanReal[3].date).toBe("2026-12-17");
   });
 
   it("computes deterministic purity, unit, and GST ratios in edge worker", () => {
@@ -274,6 +301,13 @@ describe("India Gold Forecast utilities & worker math", () => {
     });
     expect(merged.generated_at_utc).toBe("2026-12-16T12:00:00Z");
     expect(merged.pipeline_generated_at_utc).toBe(SAMPLE_LATEST.generated_at_utc);
+    expect(merged.horizons["7d"]?.daily_path).toHaveLength(7);
+    expect(
+      merged.horizons["7d"]?.daily_path?.[6].price_bands.with_gst["24K"]["10g"].median
+    ).toBeCloseTo(
+      reanchorPriceBands(SAMPLE_RATES, SAMPLE_DAILY_PATH_7D[6].bands_pct).with_gst["24K"]["10g"].median,
+      2
+    );
   });
 
   it("parses gold RSS items cleanly and enforces password on worker trigger endpoint", async () => {
@@ -351,9 +385,14 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
 
     const { container } = render(<App />);
 
+    const expectedTomorrow24Gst = formatInr(
+      SAMPLE_LATEST.horizons["1d"].price_bands.with_gst["24K"]["10g"].median
+    );
     await waitFor(() => {
-      expect(screen.getByText("₹1,28,487")).toBeInTheDocument();
+      expect(screen.getByTestId("hero-estimated-price")).toHaveTextContent(expectedTomorrow24Gst);
     });
+    expect(screen.getByTestId("today-live-rate")).toHaveTextContent("₹1,28,487");
+    expect(screen.getByTestId("hero-accuracy-meter")).toHaveTextContent("100%");
 
     expect(screen.getAllByText(/Likely/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Snapshot ·/)).toBeInTheDocument();
@@ -366,21 +405,37 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark mode/i }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
 
-    // Toggle purity 22K and Base Rate (hero price tweens smoothly)
+    // Toggle purity 22K and Base Rate (hero estimated price and today's rate update distinctly)
     fireEvent.click(screen.getByRole("button", { name: "22K" }));
+    const expectedTomorrow22Gst = formatInr(
+      SAMPLE_LATEST.horizons["1d"].price_bands.with_gst["22K"]["10g"].median
+    );
     await waitFor(() => {
-      expect(screen.getByText("₹1,17,694")).toBeInTheDocument();
+      expect(screen.getByTestId("hero-estimated-price")).toHaveTextContent(expectedTomorrow22Gst);
     });
+    expect(screen.getByTestId("today-live-rate")).toHaveTextContent("₹1,17,694");
 
     fireEvent.click(screen.getByRole("button", { name: "Base Rate" }));
+    const expectedTomorrow22Base = formatInr(
+      SAMPLE_LATEST.horizons["1d"].price_bands.without_gst["22K"]["10g"].median
+    );
     await waitFor(() => {
-      expect(screen.getByText("₹1,14,266")).toBeInTheDocument();
+      expect(screen.getByTestId("hero-estimated-price")).toHaveTextContent(expectedTomorrow22Base);
     });
+    expect(screen.getByTestId("today-live-rate")).toHaveTextContent("₹1,14,266");
 
-    // Switch to 7 Days view -> verify warning banner and 7-day SVG fan chart appear
+    // Switch to 7 Days view -> verify 7-day estimated price, warning banner, SVG cone, and day-by-day strip appear
     fireEvent.click(screen.getAllByRole("button", { name: "7 Days" })[0]);
+    const expected7d22Base = formatInr(
+      SAMPLE_LATEST.horizons["7d"]!.price_bands.without_gst["22K"]["10g"].median
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("hero-estimated-price")).toHaveTextContent(expected7d22Base);
+    });
     expect(screen.getByText(/Heads Up: 7-Day Predictions May Be Wrong/i)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /7-day gold price range chart/i })).toBeInTheDocument();
+    expect(screen.getByText(/Day-by-Day Expected Price \(Next 7 Days\)/i)).toBeInTheDocument();
+    expect(screen.getByText("Day 4")).toBeInTheDocument();
 
     // Trigger target-odds simulation via +1% chip -> verifies Simulating state then settles
     fireEvent.click(screen.getByRole("button", { name: /\+1%/ }));
@@ -406,7 +461,7 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
 
     // Verify live market gold rate in both USD and INR is rendered visibly (Base Rate is active here)
     expect(screen.getByText(/\$3,661\.74\/oz/)).toBeInTheDocument();
-    expect(screen.getByText(/₹1,24,745 \/ 10g/)).toBeInTheDocument();
+    expect(screen.getByTestId("today-live-rate")).toHaveTextContent(/Today's Live 22K \(10g\):\s*₹1,14,266/);
 
     // Expand 30-day accuracy chart & automation status panel from footer
     fireEvent.click(screen.getByRole("button", { name: /Automation/i }));
@@ -420,7 +475,7 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     for (const term of BANNED_JARGON) {
       expect(renderedText).not.toContain(term);
     }
-  });
+  }, 15000);
 
   it("re-anchors tomorrow and 7-day bands and displays Live badge when /api/live-rate returns 200", async () => {
     const liveRates = stubFetch(true);
@@ -429,7 +484,15 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     await waitFor(() => {
       expect(screen.getByText(/Live ·/)).toBeInTheDocument();
     });
-    expect(screen.getByText(formatInr(liveRates.with_gst["24K"]["10g"]))).toBeInTheDocument();
+    expect(screen.getByTestId("today-live-rate")).toHaveTextContent(
+      formatInr(liveRates.with_gst["24K"]["10g"])
+    );
+    const reanchoredTomorrow = formatInr(
+      reanchorPriceBands(liveRates, BANDS_1D).with_gst["24K"]["10g"].median
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("hero-estimated-price")).toHaveTextContent(reanchoredTomorrow);
+    });
   });
 
   it("auto-fetches /api/live-news when static news > 5h old and supports password-protected manual refresh", async () => {

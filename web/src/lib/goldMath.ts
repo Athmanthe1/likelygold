@@ -1,4 +1,5 @@
 import type {
+  DailyHorizonStep,
   ForecastHorizon,
   LatestForecast,
   LiveRateResponse,
@@ -95,6 +96,12 @@ export function mergeLiveRateIntoForecast(
   const bands1d = reanchorPriceBands(live.rates, snapshot.horizons["1d"].bands_pct);
   const horizon7d = snapshot.horizons["7d"];
   const bands7d = horizon7d ? reanchorPriceBands(live.rates, horizon7d.bands_pct) : null;
+  const reanchoredDailyPath: DailyHorizonStep[] | undefined = horizon7d?.daily_path?.map(
+    (step) => ({
+      ...step,
+      price_bands: reanchorPriceBands(live.rates, step.bands_pct),
+    })
+  );
 
   return {
     ...snapshot,
@@ -118,6 +125,7 @@ export function mergeLiveRateIntoForecast(
             "7d": {
               ...horizon7d,
               price_bands: bands7d,
+              ...(reanchoredDailyPath ? { daily_path: reanchoredDailyPath } : {}),
             },
           }
         : {}),
@@ -222,6 +230,7 @@ export function buildDynamicTakeaway(
 export interface FanPoint {
   day: number;
   label: string;
+  date?: string;
   safeLow: number;
   likelyLow: number;
   median: number;
@@ -230,17 +239,20 @@ export interface FanPoint {
 }
 
 /**
- * Builds Day 0..Day 7 cone points anchored strictly to currentRate (Day 0),
- * 1d price bands (Day 1), and 7d price bands (Day 7) with sqrt(t) scaling in between.
+ * Builds Day 0..Day 7 cone points anchored to currentRate (Day 0),
+ * using real daily model trajectory steps when present, or falling back
+ * to sqrt(t) scaling between 1d and 7d price bands.
  */
 export function buildSevenDayFanSeries(
   currentRate: number,
   band1d: PriceBand,
-  band7d: PriceBand
+  band7d: PriceBand,
+  dailyPathBands?: Array<{ day: number; date?: string; band: PriceBand }>
 ): FanPoint[] {
   const points: FanPoint[] = [];
   const sqrt1 = 1;
   const sqrt7 = Math.sqrt(7);
+  const stepByDay = new Map((dailyPathBands ?? []).map((s) => [s.day, s]));
 
   for (let day = 0; day <= 7; day++) {
     if (day === 0) {
@@ -255,6 +267,22 @@ export function buildSevenDayFanSeries(
       });
       continue;
     }
+
+    const realStep = stepByDay.get(day);
+    if (realStep) {
+      points.push({
+        day,
+        label: `Day ${day}`,
+        date: realStep.date,
+        safeLow: realStep.band.safe_low,
+        likelyLow: realStep.band.likely_low,
+        median: realStep.band.median,
+        likelyHigh: realStep.band.likely_high,
+        safeHigh: realStep.band.safe_high,
+      });
+      continue;
+    }
+
     if (day === 1) {
       points.push({
         day: 1,

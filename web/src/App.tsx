@@ -115,6 +115,7 @@ export function App() {
       <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
         <HeroPredictionCard
           forecast={forecast}
+          scorecard={scorecard}
           purity={purity}
           unit={unit}
           taxMode={taxMode}

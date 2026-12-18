@@ -1,10 +1,11 @@
-import { AlertTriangle, ShieldAlert, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ShieldAlert, TrendingDown, TrendingUp } from "lucide-react";
 import { useAnimatedNumber } from "../hooks/useAnimatedNumber";
 import { buildDynamicTakeaway, formatInr } from "../lib/goldMath";
 import type {
   ForecastHorizon,
   LatestForecast,
   Purity,
+  ScorecardPayload,
   TaxMode,
   WeightUnit,
 } from "../types/gold";
@@ -12,6 +13,7 @@ import { ForecastCharts } from "./ForecastCharts";
 
 interface HeroPredictionCardProps {
   forecast: LatestForecast;
+  scorecard?: ScorecardPayload | null;
   purity: Purity;
   unit: WeightUnit;
   taxMode: TaxMode;
@@ -21,6 +23,7 @@ interface HeroPredictionCardProps {
 
 export function HeroPredictionCard({
   forecast,
+  scorecard,
   purity,
   unit,
   taxMode,
@@ -28,7 +31,6 @@ export function HeroPredictionCard({
   onHorizonChange,
 }: HeroPredictionCardProps) {
   const currentRate = forecast.rates[taxMode][purity][unit];
-  const animatedRate = useAnimatedNumber(currentRate, 420);
 
   const has7d = Boolean(forecast.horizons["7d"]);
   const activeHorizonKey: ForecastHorizon = horizon === "7d" && has7d ? "7d" : "1d";
@@ -37,6 +39,18 @@ export function HeroPredictionCard({
   const band1d = forecast.horizons["1d"].price_bands[taxMode][purity][unit];
   const band7d = forecast.horizons["7d"]?.price_bands[taxMode][purity][unit];
   const band = activeHorizon.price_bands[taxMode][purity][unit];
+
+  const estimatedRate = band.median;
+  const animatedEstimated = useAnimatedNumber(estimatedRate, 420);
+  const deltaInr = estimatedRate - currentRate;
+  const deltaPct = currentRate > 0 ? (deltaInr / currentRate) * 100 : 0;
+  const deltaPositive = deltaInr >= 0;
+
+  const dailyPath7d = forecast.horizons["7d"]?.daily_path?.map((step) => ({
+    day: step.day,
+    date: step.date,
+    band: step.price_bands[taxMode][purity][unit],
+  }));
 
   const totalSpan = Math.max(1, band.safe_high - band.safe_low);
   const likelyStartPct = Math.max(
@@ -90,27 +104,46 @@ export function HeroPredictionCard({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-widest text-stone-500 dark:text-zinc-400">
-            Estimated {purity} Gold Rate · per {unit} (
-            {taxMode === "with_gst" ? "Incl. 3% GST" : "Base Rate"})
+            {activeHorizonKey === "7d"
+              ? `Estimated ${purity} Price in 7 Days`
+              : `Estimated ${purity} Price Tomorrow`}{" "}
+            · per {unit} ({taxMode === "with_gst" ? "Incl. 3% GST" : "Base Rate"})
           </p>
 
           <div className="mt-2 flex flex-wrap items-baseline gap-3">
-            <span className="font-mono-num text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white sm:text-5xl">
-              {formatInr(animatedRate)}
+            <span
+              data-testid="hero-estimated-price"
+              className="font-mono-num text-4xl font-extrabold tracking-tight text-stone-900 dark:text-white sm:text-5xl"
+            >
+              {formatInr(animatedEstimated)}
+            </span>
+
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${
+                deltaPositive
+                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25"
+                  : "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25"
+              }`}
+            >
+              {deltaPositive ? (
+                <TrendingUp className="h-3.5 w-3.5" />
+              ) : (
+                <TrendingDown className="h-3.5 w-3.5" />
+              )}
+              <span className="tabular-nums">
+                {deltaPositive ? "+" : "-"}
+                {formatInr(Math.abs(deltaInr))} ({deltaPositive ? "+" : ""}
+                {deltaPct.toFixed(2)}%) vs today
+              </span>
             </span>
 
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${
                 shiftPositive
-                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25"
-                  : "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/25"
+                  ? "bg-stone-100 text-stone-700 ring-stone-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10"
+                  : "bg-stone-100 text-stone-700 ring-stone-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10"
               }`}
             >
-              {shiftPositive ? (
-                <TrendingUp className="h-3.5 w-3.5" />
-              ) : (
-                <TrendingDown className="h-3.5 w-3.5" />
-              )}
               <span className="tabular-nums">
                 {shiftPositive ? "+" : ""}
                 {shift.toFixed(1)}% global shift
@@ -127,8 +160,19 @@ export function HeroPredictionCard({
             </p>
           )}
 
-          {/* Live Market Gold Rate in Rupees & Dollars (visible on all screen sizes) */}
+          {/* Today's Live Gold Rate in Rupees & Dollars (distinct from Tomorrow/7d Forecast above) */}
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+            <span
+              data-testid="today-live-rate"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/80 bg-amber-50/90 px-2.5 py-1 text-amber-950 dark:border-[#E5B84B]/35 dark:bg-[#E5B84B]/12 dark:text-[#F5D076]"
+            >
+              <span className="font-medium">
+                Today&apos;s Live {purity} ({unit}):
+              </span>
+              <strong className="font-mono-num font-bold">
+                {formatInr(currentRate)}
+              </strong>
+            </span>
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/90 bg-stone-100/75 px-2.5 py-1 text-stone-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300">
               <span className="text-stone-500 dark:text-zinc-400">Global Spot:</span>
               <strong className="font-mono-num font-semibold text-stone-900 dark:text-white">
@@ -137,12 +181,6 @@ export function HeroPredictionCard({
                   maximumFractionDigits: 2,
                 })}
                 /oz
-              </strong>
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/90 bg-stone-100/75 px-2.5 py-1 text-stone-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300">
-              <span className="text-stone-500 dark:text-zinc-400">India 24K:</span>
-              <strong className="font-mono-num font-semibold text-stone-900 dark:text-white">
-                {formatInr(forecast.rates[taxMode]["24K"]["10g"])} / 10g
               </strong>
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200/90 bg-stone-100/75 px-2.5 py-1 text-stone-600 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300">
@@ -310,7 +348,86 @@ export function HeroPredictionCard({
           band1d={band1d}
           band7d={band7d}
           cdf101={activeHorizon.cdf_101}
+          dailyPath7d={dailyPath7d}
         />
+
+        {/* Visible Model Accuracy Meter (Above/Near the Fold) */}
+        {scorecard && scorecard.resolved_days > 0 && (
+          <div
+            data-testid="hero-accuracy-meter"
+            className="mt-4 rounded-xl border border-stone-200/80 bg-white/80 p-3.5 dark:border-white/[0.08] dark:bg-white/[0.03] sm:px-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-xs font-bold uppercase tracking-wider text-stone-800 dark:text-zinc-100">
+                  Prediction Accuracy Meter
+                </span>
+                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-600 dark:bg-white/[0.06] dark:text-zinc-400">
+                  Last {scorecard.resolved_days}{" "}
+                  {scorecard.resolved_days === 1 ? "day" : "days"}
+                </span>
+              </div>
+              {scorecard.avg_error_inr_10g !== null && (
+                <span className="font-mono-num text-[11px] font-semibold text-stone-600 dark:text-zinc-300">
+                  Avg daily miss: ±{formatInr(scorecard.avg_error_inr_10g)}/10g
+                </span>
+              )}
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Safe Range Accuracy Meter */}
+              <div>
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="font-medium text-stone-600 dark:text-zinc-300">
+                    Safe Outer Range Accuracy
+                  </span>
+                  <span className="font-mono-num font-bold text-emerald-700 dark:text-emerald-400">
+                    {scorecard.safe_accuracy_pct !== null
+                      ? `${scorecard.safe_accuracy_pct.toFixed(0)}%`
+                      : "—"}{" "}
+                    <span className="font-normal text-stone-400 dark:text-zinc-500">
+                      ({scorecard.safe_hits}/{scorecard.resolved_days})
+                    </span>
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-white/[0.08]">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-all duration-700 ease-out dark:bg-emerald-400"
+                    style={{
+                      width: `${Math.max(4, Math.min(100, scorecard.safe_accuracy_pct ?? 0))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Likely Range Accuracy Meter */}
+              <div>
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="font-medium text-stone-600 dark:text-zinc-300">
+                    Likely Range Accuracy
+                  </span>
+                  <span className="font-mono-num font-bold text-amber-700 dark:text-[#F5D076]">
+                    {scorecard.likely_accuracy_pct !== null
+                      ? `${scorecard.likely_accuracy_pct.toFixed(0)}%`
+                      : "—"}{" "}
+                    <span className="font-normal text-stone-400 dark:text-zinc-500">
+                      ({scorecard.likely_hits}/{scorecard.resolved_days})
+                    </span>
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-white/[0.08]">
+                  <div
+                    className="h-full rounded-full bg-amber-500 transition-all duration-700 ease-out dark:bg-[#E5B84B]"
+                    style={{
+                      width: `${Math.max(4, Math.min(100, scorecard.likely_accuracy_pct ?? 0))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-stone-700 dark:text-zinc-300">

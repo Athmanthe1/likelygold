@@ -12,6 +12,7 @@ interface ForecastChartsProps {
   band1d: PriceBand;
   band7d?: PriceBand;
   cdf101: number[];
+  dailyPath7d?: Array<{ day: number; date: string; band: PriceBand }>;
 }
 
 export function ForecastCharts({
@@ -20,6 +21,7 @@ export function ForecastCharts({
   band1d,
   band7d,
   cdf101,
+  dailyPath7d,
 }: ForecastChartsProps) {
   const uid = useId().replace(/:/g, "");
   const [activeDay, setActiveDay] = useState<number>(7);
@@ -28,8 +30,8 @@ export function ForecastCharts({
     if (horizon !== "7d" || !band7d) {
       return [];
     }
-    return buildSevenDayFanSeries(currentRate, band1d, band7d);
-  }, [horizon, currentRate, band1d, band7d]);
+    return buildSevenDayFanSeries(currentRate, band1d, band7d, dailyPath7d);
+  }, [horizon, currentRate, band1d, band7d, dailyPath7d]);
 
   const distCurve = useMemo(
     () => buildDistributionCurve(currentRate, cdf101, 30),
@@ -297,6 +299,66 @@ export function ForecastCharts({
               );
             })}
           </svg>
+
+          {/* Day-by-Day 7-Day Price Forecast Strip */}
+          <div className="mt-3 border-t border-stone-200/80 pt-3 dark:border-white/[0.08]">
+            <div className="mb-2 flex items-center justify-between text-[11px]">
+              <span className="font-semibold uppercase tracking-wider text-stone-600 dark:text-zinc-300">
+                Day-by-Day Expected Price (Next 7 Days)
+              </span>
+              <span className="text-stone-500 dark:text-zinc-400">
+                Tap any day to highlight
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+              {fanSeries
+                .filter((pt) => pt.day >= 1)
+                .map((pt) => {
+                  const isSelected = pt.day === selectedFanPoint.day;
+                  const diff = pt.median - currentRate;
+                  const diffSign = diff >= 0 ? "+" : "-";
+                  return (
+                    <button
+                      key={pt.day}
+                      type="button"
+                      onClick={() => setActiveDay(pt.day)}
+                      className={`rounded-lg border px-2.5 py-2 text-left transition-all ${
+                        isSelected
+                          ? "border-amber-400 bg-amber-50/90 ring-1 ring-amber-400/50 dark:border-[#E5B84B]/60 dark:bg-[#E5B84B]/12 dark:ring-[#E5B84B]/30"
+                          : "border-stone-200/80 bg-white hover:border-amber-300 dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-white/20"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="font-bold text-stone-700 dark:text-zinc-200">
+                          {pt.label}
+                        </span>
+                        {pt.date && (
+                          <span className="text-stone-400 dark:text-zinc-500">
+                            {pt.date.slice(5)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 font-mono-num text-xs font-bold text-stone-900 dark:text-white">
+                        {formatInr(pt.median)}
+                      </p>
+                      <p
+                        className={`font-mono-num text-[10px] font-semibold ${
+                          diff >= 0
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-rose-700 dark:text-rose-400"
+                        }`}
+                      >
+                        {diffSign}
+                        {formatInr(Math.abs(diff))}
+                      </p>
+                      <p className="mt-1 font-mono-num text-[10px] text-stone-500 dark:text-zinc-400">
+                        {formatInr(pt.likelyLow)} – {formatInr(pt.likelyHigh)}
+                      </p>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
         </div>
       )}
 

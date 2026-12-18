@@ -16,11 +16,19 @@ export interface PriceBand {
 export type RateTable = Record<TaxMode, Record<Purity, Record<WeightUnit, number>>>;
 export type PriceBandTable = Record<TaxMode, Record<Purity, Record<WeightUnit, PriceBand>>>;
 
+export interface DailyHorizonStep {
+  day: number;
+  date: string;
+  bands_pct: PriceBand;
+  price_bands: PriceBandTable;
+}
+
 export interface HorizonPayload {
   label: string;
   bands_pct: PriceBand;
   cdf_101: number[];
   price_bands: PriceBandTable;
+  daily_path?: DailyHorizonStep[];
 }
 
 export interface TechnicalSnapshot {
