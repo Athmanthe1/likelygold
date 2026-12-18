@@ -35,7 +35,7 @@ export function App() {
   const [viewMode, setViewMode] = useState<ViewMode>(getInitialViewMode);
 
   const { theme, toggleTheme } = useTheme();
-  const { forecast, news, scorecard, isLive, isLoading, isRefreshing, error, refresh } =
+  const { forecast, news, scorecard, isLive, isLoading, isRefreshing, error, refresh, updateNews } =
     useGoldData();
 
   const [splashVisible, setSplashVisible] = useState(true);
@@ -158,6 +158,7 @@ export function App() {
             newsUpdatedAtUtc={news?.generated_at_utc ?? null}
             isLive={isLive}
             liveUpdatedAtUtc={forecast.generated_at_utc}
+            onManualNewsRefresh={updateNews}
           />
         )}
       </main>

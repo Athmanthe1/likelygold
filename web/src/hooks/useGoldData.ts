@@ -8,6 +8,7 @@ import type {
 } from "../types/gold";
 
 const REFRESH_INTERVAL_MS = 180_000; // 3 minutes
+const STALE_NEWS_HOURS = 5;
 
 export interface UseGoldDataResult {
   forecast: LatestForecast | null;
@@ -18,6 +19,7 @@ export interface UseGoldDataResult {
   isRefreshing: boolean;
   error: string | null;
   refresh: () => Promise<void>;
+  updateNews: (nextNews: GoldNewsPayload) => void;
 }
 
 async function fetchStaticJson<T>(path: string): Promise<T> {
@@ -26,6 +28,14 @@ async function fetchStaticJson<T>(path: string): Promise<T> {
     throw new Error(`Failed to load ${path} (${resp.status})`);
   }
   return (await resp.json()) as T;
+}
+
+function isNewsOlderThanHours(news: GoldNewsPayload, maxHours: number): boolean {
+  const ts = new Date(news.generated_at_utc).getTime();
+  if (Number.isNaN(ts)) {
+    return true;
+  }
+  return Date.now() - ts > maxHours * 3_600_000;
 }
 
 export function useGoldData(): UseGoldDataResult {
@@ -68,8 +78,31 @@ export function useGoldData(): UseGoldDataResult {
         // Silent fallback to latest.json snapshot
       }
 
+      // If static news.json is > 5 hours old, fetch fresh edge RSS + auto-trigger GH workflow
+      let finalNews = newsData;
+      if (isNewsOlderThanHours(newsData, STALE_NEWS_HOURS)) {
+        try {
+          const liveNewsResp = await fetch("/api/live-news?trigger=1", { cache: "no-store" });
+          if (liveNewsResp.ok) {
+            const contentType = liveNewsResp.headers.get("content-type") ?? "";
+            if (contentType.includes("application/json")) {
+              const liveNewsJson = (await liveNewsResp.json()) as GoldNewsPayload;
+              if (
+                Array.isArray(liveNewsJson?.india) &&
+                Array.isArray(liveNewsJson?.global) &&
+                (liveNewsJson.india.length > 0 || liveNewsJson.global.length > 0)
+              ) {
+                finalNews = liveNewsJson;
+              }
+            }
+          }
+        } catch {
+          // Silent fallback to static news.json
+        }
+      }
+
       setForecast(finalForecast);
-      setNews(newsData);
+      setNews(finalNews);
       setScorecard(scorecardData);
       setIsLive(liveSucceeded);
       setError(null);
@@ -93,6 +126,10 @@ export function useGoldData(): UseGoldDataResult {
     await loadAll(false);
   }, [loadAll]);
 
+  const updateNews = useCallback((nextNews: GoldNewsPayload) => {
+    setNews(nextNews);
+  }, []);
+
   return {
     forecast,
     news,
@@ -102,5 +139,6 @@ export function useGoldData(): UseGoldDataResult {
     isRefreshing,
     error,
     refresh,
+    updateNews,
   };
 }

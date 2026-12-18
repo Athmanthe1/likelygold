@@ -1,75 +1,75 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-17T18:02:54.138535+00:00",
+  "generated_at_utc": "2026-12-18T09:19:16.657528+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Gold prices are finding some relief as the dollar softens, while domestic demand and strong investment inflows keep local sentiment optimistic.",
+  "daily_news_takeaway": "Global monetary tightening and a stronger dollar are pulling gold prices down, offering Indian retail buyers cheaper entry points.",
   "india": [
     {
-      "headline": "Gold ETF inflows in India: November flows hit $1 billion, highest since January; should you invest in yellow metal now?",
+      "headline": "Gold, silver market tracker, Dec 18: MCX gold down 1%, silver drops 1.6%; check Kalyan Jewellers, PC Jeweller shares today",
+      "source": "Upstox",
+      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxQNXNjd0NweVYxbDdMeEZfYVBJM0ZQYm9ON3o4OU5rZDA0bXJRZTZiS3JodnNJbXRVWkRya1lDVUpUanRHNUpySUYyOFNmME1ybVJJTm1Kblh2enhCQk90UGFKWjZhZjRyaDBXVHk5Yy1QSE5JSnllN2RsMm10dUowdE4xY2dNM2ZkTng4LVRGV0JvMVYyZkVVN0E2OFpOdHRURVV1U01vckZnVmkxV2d1WmlSMXdNTDE2Z3dZT2ZGTFFDSmlJQW1KX0Q5RWE5V25taXI5T3k1aU53dzlMc0dOc3dDbGIzQVpFcE1tVjlB?oc=5",
+      "published_at": "2026-12-18T08:45:52+00:00",
+      "impact_summary": "Domestic market prices dropped significantly today, giving local buyers a chance to purchase physical gold at lower rates.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold, silver prices fall again amid fears of further Fed rate hikes",
+      "source": "Business Standard",
+      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNNFB4clhkSnM3c0dRZjZiMW01X3FjRzUta3hqRDZkdmFqZXZaOUZ0ckZOdlZCZjNCbkhLYlFpMnc1RmZuWUtvdS1Sbnc2YkFWbWZZaV8tbWlZazZ2RS1HcmtJZkM4X29ybmhSTnJXTFdDQVB4VnNXRVRKa3U0RTAtT09jNkszS2p1SzJDakFoMzVHaFVaYVZxc2xvY3hNWDNVMHBZNGYzVTdMMW1YUlFDT1dTU1RXSXhHdmY1MjFpSUlLVkxvdTIteDBNMjlKVzdHTnJKRG1EONIB3AFBVV95cUxNbko2S05IN1NxM0VYMk1NT295LUFVSW5xZ2xtcTJ4QnpKUGlyYmpMRHpLdXdURGNQZzFKY2hudU1ObUxWX2tVdV9rcEVnOG9BbXczQWdyazNEZExZZ1dmZFppRnVaN09Xb1E1NFBOcmoxdi14VU1kcjJmc21DWU9rNS14TklJWDRVNXoxb3FwTmJaUlE1SWRmdnFleEd2U2FkUldFRmNlOWVLSUpHSGxuVFljWkhDQktUbnVRb0VvdVl6aFlVeVJjNG93Rll1VzRua1VQQVhpWklEUWRF?oc=5",
+      "published_at": "2026-12-18T07:37:53+00:00",
+      "impact_summary": "Fears of tighter monetary policy abroad are driving down domestic prices, reducing near-term costs for retail buyers.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold, silver prices fall: Should investors buy the dip or wait for further correction",
+      "source": "CNBC TV18",
+      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPY2VDNjFMbG53bGd2SmFDeFdrbnRtdDAwLUxwMVgtTFFHNXhhNDhxTkRObG80enNEaTc1OHU0WFNmem4ydFZPeEtSMkFteU1TTkQ1OGNYb2V4QjhBVU41S3ZhclFSS3h5N1NQQzVCcGpnR1dWNWI2LUExbEVYUW1OWF9SRHpvOU5MV1pxcmp6OUpoVlo1bnc2elhiLWFxUWdGcWFSMWUyLVhOTV9SODRoZ0RsYXFZeFhNOW9XTWUzaEU4VjFjcUkxU2ZyMF92NW_SAdQBQVVfeXFMTWkwS2stV3hSRXMyTWFqYl9mdlVkUmVTbXZWSjRXb2swaTlTY0c2TkdQN0pnMDc1YlJielNaVjJlTVBfc3Zmbl9JSEVtVlp2TEN1eElkZGRYeE5yME0tYUREVUhJMGVrMjhza3QxYmV0cFJGMXhHSnFEY0cwR25sa1RvSTNNU3lrc1FKeGlvYWd2bWNOSlNlSnczWHpxSWIydU1XTHVBMmk5T1d3SnlwTWlYMmFQZThTNzh4ZUN0TVBPdTcxbFljVVByc0I4NHVPQ3k1cmk?oc=5",
+      "published_at": "2026-12-18T07:15:43+00:00",
+      "impact_summary": "Lower market prices have prompted questions on whether buyers should purchase now or wait for further corrections.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Gold price today \u20b955,000 below record high; can MCX gold rate in India reclaim \u20b91.50 lakh or fall down to \u20b91 lakh?",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxNVUlMenVEU1JRUURmOE9CSXk4d1V2R21vc2xqUW9EMXI4ZTZjSWUxSnNNRDUxOGphQllaak5PSFU5YW9TeVU1dnBTMnBYTDI4WTF6WHV1dVNrMFp0c0t6Znd6a2Z5dkl0Q09YVTFGcE93R2dqMThYbDBLV0NidmRnYzNPXzk2ZmtrY0plZkdzVDNlVEJ1Ml9TNXJodDRJLWJzUkI0d05BemY2azFBV3BZRHotWm9qeUtLcEJiVmh3MjR3TFRUTEpiOG8ySTRyZzJ0eXRKdVdrZ19FTHdMaHU4LV84WllldjRScGtzYV9fT1paXzlqMHdtdnVpR0Q0MmhKMVBFQV9oUE1id256blJVWm1B0gGXAkFVX3lxTFBEVG1VRng0ZnRiX0lLbGtJb0VHRjdISzlOdkZETHZZVXlXOHhacmpGVXlxd3pnWlVaVktCYl8xNlpRNUlMZUlQaGZpdVRmQXpEamt1S3lFN2FPdTNYN3RtMUxZT04wUlRqOFJCbGlvZzNEWTM1Q19XMGliVDRvWXRCOFRmUF9vTUhNdWlhV3lrSllaaHFsRlBkcTRMbkN0eVIwdmx5R2pISk1DNXRnYzVVNThYTlZHNGhHeXlBam9peF9TUWo0R2JHUXpwZ2p1MVlqa3pNQVNlQlFneF9nRXF1cTU5UXVUbFptbkpjV3J1N0dwdkdDeC1uU2p2WDVQaXBvZjJQS21qQUF6R1BPZW5SekFPWmZ6OA?oc=5",
-      "published_at": "2026-12-17T11:31:03+00:00",
-      "impact_summary": "Strong mutual fund inflows show heavy domestic interest, which can provide underlying support for local bullion demand.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold Prices Could Rise Another Rs 12,000, Silver Rs 13,000, Says Nuvama. Here's The Case",
-      "source": "NDTV Profit",
-      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOQ0NpWWRTVnNDVC04cmlmX1NqZnhSMDV1LVRRQ19UakNrZVpPQk1BMFFYNjl0dUtJZFE3WmJWZkhfcTFQN2tGY091RnRSM1dMSTlfUDc1TGxpTjREWm5iUnZZNFBGTEtKZmZ2WWFtM1VqemFCRlZVRTlicXRZWkZzWlRkSGp3cy1WWWVFQ2pZWVRUclV2MVAzWDJMUEZlZ2JMMGtXakhPMV9kTFBzUlVHOWQwa2c5bFNpeU1PMTN3NEJpczBYM09N0gHPAUFVX3lxTFBSY3F2YWpTRkRXd2dMQ1V6RThuNlR4S3dSWlpPblYtVkxkN2NndlNFZmdaZnZZbjBTajd6V0xmcXNwVUZyajY4NDVLdnJPSktKN2NtbHRYMENnb2dXOElleXJNNmxFNUQzejU4RC1nMnBQRmF5SzlPN0ZZcXZka1gzZzRiMXB3Y1hqbWtPQjRwd2NTNDBfaEVzQVkxNzRRelU1QkZYVEM3QUFqc2RrbGxEUFlhaXl6Wnh1RWpLdVBNTkg5WjdyNEhsdmVrNzBEOA?oc=5",
-      "published_at": "2026-12-17T10:21:40+00:00",
-      "impact_summary": "Analyst projections of higher target prices could encourage retail investors to accelerate their gold purchases.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold, silver outlook December 2026: Bullion rebounds as dollar rally stalls - Can precious metals end the year in green?",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNOV9Fc2ZyMkRUa0Njb25rUDRWZ3ZaNWp1RFVuV2xlc05iS1kybzlMOERDcTlTbjh3MUprNnBkMzduNXFVQ1o5alVYTEE4ZWVRVmVLNXJPMkVZWWJjMHdHTnEyVzYxOFVwWkRhbUNNaWZhdGZkUUZhLTJQdE5za0kzRTVvbkFPc29LbzRNcXRGRklhZFhzdldZczFqeUNqNTVleUFjNGc4dnpJTnZGZjFucFY3RUNOcUFSOGpJS0JqWUVfQnE4YmdiOTdCYllmdlNGbWtRY0tFYldFMllENjVhUnV1Qkl3LTBfalQ5ZHNmVmZMQUNJMU1KeWVkWjNrMjRLd00xZnQzZkk3WUHSAZACQVVfeXFMUE5HWVM4a016UjBieVJkUzlFendYRUJZcWtoWUZicmc2ZXAyRTh6N1paVmtmbFhfZFBIUWRjRklTc0NfaXkteDd1a2NiRUhMWG5ZclgtYzJZWWdkOVczMWRWWTRPVmQ2UWZyLXlSZVNleHNRWmltWXY0cFl2SS1PeUVDd0pfNTZtVHNmWjZUT3VXV0hwWDZoNTNSY3M1UURsOENQakFHcFU5NHlTUTRFM052dlZnZzV3RXl0Z201c1hmSWRKX2NaclBvcUY1ZFFpeUVQc3RDdnVIU3A0OXlNejVyQnpTZ0psRnNHNl9HZ3ZxaW45aks0akZEa240bG1yS1BIdHNFMURhQU5zbU1WTFk?oc=5",
-      "published_at": "2026-12-17T13:53:36+00:00",
-      "impact_summary": "A rebound in bullion prices as the dollar rally pauses gives buyers a favorable window to accumulate metal.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold Rate Today, December 17: Prices Fall Across Delhi, Mumbai, Chennai and Other Major Cities",
-      "source": "https://ascendants.in/",
-      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQZGRmelhQRFFOOXBXQ0x6VlpSOUpIVEZ2WldDYWhkakhtYjdnWWw2QUhTb1FVUjVTYTZINkxoWnFJTVBtSWtURXcwRmRKUF9rNGVFYlYzMUtSM04wYVhnQzNfdlVrcGZYVHU2Z2t5bFVIc3BvT1Z5MmQ1bzhTU19ITHZtVW92OEx4NEpzcGdlTVRhSWNkSEpSaVF5SVU?oc=5",
-      "published_at": "2026-12-17T11:50:08+00:00",
-      "impact_summary": "Recent price drops across major cities offer domestic buyers a temporary relief and cheaper entry points.",
+      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPVVFRN09LUHJuYUdHRWowcERLQk5JN1lwM1liVVJCZXd0Nml3VlRTR3dGZkR3T3ZsM0RMYkk3Mml5NTdrN1g5OU04M1M5OE9JOEdaRlRvS1VWQ1lNcTNhQmo3anREMEF4Y2dKcUp1MVZVS09IRTM5RGV4cnBIOWRkSlZKUWs5b2l6di1KaC1oMU9xb2h4bmdhZFFXbXZKTkMtMEpLQnM2MWZ3d1JpRFBoWkNTSW4xekxhQ2NCRThBSFBtUFZNV3ZpUHlCT0hCRWhHeHdyWDJkcm13M2E0dTlRbC1mSThOTGpsc3hncWpHU0J3YlIxTXhKbWNrOGYyemlCS0Y4ZVFuZzJWeTY2eUd30gGUAkFVX3lxTE4xWHVTQTBJSlR4MUlYbi1IMDZOVzI2MlhKUVRiYmo5VV9SOF81ZjdOVVhCLVNsT0hwSDFXWVBySjM5YVZpbXpwY2tiRU5ROHRvS1BfTnJMVGZ2Ny1wN2tlZW1BelpNS3FoZTJOVzRQNTl1UFhkbHhoQUZZWUc4aFZMTmVQeGdsVjhzY1Z2WlFGVWJqdXZoWUtBVWdQLUFzdS1DS2VuZVRxQm5TRnpXVTNsM3dOYnpFMWVYOW1RTGJ5VmVpY1JOeHNwVEN4ZHdNeTRnbUhYYy1yQkVGUXlxYzNKVGJDSEIxbmRsTm9uM2VfOGJTckFlbmMwRE81UU9IZzZ3Qm5tV1dybHpEYU43NXFlU1VkZA?oc=5",
+      "published_at": "2026-12-18T05:08:08+00:00",
+      "impact_summary": "Gold remains well below previous record highs, making it an attractive long-term entry point for Indian shoppers.",
       "sentiment_label": "May Pull Down"
     }
   ],
   "global": [
     {
-      "headline": "Gold price rises from two-week low as dollar eases, Fed outlook caps gains",
-      "source": "Mining.com",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPSnVqU0l0ZWV5YzNhZ3FIQTVVT0ZnTk1EVW9mX1pGSTdMX0prMldqNXAyWGVhRjFEdWZjbGxhLXpaNU9DMUo5SFl6VXU1Wi1JMUVobEJkbFllblZIV3B4UUFmVEUwV2QyOGJhTzd6UndpZmYxOVU3WXpraEZ1VW5PVXVSMmxyZXQwTXJzUXdsNWw5NmduTVhHRXNxdUlWVkcwb2pj?oc=5",
-      "published_at": "2026-12-17T17:41:16+00:00",
-      "impact_summary": "Easing of the US dollar helps gold recover from recent lows, making international bullion slightly more attractive.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Guinea proposes doubling precious metals extraction tax to 10% at $4,000 gold price",
-      "source": "IntelliNews",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNV1VGRFFQSVJEYjUzc2VRa0FhbnI2VTdaUzBTWlk2SWdadzJoVm10Mkd3YUo1U2R1dFdZUjc1V2drT3hCUV9FbmhRbjdMN0hhUW9jZ0hiVE90YTFJMk5ySFZpVHVhb2pUSENDNjQwRXdYeFhuZzhGRFB5MFlKTWx2aGI1WFZLanQtRG81TlhsMzNiSlpRSksycWdhTVVZZUJIaDYtSTBQeXdibVlsYXc?oc=5",
-      "published_at": "2026-12-17T14:18:57+00:00",
-      "impact_summary": "Higher proposed extraction taxes in major mining regions could increase production costs and support global prices.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold price nears $3,700/oz after U.S. weekly jobless claims fall to 181k",
-      "source": "Kitco",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQdmdaTkxxVVhab3JfSWdZRWhHdU5QRFBfNDJLZDB3cUFJd1JuYWFpbXpFckpRbXh5dElTc3VsemlHYVlNVlNIR056bjVkTE5oVVl5b213S0xtMWYyWENUMmh4Y0xlQ29CY1gyQjZZSElxeHpVOThockdiNGlaVm5xYUlZdkVqNTVhdFRmRTR1ak0yQ1VCUE90SVJIWUUwRmFmYnh0bjFwRm55OVByZUdj?oc=5",
-      "published_at": "2026-12-17T13:30:30+00:00",
-      "impact_summary": "Strong economic data puts pressure on prices, potentially capping major upside momentum in the near term.",
+      "headline": "Gold Price Today 17 December 2026: XAUUSD and Fed Hikes",
+      "source": "Admirals",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQY1VlREVUb1lORDZNc1ZRZVlnM0ZyclgwcFMzWlNqWEtzTzJTbzh0QnhpX1J5SnNDMWhVUmdXU1NpeEc5WUpCeVhxN3o0NTk5Tzhpa3NtOXNYN3lPVDVsQ1RCRWpTSmF1VXU3UWJxTlgwYTgzWHotQjB0YTVmajBNYnlxUlRuZkNkVkgw?oc=5",
+      "published_at": "2026-12-18T08:24:52+00:00",
+      "impact_summary": "Anticipation of central bank rate hikes is weighing on international bullion values, keeping global prices subdued.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold ticks higher amid softer dollar, equity-market rally",
+      "headline": "Gold Outlook: Rising Yields and Inflation Concerns Keep Pressure on Bullion",
+      "source": "Investing.com India",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWk5mOEJlSnlRWjJaT2ZOd1hTOVpJbnl2bUxxNUotaEQwcVpoS3VIYkV3VGdUblNTelJOQnFRU3RRVlFTYzhYYWNwSG1rTVY4c2xXOV9leXZ4b3cyMnREVk5LS0stZDZwVERoMjdhYjlSbHlfeFhTb25GUGNsZzlzcVNYMEhaNEViM0RKdDFfUTltSmpUenczSmZvSHJLWGM2bHZ3aXA2YXk3MzZwRmZMS1N6YzdCeUM5SWc?oc=5",
+      "published_at": "2026-12-18T07:45:25+00:00",
+      "impact_summary": "Higher borrowing yields and inflation worries continue to put downward pressure on global precious metal prices.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold heads for second weekly loss as Fed rate hike bets weigh on bullion",
       "source": "Investing.com",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQT2RRdG9HMVZtd0FTRThybWVhNzFWaEl1QzgzYXFjbzZiUWV5MGtEaVBwRFlpQzl6WUxQQ2hJYmtLemZHeU9LYlVNSWNpbGt5X2JRc0RZd29RVVVXdDVuWGNxNlJjSXJISDRSZXRhd2FJeWl1TDd3bUlYYUs4endla0lqYmRuN1pxalNqN0MybEFyWFp0RW52Zi1wQVpiVzNod3VoN3QwVDduNWlLaHZqVEU3aGtPTFExVDVBekwyRHJhdw?oc=5",
-      "published_at": "2026-12-17T11:30:02+00:00",
-      "impact_summary": "A softer dollar and concurrent equity rally create a mixed environment for precious metal values.",
-      "sentiment_label": "Neutral"
+      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPeWllNXBYcUZsbmJmMFJmaGFCd3hQaEVOY1ZlcF9pei1DTEprUjV1Z2Fld1J2bmhFVUxmMlU5U21Rb3R3ZTFyVjlsLTB6UUc3VkNqQU43QTEtMUZsQUNSZXJMbW1DRkVJb3hjYXJLXzFTN2huMzg2VnpIQU9IbHFTTkIwZFctQngtNTJwdXdrMlVBcFYzSF93eUlpYXBNLTlZLVlldUpQNzVOTFZnb2dndjViNmd6RXhESVZ1OWJqX0g2TUxvZkhUNXllMW9xakE?oc=5",
+      "published_at": "2026-12-18T07:16:50+00:00",
+      "impact_summary": "Growing rate hike expectations are leading to consecutive weekly losses for international gold bullion.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold outlook: XAU/USD struggles to find support as dollar extends rally",
+      "source": "stonex.com",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQMkZ0ZlREX29OWS1kWmhPY0o4NGpRZER4Wnlod25tdGtqSmFpeXFDeEsxV2FRTmlPbTRVTjNxMjJIQllnRDExWnBzOF9KZG9ELTBTNTJYM2ltUkJGeEtSdTM1cHJXZGJ4dDN0WkUtU0JRR2Q4ZnBaUlBCNkEyUnBvNFRDMkxLVndHT2FFVHhZaEtFT0pYbFJHZF9hOGVQWkIxdmNobExHaFFDY2RxUTdfdzZyOWJJdVBUN1E?oc=5",
+      "published_at": "2026-12-18T06:32:27+00:00",
+      "impact_summary": "A stronger US dollar is making international gold more expensive for foreign holders and dragging down prices.",
+      "sentiment_label": "May Pull Down"
     }
   ]
 }

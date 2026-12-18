@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-17T18:02:01.270928+00:00",
+  "updated_at_utc": "2026-12-18T09:18:39.625008+00:00",
   "title": "Accuracy Track Record (Last 30 Days)",
   "window_days": 30,
-  "resolved_days": 4,
+  "resolved_days": 5,
   "likely_hits": 3,
-  "safe_hits": 4,
-  "likely_accuracy_pct": 75.0,
+  "safe_hits": 5,
+  "likely_accuracy_pct": 60.0,
   "safe_accuracy_pct": 100.0,
-  "avg_error_inr_10g": 718.31,
-  "summary_text": "3 of 4 days landed inside our Likely Range",
+  "avg_error_inr_10g": 922.39,
+  "summary_text": "3 of 5 days landed inside our Likely Range",
   "recent_entries": [
     {
       "date": "2026-12-15",
@@ -42,6 +42,14 @@
       "hit_likely": true,
       "hit_safe": true,
       "error_inr_10g": 380.54
+    },
+    {
+      "date": "2026-12-18",
+      "predicted_median_24k_10g": 126607.58,
+      "actual_24k_10g": 124868.88,
+      "hit_likely": false,
+      "hit_safe": true,
+      "error_inr_10g": 1738.7
     }
   ]
 }

@@ -1,4 +1,6 @@
 # Local Cloudflare Wrangler secrets (never commit .dev.vars!)
 TWELVE_DATA_API_KEY=
-# Optional: fine-grained GitHub PAT (Actions: Read & write) for exact-minute Cloudflare cron dispatch
+# Optional: fine-grained GitHub PAT (Actions: Read & write) for exact-minute Cloudflare cron & >5h auto-trigger
 GITHUB_DISPATCH_TOKEN=
+# Admin password for manual refresh in footer System Status panel
+ADMIN_REFRESH_PASSWORD=

@@ -14,7 +14,7 @@ import {
 } from "../lib/goldMath";
 import type { GoldNewsPayload, LatestForecast, ScorecardPayload } from "../types/gold";
 // @ts-expect-error Worker JS module export tested directly
-import { calculateRateTable } from "../../worker/index.js";
+import workerModule, { calculateRateTable, parseRssItems } from "../../worker/index.js";
 
 const BANNED_JARGON = [
   "gjr-garch",
@@ -275,6 +275,25 @@ describe("India Gold Forecast utilities & worker math", () => {
     expect(merged.generated_at_utc).toBe("2026-12-16T12:00:00Z");
     expect(merged.pipeline_generated_at_utc).toBe(SAMPLE_LATEST.generated_at_utc);
   });
+
+  it("parses gold RSS items cleanly and enforces password on worker trigger endpoint", async () => {
+    const sampleXml = `<?xml version="1.0"?><rss><channel>
+      <item><title>MCX Gold jumps 1% on weak dollar - www.cnbctv18.com</title><link>https://a/1</link><pubDate>Fri, 18 Dec 2026 08:00:00 GMT</pubDate></item>
+      <item><title>Maruti cars price hike - Livemint</title><link>https://a/2</link><pubDate>Fri, 18 Dec 2026 08:00:00 GMT</pubDate></item>
+    </channel></rss>`;
+    const parsed = parseRssItems(sampleXml, "India Finance", 4);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0].source).toBe("CNBC TV18");
+    expect(parsed[0].sentiment_label).toBe("May Push Up");
+
+    const badReq = new Request("https://example.com/api/trigger-automation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: "wrong-password" }),
+    });
+    const badResp = await workerModule.fetch(badReq, { ADMIN_REFRESH_PASSWORD: "test-secret-pw" }, {});
+    expect(badResp.status).toBe(401);
+  });
 });
 
 describe("App integration, 7-day charts, simulated odds, theme toggle, and jargon guard", () => {
@@ -411,5 +430,91 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
       expect(screen.getByText(/Live ·/)).toBeInTheDocument();
     });
     expect(screen.getByText(formatInr(liveRates.with_gst["24K"]["10g"]))).toBeInTheDocument();
+  });
+
+  it("auto-fetches /api/live-news when static news > 5h old and supports password-protected manual refresh", async () => {
+    const freshEdgeNews: GoldNewsPayload = {
+      ...SAMPLE_NEWS,
+      generated_at_utc: new Date().toISOString(),
+      ai_summarized: false,
+      india: [
+        {
+          headline: "Edge Live Gold Headline",
+          source: "CNBC TV18",
+          url: "https://example.com/edge1",
+          published_at: new Date().toISOString(),
+          impact_summary: "Fresh live RSS fallback headline.",
+          sentiment_label: "May Push Up",
+        },
+      ],
+    };
+
+    const manualNews: GoldNewsPayload = {
+      ...freshEdgeNews,
+      india: [
+        {
+          headline: "Manually Refreshed Gold Story",
+          source: "Livemint",
+          url: "https://example.com/manual1",
+          published_at: new Date().toISOString(),
+          impact_summary: "Refreshed manually by admin.",
+          sentiment_label: "May Push Up",
+        },
+      ],
+    };
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes("/data/latest.json")) {
+          return new Response(JSON.stringify(SAMPLE_LATEST), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        if (url.includes("/data/news.json")) {
+          return new Response(JSON.stringify(SAMPLE_NEWS), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        if (url.includes("/data/scorecard.json")) {
+          return new Response(JSON.stringify(SAMPLE_SCORECARD), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        if (url.includes("/api/live-news?trigger=1")) {
+          return new Response(JSON.stringify(freshEdgeNews), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        if (url.includes("/api/trigger-automation")) {
+          const parsedBody = JSON.parse(String(init?.body ?? "{}"));
+          if (parsedBody.password !== "test-secret-pw") {
+            return new Response(JSON.stringify({ ok: false, error: "Incorrect password." }), {
+              status: 401,
+              headers: { "content-type": "application/json" },
+            });
+          }
+          return new Response(
+            JSON.stringify({ ok: true, github_triggered: true, message: "Refreshed now!", news: manualNews }),
+            { status: 200, headers: { "content-type": "application/json" } }
+          );
+        }
+        return new Response("Not Found", { status: 404 });
+      })
+    );
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText("Edge Live Gold Headline")).toBeInTheDocument();
+    });
+
+    // Open footer System Status drawer and test wrong password then valid password
+    fireEvent.click(screen.getByRole("button", { name: /Automation/i }));
+    const pwInput = screen.getByLabelText(/Automation password/i);
+    fireEvent.change(pwInput, { target: { value: "bad" } });
+    fireEvent.click(screen.getByRole("button", { name: /Trigger Refresh/i }));
+    await waitFor(() => {
+      expect(screen.getByText("Incorrect password.")).toBeInTheDocument();
+    });
+
+    fireEvent.change(pwInput, { target: { value: "test-secret-pw" } });
+    fireEvent.click(screen.getByRole("button", { name: /Trigger Refresh/i }));
+    await waitFor(() => {
+      expect(screen.getByText("Manually Refreshed Gold Story")).toBeInTheDocument();
+    });
+    expect(screen.getByText("Refreshed now!")).toBeInTheDocument();
   });
 });

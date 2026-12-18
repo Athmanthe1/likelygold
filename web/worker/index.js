@@ -1,6 +1,9 @@
 /**
  * Lightweight Cloudflare Worker edge endpoint (<10ms CPU).
- * Serves cached live Indian gold parity rates at GET /api/live-rate.
+ * - GET  /api/live-rate          : Live Indian gold parity rates (180s edge cache)
+ * - GET  /api/live-news          : Fresh RSS gold headlines when static news.json > 5h old + throttled GH dispatch
+ * - POST /api/trigger-automation : Password-protected manual news refresh + GitHub Actions dispatch
+ * - scheduled()                  : Exact-minute Cron Trigger dispatching GitHub Actions
  */
 
 const TROY_OUNCE_IN_GRAMS = 31.1035;
@@ -17,6 +20,34 @@ const GRAMS_PER_UNIT = {
 };
 
 const EDGE_CACHE_TTL_SECONDS = 180;
+const NEWS_CACHE_TTL_SECONDS = 1800; // 30 minutes
+const DISPATCH_COOLDOWN_SECONDS = 3600; // 1 hour guard against visitor bursts
+
+const INDIA_RSS_URL =
+  "https://news.google.com/rss/search?q=(%22gold+price%22+OR+%22gold+rate%22+OR+bullion+OR+MCX+OR+IBJA)+AND+(site:cnbctv18.com+OR+site:moneycontrol.com+OR+site:livemint.com+OR+site:business-standard.com+OR+site:ndtvprofit.com+OR+site:zeebiz.com+OR+site:abplive.com+OR+site:financialexpress.com)+when:2d&hl=en-IN&gl=IN&ceid=IN:en";
+const INDIA_FALLBACK_RSS_URL =
+  "https://news.google.com/rss/search?q=(%22gold+price+india%22+OR+%22MCX+gold%22+OR+IBJA+OR+%22gold+rate%22)+when:2d&hl=en-IN&gl=IN&ceid=IN:en";
+const GLOBAL_RSS_URL =
+  "https://news.google.com/rss/search?q=(%22gold+price%22+OR+XAU+OR+%22COMEX+gold%22+OR+bullion)+AND+(site:investing.com+OR+site:kitco.com+OR+site:reuters.com+OR+site:fxstreet.com)+when:2d&hl=en-US&gl=US&ceid=US:en";
+const GLOBAL_FALLBACK_RSS_URL =
+  "https://news.google.com/rss/search?q=(%22gold+price%22+OR+XAU/USD+OR+%22COMEX+gold%22)+when:2d&hl=en-US&gl=US&ceid=US:en";
+
+const GOLD_KEYWORDS = ["gold", "bullion", "xau", "mcx", "ibja", "jewel", "precious metal", "yellow metal"];
+const BULLISH_HINTS = ["rise", "rises", "surge", "jump", "rebound", "rally", "gain", "climb", "higher", "cut", "weak dollar", "weak rupee"];
+const BEARISH_HINTS = ["fall", "falls", "drop", "slip", "slump", "dip", "slide", "lower", "rate hike", "strong dollar", "strong rupee"];
+
+const SOURCE_ALIASES = {
+  "investing.com": "Investing.com",
+  "cnbctv18.com": "CNBC TV18",
+  "moneycontrol.com": "Moneycontrol",
+  "livemint.com": "Livemint",
+  "business-standard.com": "Business Standard",
+  "ndtvprofit.com": "NDTV Profit",
+  "zeebiz.com": "Zee Business",
+  "abplive.com": "ABP Live",
+  "financialexpress.com": "Financial Express",
+  "economictimes.indiatimes.com": "The Economic Times",
+};
 
 function round2(num) {
   return Math.round(num * 100) / 100;
@@ -42,6 +73,119 @@ export function calculateRateTable(xauUsd, usdInr, localSpread = 0) {
   return rates;
 }
 
+function decodeXmlEntities(text) {
+  return String(text || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#8377;|&#x20b9;/gi, "₹")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isCleanEnglish(text) {
+  if (!text) return false;
+  let nonAscii = 0;
+  for (const ch of text) {
+    const code = ch.charCodeAt(0);
+    if (code > 127 && !"₹€£$%+-–—•·.,:;!?()'\"’‘“”/&|@# ".includes(ch)) {
+      nonAscii += 1;
+    }
+  }
+  return nonAscii <= 2;
+}
+
+function normalizeSourceName(rawSource) {
+  const cleaned = String(rawSource || "")
+    .trim()
+    .replace(/^www\./i, "");
+  return SOURCE_ALIASES[cleaned.toLowerCase()] || cleaned || "Market Wire";
+}
+
+function inferSentiment(headline) {
+  const lower = headline.toLowerCase();
+  const hasBull = BULLISH_HINTS.some((w) => lower.includes(w));
+  const hasBear = BEARISH_HINTS.some((w) => lower.includes(w));
+  if (hasBull && !hasBear) return "May Push Up";
+  if (hasBear && !hasBull) return "May Pull Down";
+  return "Neutral";
+}
+
+export function parseRssItems(xmlText, defaultSource = "Market Wire", maxItems = 4) {
+  const items = [];
+  const seen = new Set();
+  const itemMatches = String(xmlText || "").matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi);
+
+  for (const match of itemMatches) {
+    if (items.length >= maxItems) break;
+    const block = match[1];
+    const titleMatch = block.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+    const linkMatch = block.match(/<link\b[^>]*>([\s\S]*?)<\/link>/i);
+    const pubMatch = block.match(/<pubDate\b[^>]*>([\s\S]*?)<\/pubDate>/i);
+    const srcMatch = block.match(/<source\b[^>]*>([\s\S]*?)<\/source>/i);
+
+    const rawTitle = decodeXmlEntities(titleMatch?.[1] || "");
+    if (!rawTitle) continue;
+
+    let headline = rawTitle;
+    let extractedSource = defaultSource;
+    const dashIdx = rawTitle.lastIndexOf(" - ");
+    if (dashIdx > 8) {
+      const tail = rawTitle.slice(dashIdx + 3).trim();
+      if (tail.length >= 2 && tail.length <= 45) {
+        headline = rawTitle.slice(0, dashIdx).trim();
+        extractedSource = tail;
+      }
+    }
+
+    const source = normalizeSourceName(decodeXmlEntities(srcMatch?.[1] || "") || extractedSource);
+    if (!isCleanEnglish(headline) || !isCleanEnglish(source)) continue;
+
+    const lowerHeadline = headline.toLowerCase();
+    if (!GOLD_KEYWORDS.some((kw) => lowerHeadline.includes(kw))) continue;
+
+    const normKey = lowerHeadline.replace(/[^a-z0-9]/g, "").slice(0, 48);
+    if (!normKey || seen.has(normKey)) continue;
+    seen.add(normKey);
+
+    const pubDateRaw = decodeXmlEntities(pubMatch?.[1] || "");
+    const parsedDate = pubDateRaw ? new Date(pubDateRaw) : new Date();
+    const publishedAt = Number.isNaN(parsedDate.getTime())
+      ? new Date().toISOString()
+      : parsedDate.toISOString();
+
+    const url = decodeXmlEntities(linkMatch?.[1] || "");
+    const sentiment = inferSentiment(headline);
+
+    items.push({
+      headline,
+      source,
+      url,
+      published_at: publishedAt,
+      impact_summary: `Live headline from ${source}; watch global spot gold and rupee moves for near-term impact.`,
+      sentiment_label: sentiment,
+    });
+  }
+
+  return items;
+}
+
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const maxLen = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < maxLen; i++) {
+    const ca = i < a.length ? a.charCodeAt(i) : 0;
+    const cb = i < b.length ? b.charCodeAt(i) : 0;
+    diff |= ca ^ cb;
+  }
+  return diff === 0;
+}
+
 async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -57,6 +201,121 @@ async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchTextWithTimeout(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; LikelyGoldEdgeBot/1.0)" },
+    });
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+    return await resp.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function buildLiveNewsPayload() {
+  const [inPrimary, inFallback, glPrimary, glFallback] = await Promise.allSettled([
+    fetchTextWithTimeout(INDIA_RSS_URL),
+    fetchTextWithTimeout(INDIA_FALLBACK_RSS_URL),
+    fetchTextWithTimeout(GLOBAL_RSS_URL),
+    fetchTextWithTimeout(GLOBAL_FALLBACK_RSS_URL),
+  ]);
+
+  const indiaRaw = [
+    ...(inPrimary.status === "fulfilled" ? parseRssItems(inPrimary.value, "India Finance", 4) : []),
+    ...(inFallback.status === "fulfilled" ? parseRssItems(inFallback.value, "India Markets", 4) : []),
+  ];
+  const globalRaw = [
+    ...(glPrimary.status === "fulfilled" ? parseRssItems(glPrimary.value, "Global Bullion", 4) : []),
+    ...(glFallback.status === "fulfilled" ? parseRssItems(glFallback.value, "Global Markets", 4) : []),
+  ];
+
+  const dedup = (arr) => {
+    const out = [];
+    const keys = new Set();
+    for (const item of arr) {
+      const k = item.headline.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 44);
+      if (k && !keys.has(k)) {
+        keys.add(k);
+        out.push(item);
+      }
+      if (out.length >= 4) break;
+    }
+    return out;
+  };
+
+  return {
+    schema_version: "1.0",
+    generated_at_utc: new Date().toISOString(),
+    ai_summarized: false,
+    surprise_shock_alert: null,
+    daily_news_takeaway:
+      "Live India and global gold headlines refreshed at the edge; full forecast & AI digest sync runs shortly.",
+    india: dedup(indiaRaw),
+    global: dedup(globalRaw),
+  };
+}
+
+async function dispatchGithubWorkflow(env) {
+  const token = env?.GITHUB_DISPATCH_TOKEN;
+  if (!token) {
+    return false;
+  }
+  const repo = env?.GITHUB_REPO || "Athmanthe1/likelygold";
+  const resp = await fetch(
+    `https://api.github.com/repos/${repo}/actions/workflows/update_forecast.yml/dispatches`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "LikelyGoldEdgeCron/1.0",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      body: JSON.stringify({ ref: "main" }),
+    }
+  );
+  if (!resp.ok) {
+    throw new Error(`GitHub dispatch failed: HTTP ${resp.status}`);
+  }
+  return true;
+}
+
+async function maybeTriggerStaleGithubDispatch(env, cache, ctx) {
+  if (!env?.GITHUB_DISPATCH_TOKEN) return false;
+  const cooldownKey = new Request("https://edge-cache.internal/api/dispatch-cooldown", { method: "GET" });
+  if (cache) {
+    const hit = await cache.match(cooldownKey);
+    if (hit) return false;
+  }
+
+  const run = async () => {
+    try {
+      const ok = await dispatchGithubWorkflow(env);
+      if (ok && cache) {
+        await cache.put(
+          cooldownKey,
+          new Response("1", { headers: { "Cache-Control": `public, max-age=${DISPATCH_COOLDOWN_SECONDS}` } })
+        );
+      }
+    } catch {
+      // Non-fatal background dispatch failure
+    }
+  };
+
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(run());
+    return true;
+  }
+  await run();
+  return true;
 }
 
 async function fetchSpotGold(env) {
@@ -118,16 +377,13 @@ async function fetchUsdInr(env) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const cache = typeof caches !== "undefined" ? caches.default : null;
 
     if (url.pathname === "/api/live-rate" && request.method === "GET") {
-      const cache = typeof caches !== "undefined" ? caches.default : null;
       const cacheKey = new Request("https://edge-cache.internal/api/live-rate", { method: "GET" });
-
       if (cache) {
         const cached = await cache.match(cacheKey);
-        if (cached) {
-          return cached;
-        }
+        if (cached) return cached;
       }
 
       try {
@@ -156,10 +412,113 @@ export default {
       } catch (err) {
         return new Response(
           JSON.stringify({ error: "Live rate temporarily unavailable", detail: String(err) }),
-          {
-            status: 503,
-            headers: { "Content-Type": "application/json; charset=utf-8" },
-          }
+          { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      }
+    }
+
+    if (url.pathname === "/api/live-news" && request.method === "GET") {
+      const cacheKey = new Request("https://edge-cache.internal/api/live-news", { method: "GET" });
+      const wantsAutoTrigger = url.searchParams.get("trigger") === "1";
+
+      if (wantsAutoTrigger) {
+        await maybeTriggerStaleGithubDispatch(env, cache, ctx);
+      }
+
+      if (cache) {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      }
+
+      try {
+        const newsPayload = await buildLiveNewsPayload();
+        const response = new Response(JSON.stringify(newsPayload), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            "Cache-Control": `public, max-age=${NEWS_CACHE_TTL_SECONDS}`,
+          },
+        });
+        if (cache && ctx?.waitUntil) {
+          ctx.waitUntil(cache.put(cacheKey, response.clone()));
+        }
+        return response;
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: "Live news temporarily unavailable", detail: String(err) }),
+          { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      }
+    }
+
+    if (url.pathname === "/api/trigger-automation" && request.method === "POST") {
+      const expectedPassword = env?.ADMIN_REFRESH_PASSWORD;
+      if (!expectedPassword) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Manual refresh password is not configured on Cloudflare Worker Secrets yet.",
+          }),
+          { status: 503, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      }
+
+      let body = {};
+      try {
+        body = await request.json();
+      } catch {
+        return new Response(
+          JSON.stringify({ ok: false, error: "Invalid JSON body." }),
+          { status: 400, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      }
+
+      const provided = typeof body?.password === "string" ? body.password : "";
+      if (!provided || !constantTimeEqual(provided, expectedPassword)) {
+        return new Response(
+          JSON.stringify({ ok: false, error: "Incorrect password." }),
+          { status: 401, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      }
+
+      try {
+        const freshNews = await buildLiveNewsPayload();
+        if (cache && ctx?.waitUntil) {
+          const newsCacheKey = new Request("https://edge-cache.internal/api/live-news", { method: "GET" });
+          ctx.waitUntil(
+            cache.put(
+              newsCacheKey,
+              new Response(JSON.stringify(freshNews), {
+                status: 200,
+                headers: {
+                  "Content-Type": "application/json; charset=utf-8",
+                  "Cache-Control": `public, max-age=${NEWS_CACHE_TTL_SECONDS}`,
+                },
+              })
+            )
+          );
+        }
+
+        let githubTriggered = false;
+        let githubNote = "Live news refreshed now. Add GITHUB_DISPATCH_TOKEN secret in Cloudflare to also trigger full AI digest + forecast.";
+        if (env?.GITHUB_DISPATCH_TOKEN) {
+          githubTriggered = await dispatchGithubWorkflow(env);
+          githubNote = "Live news refreshed immediately & GitHub automation triggered (full AI digest + forecast updates in ~2–3 min).";
+        }
+
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            github_triggered: githubTriggered,
+            message: githubNote,
+            news: freshNews,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ ok: false, error: `Refresh failed: ${String(err)}` }),
+          { status: 500, headers: { "Content-Type": "application/json; charset=utf-8" } }
         );
       }
     }
@@ -172,26 +531,9 @@ export default {
   },
 
   async scheduled(_controller, env) {
-    const token = env?.GITHUB_DISPATCH_TOKEN;
-    if (!token) {
+    if (!env?.GITHUB_DISPATCH_TOKEN) {
       return;
     }
-    const repo = env?.GITHUB_REPO || "Athmanthe1/likelygold";
-    const resp = await fetch(
-      `https://api.github.com/repos/${repo}/actions/workflows/update_forecast.yml/dispatches`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "User-Agent": "LikelyGoldEdgeCron/1.0",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
-        body: JSON.stringify({ ref: "main" }),
-      }
-    );
-    if (!resp.ok) {
-      throw new Error(`GitHub dispatch failed: HTTP ${resp.status}`);
-    }
+    await dispatchGithubWorkflow(env);
   },
 };

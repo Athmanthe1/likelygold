@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Activity, BarChart3, CheckCircle2, ChevronDown, ChevronUp, MapPin } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Activity, BarChart3, CheckCircle2, ChevronDown, ChevronUp, Lock, MapPin, RefreshCw } from "lucide-react";
 import { formatInr, formatIstTimestamp, getAutomationStatus } from "../lib/goldMath";
-import type { ScorecardPayload } from "../types/gold";
+import type { GoldNewsPayload, ScorecardPayload } from "../types/gold";
 
 interface AccuracyFooterProps {
   scorecard: ScorecardPayload;
@@ -9,6 +9,7 @@ interface AccuracyFooterProps {
   newsUpdatedAtUtc?: string | null;
   isLive?: boolean;
   liveUpdatedAtUtc?: string | null;
+  onManualNewsRefresh?: (nextNews: GoldNewsPayload) => void;
 }
 
 export function AccuracyFooter({
@@ -17,9 +18,13 @@ export function AccuracyFooter({
   newsUpdatedAtUtc,
   isLive = false,
   liveUpdatedAtUtc,
+  onManualNewsRefresh,
 }: AccuracyFooterProps) {
   const [chartExpanded, setChartExpanded] = useState(false);
   const [statusExpanded, setStatusExpanded] = useState(false);
+  const [password, setPassword] = useState("");
+  const [triggerBusy, setTriggerBusy] = useState(false);
+  const [triggerResult, setTriggerResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const hasLiveResolved = scorecard.resolved_days > 0;
   const entries = scorecard.recent_entries ?? [];
@@ -43,6 +48,50 @@ export function AccuracyFooter({
       : autoStatus.level === "delayed"
         ? "bg-amber-500"
         : "bg-rose-500";
+
+  const handleManualTrigger = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!password.trim() || triggerBusy) {
+      return;
+    }
+    setTriggerBusy(true);
+    setTriggerResult(null);
+    try {
+      const resp = await fetch("/api/trigger-automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = (await resp.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+        news?: GoldNewsPayload;
+      };
+      if (!resp.ok || !data?.ok) {
+        setTriggerResult({
+          ok: false,
+          text: data?.error || `Refresh failed (${resp.status})`,
+        });
+        return;
+      }
+      if (data.news && onManualNewsRefresh) {
+        onManualNewsRefresh(data.news);
+      }
+      setPassword("");
+      setTriggerResult({
+        ok: true,
+        text: data.message || "News refreshed successfully.",
+      });
+    } catch {
+      setTriggerResult({
+        ok: false,
+        text: "Unable to reach live edge endpoint right now.",
+      });
+    } finally {
+      setTriggerBusy(false);
+    }
+  };
 
   // Build SVG bounds for 30-day accuracy chart
   const chartW = 580;
@@ -195,6 +244,47 @@ export function AccuracyFooter({
               </p>
             </div>
           </div>
+
+          {/* Password-Protected Manual Refresh Form */}
+          <form
+            onSubmit={(e) => void handleManualTrigger(e)}
+            className="mt-3 flex flex-col gap-2 border-t border-stone-200/70 pt-3 dark:border-white/[0.06] sm:flex-row sm:items-center"
+          >
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-700 dark:text-zinc-300">
+              <Lock className="h-3.5 w-3.5 text-amber-600 dark:text-[#E5B84B]" />
+              <span>Manual News Refresh:</span>
+            </div>
+            <div className="flex flex-1 gap-2">
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-label="Automation password"
+                placeholder="Enter password"
+                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-[#07090D] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-[#E5B84B] sm:max-w-xs"
+              />
+              <button
+                type="submit"
+                disabled={triggerBusy || !password.trim()}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-50 dark:bg-[#E5B84B] dark:text-stone-950 dark:hover:bg-[#F1C75F]"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${triggerBusy ? "animate-spin" : ""}`} />
+                <span>{triggerBusy ? "Refreshing…" : "Trigger Refresh"}</span>
+              </button>
+            </div>
+          </form>
+
+          {triggerResult && (
+            <p
+              className={`mt-2 text-[11px] font-medium ${
+                triggerResult.ok
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-700 dark:text-rose-300"
+              }`}
+            >
+              {triggerResult.text}
+            </p>
+          )}
         </div>
       )}
 
