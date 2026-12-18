@@ -1,59 +1,75 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-18T10:00:36.859503+00:00",
-  "ai_summarized": true,
+  "generated_at_utc": "2026-12-18T17:52:11.477652+00:00",
+  "ai_summarized": false,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Global gold prices are facing downward pressure due to strong US dollar trends and interest rate concerns, impacting domestic markets.",
+  "daily_news_takeaway": "Latest India and global gold headlines are listed below; watch US dollar moves and rupee rates for near-term price direction.",
   "india": [
     {
-      "headline": "MCX Gold Price Gains 5% in December to Cross \u20b91.30 Lakh Ahead of US Fed Interest Rate Decision",
+      "headline": "Gold Rate Today in Yamuna Nagar 18th December, 2026 : 22 & 24 Carat, Todays Gold Price in Yamuna Nagar",
+      "source": "Business Today",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBQaENDRG9WQTJjaC1UZTkwaFktRnFQdUJRRXliUV8zTEw2Vi1TeTBFcFJrWFh3MHVLSWZaaW9YNDNvVDhMZkh5Ukdhanc0SHg3M1J4Tl9fa1NfTDBWWmFCTVA5N2I1UDJzTzJzWC1qZ3dqXzJwUTd3WHVB?oc=5",
+      "published_at": "2026-12-18T15:27:30+00:00",
+      "impact_summary": "Update from Business Today; watch global spot gold and rupee moves for impact.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Gold Rate Today in Greater Mumbai (18 Dec 2026)",
       "source": "Kotak Neo",
-      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNQTF3NnAyRnBISjF1M2k0WTh6Ri1Md1g1QmJ0N3VfbHRvd3Q0SDJORWljWGZpQXNpdENkdllFWUNWOFBFbG1zbGNfT3N1a2hhTkh3OTRZTDl1TEc2ZktPOWNwMFFhUEJhUFo4eGtrdV93bk9XWFNzbjdGaXJDdzJRVjFDUVVlM2owdi1OUzRlMmlmYTNQRGo5YlJ4NDZtMDhYYndFR2Z2NWFvT05idVE0aUZOcms0ZlhnMkM1TjUyR250RWNobnp1R1FpYzM4emtobE9UU3pxTmJqUQ?oc=5",
-      "published_at": "2026-12-18T07:55:07+00:00",
-      "impact_summary": "MCX gold rising towards 1.30 lakh may increase retail investment excitement ahead of the Fed meeting.",
-      "sentiment_label": "May Push Up"
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE91WGI4YXppSGhINVBKa0Z5YTQ4TkdJbjZkR0NlVDFmRUp0clJQYU9DNkFDaU5Fclh4SjY2cTNyelpvcW80TExyeVZMM2RuVFprR2tiTVNJZXZ1YURaNTVHWFp1SnNjN00wOGU2bzB2Vi1pYlhVVUdmeDFn?oc=5",
+      "published_at": "2026-12-18T15:13:37+00:00",
+      "impact_summary": "Update from Kotak Neo; watch global spot gold and rupee moves for impact.",
+      "sentiment_label": "Neutral"
     },
     {
-      "headline": "Gold, silver prices fall again amid fears of further Fed rate hikes",
-      "source": "Business Standard",
-      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNNFB4clhkSnM3c0dRZjZiMW01X3FjRzUta3hqRDZkdmFqZXZaOUZ0ckZOdlZCZjNCbkhLYlFpMnc1RmZuWUtvdS1Sbnc2YkFWbWZZaV8tbWlZazZ2RS1HcmtJZkM4X29ybmhSTnJXTFdDQVB4VnNXRVRKa3U0RTAtT09jNkszS2p1SzJDakFoMzVHaFVaYVZxc2xvY3hNWDNVMHBZNGYzVTdMMW1YUlFDT1dTU1RXSXhHdmY1MjFpSUlLVkxvdTIteDBNMjlKVzdHTnJKRG1EONIB3AFBVV95cUxNbko2S05IN1NxM0VYMk1NT295LUFVSW5xZ2xtcTJ4QnpKUGlyYmpMRHpLdXdURGNQZzFKY2hudU1ObUxWX2tVdV9rcEVnOG9BbXczQWdyazNEZExZZ1dmZFppRnVaN09Xb1E1NFBOcmoxdi14VU1kcjJmc21DWU9rNS14TklJWDRVNXoxb3FwTmJaUlE1SWRmdnFleEd2U2FkUldFRmNlOWVLSUpHSGxuVFljWkhDQktUbnVRb0VvdVl6aFlVeVJjNG93Rll1VzRua1VQQVhpWklEUWRF?oc=5",
-      "published_at": "2026-12-18T07:37:53+00:00",
-      "impact_summary": "Fears of further US interest rate hikes are dragging domestic gold and silver prices lower.",
-      "sentiment_label": "May Pull Down"
+      "headline": "Gold Rate Today in India, 18 Dec 2026 - Live 18K, 22K & 24K Gold Prices",
+      "source": "Kotak Neo",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9oS1doakpSUWg2blRCZGtNeWp5UXFadUo5cVZtTzd5bzBsdHNnUHlsTG9KVEN5UGVMaENmNVNDSGxrVmVLaHgtYWRPeEE?oc=5",
+      "published_at": "2026-12-18T15:12:12+00:00",
+      "impact_summary": "Update from Kotak Neo; watch global spot gold and rupee moves for impact.",
+      "sentiment_label": "Neutral"
     },
     {
-      "headline": "Indian investors are buying gold ETFs while US and Chinese markets see outflows: Should you be cautious in 2027 too?",
+      "headline": "Gold, silver prices today: MCX gold falls \u20b91,944, silver \u20b93,125; is a strong dollar, Fed rate hike fears weighing?",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPWWxCTXM3YXZqRTNuWkFiMnBuUE54NEZILV9jc2ZrNGdmQVFqM3NvZHRpbGhvaXR2NWE3a0Q3SHNIcEd5MXRKVTd1WjlxM3M1ekRfejY4UXlmZzhNeTRvU2RCaDBDdnh4YmkwTVJyOHdrdGZ6em4tMEpHVkU5VVo3VTdoZWlEV2VrUkNLNl9zVGN3THJTZjRPdXZOelZNOGhaWElzbmxlSUpWSzRIcUxDOXNKRnc0UVE3SlFiT3RfVU5KaGdMamRYWUI1T2c4RXlqSERoRnNfZ0dyNWZGMThVbU5Mc0hzQWZnR1IwSGM1cnVBU1ZsRlg4enpCSFJCa3lVWnU2VUE2dXA0TTFkcFdZ0gGUAkFVX3lxTFBYS1MzV3RXY3pnTXY4eTRkT0FMcEh4d1ZSdW5qMms3dXh3OTAxSE9PVVgxUDF5YTFqRERxWjM3bXlINWprX0pEZ3ZhbVo3RzBxQzZZZ1pBMDJ5eTFVWUhWVTFSbmZ5Nk02ZVo3QklvU3RqeE5FSGk2VllwaWN2azBzYm9NaTNxejVObmN3MDM2WjYzZzJEbno3NVBrX3J4aVR4SzdKNWJnSFoxc01XVmliVHdscnd3YzcwNHRvSVpGWDA4VUVRMTl3TTE1bW5kdFloREEtLXV2SVRGZ0tHZ1V1MXV1YUJycWV6SjhVZ2dkNHJ4VVR1NUFaQmdkSks2dnhHNGRXYm9lOVZSMTBkd1ZBNkVUNA?oc=5",
-      "published_at": "2026-12-18T09:24:32+00:00",
-      "impact_summary": "Indian retail investors continue buying gold ETFs while global markets see outflows.",
+      "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxOb0hXYldkU0c3N3RPMVI4aXJ5OGo3ZnNqbVJ4Y0Z0STc1ckR2Q0dhZzBVb2d0ZG41cmlqb0JwUEdqTGxnOG1wZVl2YUl5NEcxT2JoZHNJLUJCQ0xoQVJrNjBsNDlVUnRXQlFPVmI3bm9XYlhWbXNDeTEtdW9MOTU0M0ptdXROMXZha2E0UW5FbHAtekN1NmZ2X0ltY1VyZk1YNFZsQXN2TUNkMXRhZHVWN0ZoS2FuVWRIY3RnTmNTd2FqM0doSXQ2Mk9ZdmE3OTZDWHRMX2xNbzhfN2xGU2IyRHhTdHBjYm9xeXZMNWM3WlJpZ2h2QjJ0NS1Ia0diOFlZRE9MMlFEN1FJalFP0gGSAkFVX3lxTE9wdEFOT2lFUUdqaVpEdUYxUHNPREVzdzVPckpXc3lkMUpYTE9rd1NyQkxpM05ZLVRwNWFLNDdSb0VMd3Jiand5WE55d2N5RGt2cHFsSnltV0NhUzlxLVhnOGVOMVVJQWxfX1hFTDBiVHZLek5VYlpPZ2kwWGcwWU9UeXo5WkhvMjl2NlItOEttR2hhbWdVd1gyZk95d3ozWlEzZlVMLVZWd3dnclNYSWp4NE1Cc0RyOUZNU0hTUWxKa1g1Y1J1S3p5Q3NlRmV2NERLdTFtLURVdlhtVElLWnFJQXNNcmFsNmk4NlUwVHdlUmQ3RGhyM1o3aVdWY3MxX2hUbmF5bkRuZmVYTWNzS0p6bUE?oc=5",
+      "published_at": "2026-12-18T12:46:02+00:00",
+      "impact_summary": "Update from Livemint; watch global spot gold and rupee moves for impact.",
       "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold heads for second weekly loss as Fed rate hike bets weigh on bullion",
-      "source": "Investing.com",
-      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPeWllNXBYcUZsbmJmMFJmaGFCd3hQaEVOY1ZlcF9pei1DTEprUjV1Z2Fld1J2bmhFVUxmMlU5U21Rb3R3ZTFyVjlsLTB6UUc3VkNqQU43QTEtMUZsQUNSZXJMbW1DRkVJb3hjYXJLXzFTN2huMzg2VnpIQU9IbHFTTkIwZFctQngtNTJwdXdrMlVBcFYzSF93eUlpYXBNLTlZLVlldUpQNzVOTFZnb2dndjViNmd6RXhESVZ1OWJqX0g2TUxvZkhUNXllMW9xakE?oc=5",
-      "published_at": "2026-12-18T07:16:50+00:00",
-      "impact_summary": "Expectations of US Federal Reserve rate hikes are causing gold to head for weekly losses.",
-      "sentiment_label": "May Pull Down"
+      "headline": "Gold Price Today: Spot Gold Falls 1.65% to $3,651 as BoJ Lifts Rates to 1.5%",
+      "source": "FinanceFeeds",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOdUdDUU5zMEExLXpJa1AyY0NBbVc1aXFuQmppcGU3VVdGdjdkQ1R0eW56MHdnNmFuTERFc2pRTlkxNVcwdnpCbUp1cVpPWmZJOWVsaG1FWnlfaU43TU5kcEc1TGh3S09fVllEdUN0QS0wUEJKcmQtbnpCWGhEZGRmWnJTNjlYZC1Mb190cUVLT1ZRUHJjeGQ5b0dmYnpNQQ?oc=5",
+      "published_at": "2026-12-18T17:28:11+00:00",
+      "impact_summary": "Update from FinanceFeeds; watch global spot gold and rupee moves for impact.",
+      "sentiment_label": "Neutral"
     },
     {
-      "headline": "Gold Outlook: Rising Yields and Inflation Concerns Keep Pressure on Bullion",
-      "source": "Investing.com India",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNWk5mOEJlSnlRWjJaT2ZOd1hTOVpJbnl2bUxxNUotaEQwcVpoS3VIYkV3VGdUblNTelJOQnFRU3RRVlFTYzhYYWNwSG1rTVY4c2xXOV9leXZ4b3cyMnREVk5LS0stZDZwVERoMjdhYjlSbHlfeFhTb25GUGNsZzlzcVNYMEhaNEViM0RKdDFfUTltSmpUenczSmZvSHJLWGM2bHZ3aXA2YXk3MzZwRmZMS1N6YzdCeUM5SWc?oc=5",
-      "published_at": "2026-12-18T07:45:25+00:00",
-      "impact_summary": "Rising bond yields and persistent inflation concerns continue to put downward pressure on bullion.",
-      "sentiment_label": "May Pull Down"
+      "headline": "Gold Price Forecast \u2014 XAU/USD ($3,652) $3,890 Upside Target on 4.97% Yields and 321-Tonne Central Bank Buying",
+      "source": "TradingNEWS",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQdGxHUE41c2Y3TmMwbHVEQjRFTG80X3ZwSEFialZ5Qk9mYjJ3SHpiblNXbl9CNTZKR25qV24za3k4SDRQcnlaRGdzMVdXYWZwWHNXWWFIQWFidFJfMW93NFVhTVNxR253VEEtbVJycDBheTdJNjR6OUpiaks3ZU05MFJucWtSdHFKaU8yYjRmX0o1dmlhSXBETm1rS1ZfYTVOSEMtSjlOSmlMdm50dEVaRndHXzg5WDlCQVFyeTRhRURzOWFLREVr?oc=5",
+      "published_at": "2026-12-18T17:15:27+00:00",
+      "impact_summary": "Update from TradingNEWS; watch global spot gold and rupee moves for impact.",
+      "sentiment_label": "Neutral"
     },
     {
-      "headline": "Gold outlook: XAU/USD struggles to find support as dollar extends rally",
-      "source": "stonex.com",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQMkZ0ZlREX29OWS1kWmhPY0o4NGpRZER4Wnlod25tdGtqSmFpeXFDeEsxV2FRTmlPbTRVTjNxMjJIQllnRDExWnBzOF9KZG9ELTBTNTJYM2ltUkJGeEtSdTM1cHJXZGJ4dDN0WkUtU0JRR2Q4ZnBaUlBCNkEyUnBvNFRDMkxLVndHT2FFVHhZaEtFT0pYbFJHZF9hOGVQWkIxdmNobExHaFFDY2RxUTdfdzZyOWJJdVBUN1E?oc=5",
-      "published_at": "2026-12-18T06:32:27+00:00",
-      "impact_summary": "A stronger US dollar rally is making it difficult for international gold prices to find support.",
-      "sentiment_label": "May Pull Down"
+      "headline": "Gold Price Today on December 18, 2026",
+      "source": "USA Today",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOYm5sbi15Y1VhT3ppZmlXaVFaMkx1WnhRS1lmWEoycV9sZGdtQVE2bWRnZkFzNUcyLWF2N19DWTJrQjliWXJFTkJmRHU0dGNhQ3NyQndBRkVFSHNRcXJTREZwZm5TNWJyRHliN3R0ZTVscWczTUNhT2ZVZXhydnBHOGUxLVpNeE5JVHQxVHMzQnp2T3NKcVlFWWM2dF9yVmFobm1v?oc=5",
+      "published_at": "2026-12-18T17:09:00+00:00",
+      "impact_summary": "Update from USA Today; watch global spot gold and rupee moves for impact.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Gold price set for second weekly fall as hawkish Fed keeps investors wary",
+      "source": "Mining.com",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQVWg3RHFJOVRlQnVWc1pPM2wyMVhacTZmWUZYWlhvODFxVHN5VzhIV0l5NDg1bE9obHNMa3FhdTFESFlJSW80enM3RGVMZUduelVmanRteVNvREstOUJkOGk4Z19kRVN1UGsyNURzWWVqNlN5Si1aa3hIMWVBbUVQM25QMmdKbnhQZm9DZXo0ZEhYY204OC1SU3JvTEdyMzBWSjFB?oc=5",
+      "published_at": "2026-12-18T16:44:10+00:00",
+      "impact_summary": "Update from Mining.com; watch global spot gold and rupee moves for impact.",
+      "sentiment_label": "Neutral"
     }
   ]
 }
