@@ -23,16 +23,17 @@ const EDGE_CACHE_TTL_SECONDS = 180;
 const NEWS_CACHE_TTL_SECONDS = 1800; // 30 minutes
 const DISPATCH_COOLDOWN_SECONDS = 3600; // 1 hour guard against visitor bursts
 
-const INDIA_RSS_URL =
-  "https://news.google.com/rss/search?q=(%22gold+price%22+OR+%22gold+rate%22+OR+bullion+OR+MCX+OR+IBJA)+AND+(site:cnbctv18.com+OR+site:moneycontrol.com+OR+site:livemint.com+OR+site:business-standard.com+OR+site:ndtvprofit.com+OR+site:zeebiz.com+OR+site:abplive.com+OR+site:financialexpress.com)+when:2d&hl=en-IN&gl=IN&ceid=IN:en";
+const INDIA_ET_RSS_URL =
+  "https://economictimes.indiatimes.com/markets/commodities/rssfeeds/1808152121.cms";
+const INDIA_LIVEMINT_RSS_URL = "https://www.livemint.com/rss/markets";
 const INDIA_FALLBACK_RSS_URL =
   "https://news.google.com/rss/search?q=(%22gold+price+india%22+OR+%22MCX+gold%22+OR+IBJA+OR+%22gold+rate%22)+when:2d&hl=en-IN&gl=IN&ceid=IN:en";
-const GLOBAL_RSS_URL =
-  "https://news.google.com/rss/search?q=(%22gold+price%22+OR+XAU+OR+%22COMEX+gold%22+OR+bullion)+AND+(site:investing.com+OR+site:kitco.com+OR+site:reuters.com+OR+site:fxstreet.com)+when:2d&hl=en-US&gl=US&ceid=US:en";
+const GLOBAL_FXSTREET_RSS_URL = "https://www.fxstreet.com/rss/news";
+const GLOBAL_GOLDSEEK_RSS_URL = "https://news.goldseek.com/newsRSS.xml";
 const GLOBAL_FALLBACK_RSS_URL =
   "https://news.google.com/rss/search?q=(%22gold+price%22+OR+XAU/USD+OR+%22COMEX+gold%22)+when:2d&hl=en-US&gl=US&ceid=US:en";
 
-const GOLD_KEYWORDS = ["gold", "bullion", "xau", "mcx", "ibja", "jewel", "precious metal", "yellow metal"];
+const GOLD_KEYWORDS = ["gold", "bullion", "xau", "mcx", "ibja", "precious metal", "yellow metal"];
 const BULLISH_HINTS = ["rise", "rises", "surge", "jump", "rebound", "rally", "gain", "climb", "higher", "cut", "weak dollar", "weak rupee"];
 const BEARISH_HINTS = ["fall", "falls", "drop", "slip", "slump", "dip", "slide", "lower", "rate hike", "strong dollar", "strong rupee"];
 
@@ -221,26 +222,47 @@ async function fetchTextWithTimeout(url, timeoutMs = 4500) {
 }
 
 async function buildLiveNewsPayload() {
-  const [inPrimary, inFallback, glPrimary, glFallback] = await Promise.allSettled([
-    fetchTextWithTimeout(INDIA_RSS_URL),
-    fetchTextWithTimeout(INDIA_FALLBACK_RSS_URL),
-    fetchTextWithTimeout(GLOBAL_RSS_URL),
-    fetchTextWithTimeout(GLOBAL_FALLBACK_RSS_URL),
+  const [etRes, mintRes, fxRes, gsRes] = await Promise.allSettled([
+    fetchTextWithTimeout(INDIA_ET_RSS_URL),
+    fetchTextWithTimeout(INDIA_LIVEMINT_RSS_URL),
+    fetchTextWithTimeout(GLOBAL_FXSTREET_RSS_URL),
+    fetchTextWithTimeout(GLOBAL_GOLDSEEK_RSS_URL),
   ]);
 
   const indiaRaw = [
-    ...(inPrimary.status === "fulfilled" ? parseRssItems(inPrimary.value, "India Finance", 4) : []),
-    ...(inFallback.status === "fulfilled" ? parseRssItems(inFallback.value, "India Markets", 4) : []),
+    ...(etRes.status === "fulfilled" ? parseRssItems(etRes.value, "The Economic Times", 4) : []),
+    ...(mintRes.status === "fulfilled" ? parseRssItems(mintRes.value, "Livemint", 4) : []),
   ];
   const globalRaw = [
-    ...(glPrimary.status === "fulfilled" ? parseRssItems(glPrimary.value, "Global Bullion", 4) : []),
-    ...(glFallback.status === "fulfilled" ? parseRssItems(glFallback.value, "Global Markets", 4) : []),
+    ...(fxRes.status === "fulfilled" ? parseRssItems(fxRes.value, "FXStreet", 4) : []),
+    ...(gsRes.status === "fulfilled" ? parseRssItems(gsRes.value, "GoldSeek", 4) : []),
   ];
 
-  const dedup = (arr) => {
+  // Fallback to Google News RSS only if direct publisher feeds yielded < 3 items
+  if (indiaRaw.length < 3) {
+    try {
+      const gIn = await fetchTextWithTimeout(INDIA_FALLBACK_RSS_URL);
+      indiaRaw.push(...parseRssItems(gIn, "India Markets", 4));
+    } catch {
+      // Ignore fallback failure
+    }
+  }
+  if (globalRaw.length < 3) {
+    try {
+      const gGl = await fetchTextWithTimeout(GLOBAL_FALLBACK_RSS_URL);
+      globalRaw.push(...parseRssItems(gGl, "Global Markets", 4));
+    } catch {
+      // Ignore fallback failure
+    }
+  }
+
+  const dedupAndSort = (arr) => {
+    const sorted = [...arr].sort(
+      (a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime()
+    );
     const out = [];
     const keys = new Set();
-    for (const item of arr) {
+    for (const item of sorted) {
       const k = item.headline.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 44);
       if (k && !keys.has(k)) {
         keys.add(k);
@@ -258,8 +280,8 @@ async function buildLiveNewsPayload() {
     surprise_shock_alert: null,
     daily_news_takeaway:
       "Live India and global gold headlines refreshed at the edge; full forecast & AI digest sync runs shortly.",
-    india: dedup(indiaRaw),
-    global: dedup(globalRaw),
+    india: dedupAndSort(indiaRaw),
+    global: dedupAndSort(globalRaw),
   };
 }
 
@@ -418,7 +440,7 @@ export default {
     }
 
     if (url.pathname === "/api/live-news" && request.method === "GET") {
-      const cacheKey = new Request("https://edge-cache.internal/api/live-news", { method: "GET" });
+      const cacheKey = new Request("https://edge-cache.internal/api/live-news-v2", { method: "GET" });
       const wantsAutoTrigger = url.searchParams.get("trigger") === "1";
 
       if (wantsAutoTrigger) {
@@ -432,14 +454,17 @@ export default {
 
       try {
         const newsPayload = await buildLiveNewsPayload();
+        const hasStories = newsPayload.india.length > 0 || newsPayload.global.length > 0;
         const response = new Response(JSON.stringify(newsPayload), {
           status: 200,
           headers: {
             "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": `public, max-age=${NEWS_CACHE_TTL_SECONDS}`,
+            "Cache-Control": hasStories
+              ? `public, max-age=${NEWS_CACHE_TTL_SECONDS}`
+              : "no-store",
           },
         });
-        if (cache && ctx?.waitUntil) {
+        if (hasStories && cache && ctx?.waitUntil) {
           ctx.waitUntil(cache.put(cacheKey, response.clone()));
         }
         return response;
@@ -483,8 +508,8 @@ export default {
 
       try {
         const freshNews = await buildLiveNewsPayload();
-        if (cache && ctx?.waitUntil) {
-          const newsCacheKey = new Request("https://edge-cache.internal/api/live-news", { method: "GET" });
+        if (cache && ctx?.waitUntil && (freshNews.india.length > 0 || freshNews.global.length > 0)) {
+          const newsCacheKey = new Request("https://edge-cache.internal/api/live-news-v2", { method: "GET" });
           ctx.waitUntil(
             cache.put(
               newsCacheKey,
