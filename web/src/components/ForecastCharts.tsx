@@ -3,6 +3,7 @@ import {
   buildDistributionCurve,
   buildSevenDayFanSeries,
   formatInr,
+  formatIstShortDate,
 } from "../lib/goldMath";
 import type { ForecastHorizon, PriceBand } from "../types/gold";
 
@@ -334,7 +335,7 @@ export function ForecastCharts({
                         </span>
                         {pt.date && (
                           <span className="text-stone-400 dark:text-zinc-500">
-                            {pt.date.slice(5)}
+                            {formatIstShortDate(pt.date)}
                           </span>
                         )}
                       </div>

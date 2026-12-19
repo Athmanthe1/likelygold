@@ -6,9 +6,12 @@ import {
   buildSevenDayFanSeries,
   computeTargetOdds,
   formatInr,
+  formatIstLiveClock,
+  formatIstShortDate,
   getAutomationStatus,
   getNewsFreshnessStatus,
   interpolateCdfProbability,
+  isIstWeekend,
   mergeLiveRateIntoForecast,
   reanchorPriceBands,
 } from "../lib/goldMath";
@@ -291,6 +294,14 @@ describe("India Gold Forecast utilities & worker math", () => {
     expect(getAutomationStatus(["2026-12-15T20:00:00Z"], now).label).toBe("Automation Delayed");
     expect(getAutomationStatus(["2026-12-14T08:00:00Z"], now).label).toBe("Automation Stalled");
 
+    // IST live clock, short date, and weekend detection
+    const satIstMs = new Date("2026-12-19T10:30:00Z").getTime(); // Sat 4:00 PM IST
+    const monIstMs = new Date("2026-12-21T05:00:00Z").getTime(); // Mon 10:30 AM IST
+    expect(isIstWeekend(satIstMs)).toBe(true);
+    expect(isIstWeekend(monIstMs)).toBe(false);
+    expect(formatIstLiveClock(satIstMs)).toContain("IST");
+    expect(formatIstShortDate("2026-12-21")).toContain("21 Dec");
+
     const merged = mergeLiveRateIntoForecast(SAMPLE_LATEST, {
       xau_usd: 3700,
       xau_source: "gold-api",
@@ -395,7 +406,7 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     expect(screen.getByTestId("hero-accuracy-meter")).toHaveTextContent("100%");
 
     expect(screen.getAllByText(/Likely/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Snapshot ·/)).toBeInTheDocument();
+    expect(screen.getAllByText(/(Snapshot ·|Markets Closed \(Weekend\))/).length).toBeGreaterThan(0);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
 
     // Default dark mode -> toggle to light mode -> toggle back to dark mode
@@ -482,7 +493,7 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
 
     render(<App />);
     await waitFor(() => {
-      expect(screen.getByText(/Live ·/)).toBeInTheDocument();
+      expect(screen.getAllByText(/(Live ·|Markets Closed \(Weekend\))/).length).toBeGreaterThan(0);
     });
     expect(screen.getByTestId("today-live-rate")).toHaveTextContent(
       formatInr(liveRates.with_gst["24K"]["10g"])

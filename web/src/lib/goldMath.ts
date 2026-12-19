@@ -47,6 +47,52 @@ export function formatIstTimestamp(isoUtc: string): string {
   );
 }
 
+export function formatIstLiveClock(nowMs = Date.now()): string {
+  const date = new Date(nowMs);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  const datePart = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+  const timePart = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(date);
+  return `${datePart} · ${timePart} IST`;
+}
+
+export function formatIstShortDate(isoOrYmd: string): string {
+  const raw = isoOrYmd.trim();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(raw)
+    ? new Date(`${raw}T06:00:00Z`)
+    : new Date(raw);
+  if (Number.isNaN(date.getTime())) {
+    return raw;
+  }
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+  }).format(date);
+}
+
+export function isIstWeekend(nowMs = Date.now()): boolean {
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+  }).format(new Date(nowMs));
+  return weekday === "Sat" || weekday === "Sun";
+}
+
 export function formatRelativeTime(isoUtc: string, nowMs = Date.now()): string {
   const date = new Date(isoUtc);
   if (Number.isNaN(date.getTime())) {

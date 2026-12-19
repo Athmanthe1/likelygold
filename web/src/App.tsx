@@ -148,7 +148,7 @@ export function App() {
           </div>
 
           <div className="lg:col-span-7">
-            {news && <NewsCard news={news} />}
+            {news && <NewsCard news={news} onManualNewsRefresh={updateNews} />}
           </div>
         </div>
 

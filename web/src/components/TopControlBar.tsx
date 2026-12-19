@@ -1,6 +1,6 @@
-import type { MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Moon, RefreshCw, Sun } from "lucide-react";
-import { formatIstTimestamp } from "../lib/goldMath";
+import { formatIstLiveClock, formatIstTimestamp, isIstWeekend } from "../lib/goldMath";
 import type { ThemeMode } from "../hooks/useTheme";
 import type { Purity, TaxMode, ViewMode, WeightUnit } from "../types/gold";
 import { LogoMark } from "./LogoMark";
@@ -45,6 +45,16 @@ export function TopControlBar({
   theme,
   onToggleTheme,
 }: TopControlBarProps) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const weekendClosed = isIstWeekend(nowMs);
+  const liveClockIst = formatIstLiveClock(nowMs);
+
   const handleThemeClick = (e: MouseEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const clientX = e.clientX || rect.left + rect.width / 2;
@@ -89,27 +99,42 @@ export function TopControlBar({
               </span>
             </div>
 
-            {/* Live / Snapshot Badge */}
+            {/* Live Ticking IST Clock */}
+            <span
+              aria-label="Current Indian Standard Time"
+              className="hidden items-center rounded-full border border-stone-200/80 bg-stone-100/80 px-2.5 py-1 font-mono-num text-[11px] font-medium text-stone-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 sm:inline-flex"
+            >
+              {liveClockIst}
+            </span>
+
+            {/* Live / Snapshot / Weekend Closed Badge */}
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 transition-colors ${
-                isLive
-                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25"
-                  : "bg-stone-100 text-stone-600 ring-stone-200 dark:bg-white/[0.05] dark:text-zinc-300 dark:ring-white/10"
+                weekendClosed
+                  ? "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25"
+                  : isLive
+                    ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25"
+                    : "bg-stone-100 text-stone-600 ring-stone-200 dark:bg-white/[0.05] dark:text-zinc-300 dark:ring-white/10"
               }`}
             >
               <span className="relative flex h-2 w-2">
-                {isLive && (
+                {!weekendClosed && isLive && (
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 )}
                 <span
                   className={`relative inline-flex h-2 w-2 rounded-full ${
-                    isLive ? "bg-emerald-500" : "bg-amber-500 dark:bg-[#E5B84B]"
+                    weekendClosed
+                      ? "bg-amber-500"
+                      : isLive
+                        ? "bg-emerald-500"
+                        : "bg-amber-500 dark:bg-[#E5B84B]"
                   }`}
                 />
               </span>
               <span className="tabular-nums">
-                {isLive ? "Live" : "Snapshot"}
-                {updatedAtUtc ? ` · ${formatIstTimestamp(updatedAtUtc)}` : ""}
+                {weekendClosed
+                  ? "Markets Closed (Weekend)"
+                  : `${isLive ? "Live" : "Snapshot"}${updatedAtUtc ? ` · ${formatIstTimestamp(updatedAtUtc)}` : ""}`}
               </span>
             </span>
 

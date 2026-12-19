@@ -1,6 +1,6 @@
-import { AlertTriangle, CheckCircle2, ShieldAlert, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, CalendarOff, CheckCircle2, ShieldAlert, TrendingDown, TrendingUp } from "lucide-react";
 import { useAnimatedNumber } from "../hooks/useAnimatedNumber";
-import { buildDynamicTakeaway, formatInr } from "../lib/goldMath";
+import { buildDynamicTakeaway, formatInr, isIstWeekend } from "../lib/goldMath";
 import type {
   ForecastHorizon,
   LatestForecast,
@@ -66,6 +66,7 @@ export function HeroPredictionCard({
     Math.min(98, ((currentRate - band.safe_low) / totalSpan) * 100)
   );
 
+  const weekendClosed = isIstWeekend();
   const shift = forecast.spot_context.overnight_global_shift_pct;
   const shiftPositive = shift >= 0;
   const highSwings = forecast.market_mood.toLowerCase().includes("swing");
@@ -92,6 +93,16 @@ export function HeroPredictionCard({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent dark:via-[#E5B84B]/60"
       />
+
+      {weekendClosed && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 sm:text-sm">
+          <CalendarOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <div>
+            <span className="font-semibold">Gold Markets Closed (Weekend):</span>{" "}
+            Global spot &amp; Indian bullion markets are off on Saturday and Sunday and resume Monday. Ranges below point to the next active trading session.
+          </div>
+        </div>
+      )}
 
       {forecast.event_alert && (
         <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">

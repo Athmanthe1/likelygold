@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { AlertCircle, Clock, ExternalLink, Sparkles } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { AlertCircle, Clock, ExternalLink, Lock, RefreshCw, Sparkles } from "lucide-react";
 import { formatRelativeTime, getNewsFreshnessStatus } from "../lib/goldMath";
 import type { GoldNewsPayload, SentimentLabel } from "../types/gold";
 
 interface NewsCardProps {
   news: GoldNewsPayload;
+  onManualNewsRefresh?: (nextNews: GoldNewsPayload) => void;
 }
 
 const SENTIMENT_STYLES: Record<SentimentLabel, string> = {
@@ -22,10 +23,59 @@ const SENTIMENT_BORDER: Record<SentimentLabel, string> = {
   Neutral: "border-l-stone-300 dark:border-l-zinc-600",
 };
 
-export function NewsCard({ news }: NewsCardProps) {
+export function NewsCard({ news, onManualNewsRefresh }: NewsCardProps) {
   const [activeTab, setActiveTab] = useState<"india" | "global">("india");
+  const [refreshOpen, setRefreshOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [refreshBusy, setRefreshBusy] = useState(false);
+  const [refreshMsg, setRefreshMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
   const stories = activeTab === "india" ? news.india : news.global;
   const freshness = getNewsFreshnessStatus(news.generated_at_utc);
+
+  const handleNewsRefresh = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!password.trim() || refreshBusy) {
+      return;
+    }
+    setRefreshBusy(true);
+    setRefreshMsg(null);
+    try {
+      const resp = await fetch("/api/trigger-automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password, target: "news" }),
+      });
+      const data = (await resp.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+        news?: GoldNewsPayload;
+      };
+      if (!resp.ok || !data?.ok) {
+        setRefreshMsg({
+          ok: false,
+          text: data?.error || `Refresh failed (${resp.status})`,
+        });
+        return;
+      }
+      if (data.news && onManualNewsRefresh) {
+        onManualNewsRefresh(data.news);
+      }
+      setPassword("");
+      setRefreshMsg({
+        ok: true,
+        text: data.message || "News refreshed successfully.",
+      });
+    } catch {
+      setRefreshMsg({
+        ok: false,
+        text: "Unable to reach live edge endpoint right now.",
+      });
+    } finally {
+      setRefreshBusy(false);
+    }
+  };
 
   const freshnessBadgeStyle =
     freshness.level === "fresh"
@@ -74,39 +124,94 @@ export function NewsCard({ news }: NewsCardProps) {
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="News region"
-          className="inline-flex rounded-lg border border-stone-200/80 bg-stone-100 p-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]"
-        >
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === "india"}
-            onClick={() => setActiveTab("india")}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
-              activeTab === "india"
-                ? "bg-white text-stone-900 shadow-xs dark:bg-[#E5B84B] dark:text-stone-950"
-                : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            onClick={() => setRefreshOpen((prev) => !prev)}
+            aria-expanded={refreshOpen}
+            aria-label="Password-protected news refresh"
+            title="Refresh gold news"
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              refreshOpen
+                ? "border-amber-400 bg-amber-50 text-amber-800 dark:border-[#E5B84B]/50 dark:bg-[#E5B84B]/15 dark:text-[#F5D076]"
+                : "border-stone-200/80 bg-stone-50 text-stone-600 hover:border-stone-300 hover:text-stone-900 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:text-white"
             }`}
           >
-            India
+            <Lock className="h-3 w-3" />
+            <span>Refresh</span>
           </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "global"}
-            onClick={() => setActiveTab("global")}
-            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
-              activeTab === "global"
-                ? "bg-white text-stone-900 shadow-xs dark:bg-[#E5B84B] dark:text-stone-950"
-                : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            }`}
+
+          <div
+            role="tablist"
+            aria-label="News region"
+            className="inline-flex rounded-lg border border-stone-200/80 bg-stone-100 p-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]"
           >
-            Global
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "india"}
+              onClick={() => setActiveTab("india")}
+              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                activeTab === "india"
+                  ? "bg-white text-stone-900 shadow-xs dark:bg-[#E5B84B] dark:text-stone-950"
+                  : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
+            >
+              India
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "global"}
+              onClick={() => setActiveTab("global")}
+              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                activeTab === "global"
+                  ? "bg-white text-stone-900 shadow-xs dark:bg-[#E5B84B] dark:text-stone-950"
+                  : "text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              }`}
+            >
+              Global
+            </button>
+          </div>
         </div>
       </div>
+
+      {refreshOpen && (
+        <div className="mt-3 rounded-xl border border-stone-200/80 bg-stone-50/90 p-3 dark:border-white/[0.08] dark:bg-[#090D13]">
+          <form
+            onSubmit={(e) => void handleNewsRefresh(e)}
+            className="flex flex-col gap-2 sm:flex-row sm:items-center"
+          >
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-label="News refresh password"
+              placeholder="Enter admin password to refresh news"
+              className="w-full flex-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-[#07090D] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-[#E5B84B]"
+            />
+            <button
+              type="submit"
+              disabled={refreshBusy || !password.trim()}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-50 dark:bg-[#E5B84B] dark:text-stone-950 dark:hover:bg-[#F1C75F]"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshBusy ? "animate-spin" : ""}`} />
+              <span>{refreshBusy ? "Refreshing…" : "Refresh News"}</span>
+            </button>
+          </form>
+          {refreshMsg && (
+            <p
+              className={`mt-2 text-[11px] font-medium ${
+                refreshMsg.ok
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-700 dark:text-rose-300"
+              }`}
+            >
+              {refreshMsg.text}
+            </p>
+          )}
+        </div>
+      )}
 
       {news.surprise_shock_alert && (
         <div className="mt-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-900 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200">

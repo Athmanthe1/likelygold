@@ -269,14 +269,18 @@ def test_weekly_audit_is_strictly_read_only_and_handles_fallback(
 def test_github_workflow_yaml_validity() -> None:
     root = Path(__file__).resolve().parent.parent
     update_wf = yaml.safe_load((root / ".github" / "workflows" / "update_forecast.yml").read_text())
+    news_wf = yaml.safe_load((root / ".github" / "workflows" / "update_news.yml").read_text())
     retrain_wf = yaml.safe_load((root / ".github" / "workflows" / "retrain_weekly.yml").read_text())
 
     # Note PyYAML parses unquoted `on:` as boolean True key in YAML 1.1
     on_update = update_wf.get("on") or update_wf.get(True)
+    on_news = news_wf.get("on") or news_wf.get(True)
     on_retrain = retrain_wf.get("on") or retrain_wf.get(True)
 
-    assert on_update["schedule"][0]["cron"] == "35 3,7,12,17 * * *"
+    assert on_update["schedule"][0]["cron"] == "35 3,7,12,17 * * 1-5"
     assert "workflow_dispatch" in on_update
+    assert on_news["schedule"][0]["cron"] == "15 1,5,9,13,17,21 * * *"
+    assert "workflow_dispatch" in on_news
     assert on_retrain["schedule"][0]["cron"] == "27 2 * * 0"
     assert "workflow_dispatch" in on_retrain
 

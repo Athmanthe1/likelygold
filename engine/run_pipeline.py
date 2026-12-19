@@ -632,10 +632,16 @@ def main() -> None:
         action="store_true",
         help="Use cached prices instead of live API spot/FX quotes.",
     )
+    parser.add_argument(
+        "--no-news",
+        action="store_true",
+        help="Skip news_pipeline execution (used when news runs on its own schedule).",
+    )
     args = parser.parse_args()
     res = run_pipeline(
         refresh_cache=not args.no_refresh,
         use_live_quotes=not args.offline,
+        include_news=False if args.no_news else None,
     )
     news_note = (
         f", news.json ({len(res['news']['india'])} IN / {len(res['news']['global'])} Global)"

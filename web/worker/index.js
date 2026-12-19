@@ -285,14 +285,14 @@ async function buildLiveNewsPayload() {
   };
 }
 
-async function dispatchGithubWorkflow(env) {
+async function dispatchGithubWorkflow(env, workflowFile = "update_news.yml") {
   const token = env?.GITHUB_DISPATCH_TOKEN;
   if (!token) {
     return false;
   }
   const repo = env?.GITHUB_REPO || "Athmanthe1/likelygold";
   const resp = await fetch(
-    `https://api.github.com/repos/${repo}/actions/workflows/update_forecast.yml/dispatches`,
+    `https://api.github.com/repos/${repo}/actions/workflows/${workflowFile}/dispatches`,
     {
       method: "POST",
       headers: {
@@ -305,7 +305,7 @@ async function dispatchGithubWorkflow(env) {
     }
   );
   if (!resp.ok) {
-    throw new Error(`GitHub dispatch failed: HTTP ${resp.status}`);
+    throw new Error(`GitHub dispatch (${workflowFile}) failed: HTTP ${resp.status}`);
   }
   return true;
 }
@@ -320,7 +320,7 @@ async function maybeTriggerStaleGithubDispatch(env, cache, ctx) {
 
   const run = async () => {
     try {
-      const ok = await dispatchGithubWorkflow(env);
+      const ok = await dispatchGithubWorkflow(env, "update_news.yml");
       if (ok && cache) {
         await cache.put(
           cooldownKey,
@@ -507,36 +507,62 @@ export default {
       }
 
       try {
-        const freshNews = await buildLiveNewsPayload();
-        if (cache && ctx?.waitUntil && (freshNews.india.length > 0 || freshNews.global.length > 0)) {
-          const newsCacheKey = new Request("https://edge-cache.internal/api/live-news-v2", { method: "GET" });
-          ctx.waitUntil(
-            cache.put(
-              newsCacheKey,
-              new Response(JSON.stringify(freshNews), {
-                status: 200,
-                headers: {
-                  "Content-Type": "application/json; charset=utf-8",
-                  "Cache-Control": `public, max-age=${NEWS_CACHE_TTL_SECONDS}`,
-                },
-              })
-            )
-          );
+        const target =
+          body?.target === "forecast" || body?.target === "all" ? body.target : "news";
+
+        let freshNews = null;
+        if (target === "news" || target === "all") {
+          freshNews = await buildLiveNewsPayload();
+          if (cache && ctx?.waitUntil && (freshNews.india.length > 0 || freshNews.global.length > 0)) {
+            const newsCacheKey = new Request("https://edge-cache.internal/api/live-news-v2", { method: "GET" });
+            ctx.waitUntil(
+              cache.put(
+                newsCacheKey,
+                new Response(JSON.stringify(freshNews), {
+                  status: 200,
+                  headers: {
+                    "Content-Type": "application/json; charset=utf-8",
+                    "Cache-Control": `public, max-age=${NEWS_CACHE_TTL_SECONDS}`,
+                  },
+                })
+              )
+            );
+          }
         }
 
         let githubTriggered = false;
-        let githubNote = "Live news refreshed now. Add GITHUB_DISPATCH_TOKEN secret in Cloudflare to also trigger full AI digest + forecast.";
+        let githubNote =
+          target === "forecast"
+            ? "Add GITHUB_DISPATCH_TOKEN secret in Cloudflare to trigger the Forecast GitHub workflow."
+            : "Live news refreshed now. Add GITHUB_DISPATCH_TOKEN secret in Cloudflare to also trigger AI digest sync.";
+
         if (env?.GITHUB_DISPATCH_TOKEN) {
-          githubTriggered = await dispatchGithubWorkflow(env);
-          githubNote = "Live news refreshed immediately & GitHub automation triggered (full AI digest + forecast updates in ~2–3 min).";
+          if (target === "news") {
+            githubTriggered = await dispatchGithubWorkflow(env, "update_news.yml");
+            githubNote =
+              "Live news refreshed immediately & AI news workflow triggered (full digest updates in ~1–2 min).";
+          } else if (target === "forecast") {
+            githubTriggered = await dispatchGithubWorkflow(env, "update_forecast.yml");
+            githubNote =
+              "Gold Forecast & Accuracy workflow triggered (updates in ~2–3 min).";
+          } else {
+            const [newsOk, forecastOk] = await Promise.all([
+              dispatchGithubWorkflow(env, "update_news.yml"),
+              dispatchGithubWorkflow(env, "update_forecast.yml"),
+            ]);
+            githubTriggered = newsOk || forecastOk;
+            githubNote =
+              "Live news refreshed & both News and Forecast workflows triggered (updates in ~2–3 min).";
+          }
         }
 
         return new Response(
           JSON.stringify({
             ok: true,
+            target,
             github_triggered: githubTriggered,
             message: githubNote,
-            news: freshNews,
+            ...(freshNews ? { news: freshNews } : {}),
           }),
           { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }
         );
@@ -559,6 +585,13 @@ export default {
     if (!env?.GITHUB_DISPATCH_TOKEN) {
       return;
     }
-    await dispatchGithubWorkflow(env);
+    await dispatchGithubWorkflow(env, "update_news.yml");
+    const istDay = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      weekday: "short",
+    }).format(new Date());
+    if (istDay !== "Sat" && istDay !== "Sun") {
+      await dispatchGithubWorkflow(env, "update_forecast.yml");
+    }
   },
 };

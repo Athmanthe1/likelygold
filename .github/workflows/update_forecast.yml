@@ -1,8 +1,8 @@
-name: Update Gold Forecast & News
+name: Update Gold Forecast
 
 on:
   schedule:
-    - cron: "35 3,7,12,17 * * *"
+    - cron: "35 3,7,12,17 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -26,20 +26,20 @@ jobs:
       - name: Install dependencies
         run: pip install -r engine/requirements.txt
 
-      - name: Run forecast, news, and ledger pipeline
+      - name: Run forecast and ledger pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
-        run: python engine/run_pipeline.py
+        run: python engine/run_pipeline.py --no-news
 
       - name: Commit updated forecast data if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data/latest.json web/public/data/news.json web/public/data/scorecard.json data/ledger.jsonl
+          git add web/public/data/latest.json web/public/data/scorecard.json data/ledger.jsonl
           if git diff --staged --quiet; then
             echo "No forecast data changes to commit."
           else
-            git commit -m "chore: update forecast, news, and ledger"
+            git commit -m "chore: update forecast and ledger"
             git push
           fi
