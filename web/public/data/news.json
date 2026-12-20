@@ -1,74 +1,74 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-19T23:52:11.551529+00:00",
+  "generated_at_utc": "2026-12-20T06:16:28.780168+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Global dollar strength and interest rate hike worries are currently keeping downward pressure on gold prices.",
+  "daily_news_takeaway": "Global gold prices have softened following a pullback in international markets, providing potential relief for Indian retail buyers watching local rates.",
   "india": [
     {
-      "headline": "Gold price forecast: Yellow metal hovers at low of \u20b91.25 lakh amid Fed rate hike risks; should investors remain bullish?",
+      "headline": "Google Trends: \u2018Gold rate today\u2019 tops 2026 searches, but returns disappoint investors",
+      "source": "The Financial Express",
+      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxONkdZTDFBc0NhcjZETjlzNUJKcTdvWTFQZkd3QTBqYUdJZ0xSTkRtNUJiY0hPcE9qVXZjRlZPeUJHTjBhX2lXcDJMT25JX19lZWR2QzcyVndfNkdLVmU2SFdRMjN2NEtQT3RnNkVoaEotclB2dXFwV1pGOWg2WWctc29TeF8xY3IxZGIxQmMwN3NxcVlpMGxiTUdTMnAzRmFSZzl6ai1nOEwtRzVQLUVwTkxxREw5MWdiQmw3MGdEWWVabDdnclhQUHlBZnk3RVVmYjY1atIB2wFBVV95cUxPYkFmMlEtTHRzaU5jbG1EaWNId3lFbG9kRmpaU2d5Q2tCMkd3ZHJMZ2ZBeUpTN01sbVd4ZTZJOTRCWG5LYVAzVk8xMU1ydDFLcTFNUDJwdWU5LWJ4WTRhelRHYkV6c1gweFBYOHpLbFQ5V1c3VmJKWjllU2tCdHByUnlKTHdVSWU3bkt5MmdXM2pnNllkaVlwdEM4TnBydXp0WjFzZnA0elBWQzVlYmp0S0F5YzNkOTZOdm1fSHlGamc2TGVpZktqYnFBV25tMndqRFNEeDFYdEhObnM?oc=5",
+      "published_at": "2026-12-20T05:41:00+00:00",
+      "impact_summary": "High public interest in gold search trends shows many Indian retail buyers are keeping a close eye on prices.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Gold, silver prices today, 20 December: Check retail rates of 24K, 22K gold, 999 silver in Delhi, Mumbai and Kolkata",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxNR1VfczNXWHFtVllSRnlaR3Z6RF81Rk53XzdWdVE0MVd2M3ZndUhiTk5MRWlMdWNNanlkTmRRclNqT3pQb05fcGhCTzhaT0lsZEdLenNZLVloeHg4SWEtVjQ1YzFlY1FGaGx0WnNtdUphdmIyOTU5T2tJQlRqcVBnZ01QRkZGZmZucEV1dUFoVXNuSE96S2s1RDVIX2pfVEZlaGNwcGJ6em5ueGdDWWFPVXVhYU0xRmFlcXJqMF9OeE1FQ2stU2t6OFFWRWxpSzFRWVVUdmNUV2NodlZFNGRmZGFUV1d3TmhfTmlmTVlEZktKN3N2T3pWdjh1NGxaTDFhek84WE5tMzNoUGhWQU9iZU5R0gGXAkFVX3lxTE9KNURzYks5Y1VFRE0ydEtYb3RjTi1Pcm1CWFRDUXloSUc2NzBqTm5PeUI1NjRvTVNIdGNzS1dxWHNFaWdWRzVOR0RiSHpCM2pmQnVqSmhaamJKOFpxNm9PcUtfSU9KOHNYaVN3OGZKbzNBYW5RNmduYnJOQUZ6TVJPVGx3Z1ZjNUd0S3oxeFZvS21iNEhodmNQSWM5SVlub0FIbGlBU2xSZlV6WXNOZkNoVGxfbVFwVzhfdDEwNmpndDRsbmNpTnlVdXhUQTlhdVdKd2JKRjA2MUFuOXpRd2I4MFZ5SThDZE9veFV6X2dONmxpSmJsQlVvTWlERV9ZX0hoZkhLWFI5a2UzSkxmTmVkZ2Vac2R4dw?oc=5",
-      "published_at": "2026-12-19T06:56:40+00:00",
-      "impact_summary": "Federal Reserve rate hike risks are keeping domestic gold prices under pressure around the 1.25 lakh mark.",
+      "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxOajgzWGtoSGMzdFpKeEZLd1EwWDdWWV9YMm1QX3BjRnJ3NGRQQ2cyUWJoUW9nLV9xVHpNZ05ubURYLTNlWmZKWjk4NG5JU08xY20teWpQS1I1cTI2S2lMVjNHcTJGNGtzR2NNWWtzMVFqcGdFcHhUbm5tUFdySWY0WEZZY3poeUU2QW9QVTAyOHRGRGFMSHBtdS1DNC1aejlGSDBDbkxhR252NGhEdmpfMnBURTl6dkprOWtjNm5SS1R0NXZ0MkNidGlkMmZTdmtIS0VzaWtZRkQ5M0RIUEZUZ1hPZHZHUldKbU4xWUJvT2JWQTZpUjVQN2Yzb2xocVl2cWw3T24yVzdkZ9IBjwJBVV95cUxPcGxrVzZncTlfMmpxSnNZMnNIM0tXU3BSd3hkd2NmRVgtdm1hWC1iLTZZUGVWakg5X1NocERWN09pU2ZCWmVuelRVZThrUzJuOFhiV00zUXRGYzd2RldHV09YSzJSdVRSd01XN0hqdkRYRjJTWXZRdlBFeWVzbWVrcTcwVExsRDRLQ1Q2emRfVjZIeTBWOFM4bkRTYVlLVWVSRzdaUXVnSWpEUm5naHRrUW9BWGctZHVCSXloN1ZWZVBpVDRZcjd2dl9Rc1cyZTFreTFLS3I2MHFEbndEMGd6OFhaTEVBYVBxN1QxWEtJcS1BdGF0WlkwWWlhend5cVhOSlFvZFFOaDFCUjlPdzFn?oc=5",
+      "published_at": "2026-12-20T03:52:10+00:00",
+      "impact_summary": "Retail buyers across major Indian cities can check steady daily gold rates before making purchases.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Bank of Baroda Golden Goal FD rates rise: What \u20b95 lakh, \u20b910 lakh and \u20b920 lakh deposits can earn over 555 days right now",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxNTFNGUGNlQVBWVGh5YW1wbHNkR3RIVnU5SnVaaHpvXzdoMFFVUVdsbTRrVFJwYi1ldHRscWxuMEl1YWJpX3ZnY0loWVJuSXlIY0dsTDNfQjBDNlZhWU5PdkxhY0Rpd1NsOEt5WU5GeUZkRVVYMy1fQ054TmtWMldMRkhXakRPYWtQdkFtQmNMbWl5b2J1cXo1ajlZek1LV1lFdVlkamh2Xy1SSFRlQVRuYkphdUYtRUtlQ0czUDFXVDk1MDd5aG8wb1I0LVJwZkJPTXFKbWlvQ0gwNmU0a0ZPeDdxbGF4dXN1dlhTQ0Q5U1loVGRVYW00RDBpWnB2ME5yMzZhdzJ1UUxXanlmWVdn0gGUAkFVX3lxTFBkNlh6dEg4S3Z2U2lvTFdIZW5iWVlyTVM4VE14R3BIU0VIeHJ1TzFzZ1hQNWhjbUIwMG1nTklaeG9SQlhEV0FKZWpZSkJySFpfZExGcjVyUXk0QV80RERYVXFfbEVaZGdrOFBpNXFJeFBzWDR3YUxFenBkN3Q3RFBLV3hxcDhyX25SVElleXF2NmRNeENLcXNLQ3BrZlllVVZyNVNTeWU2WEZrYmszZGUyZGN1SF8yVk5wSExOMzNGOFVQYndSM2tsRHJVTndTVFRibnd2endzYjRMaExjMG0wd1Jwd01vRnhJYWtQbjJHNHFFb2E5Z1NfdmJVS2ZrZTdCT2d4Zi15R1Z3MExRb19YOWV2Qg?oc=5",
+      "published_at": "2026-12-20T02:35:28+00:00",
+      "impact_summary": "Higher fixed deposit rates offer alternative savings choices for investors deciding between bank deposits and physical gold.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold and Silver in 2026: From record highs to sharp corrections, what lies ahead in 2027?",
-      "source": "Economic Times Commodities",
-      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-and-silver-in-2026-from-record-highs-to-sharp-corrections-what-lies-ahead-in-2027/articleshow/136870358.cms",
-      "published_at": "2026-12-19T06:14:07+00:00",
-      "impact_summary": "Stronger dollar and rising yields caused recent corrections, though central bank buying supports long-term value.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Guwahati Gold Rate Today: 24K Gold Rises \u20b9110 After Five-Day Losing Streak - The Sentinel",
-      "source": "The Sentinel - of this Land, for its People",
-      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOckRWNEFtUnJKTzFiLUtLbFo5SDhXNnBpaHN0ODczUjhySHVSWFlBbUhiZXQ2dFMzeWI5SWoyakVLaEFCY0tYY21KeFlDajVyT3lHTXJWVEZoNFdSVUtfeXVtZDRYSVp2cEcwcndNcEY0THVjNHRXdW5jVDJwZENINmF3UENZOEVDaTU2ZjY2SUc3cTNrbXFRdm9YaFVZNDhqQm9lMXhieDZWaXVHdjRUNGhiV2ljWnlqU0xaV1ZIamtTNEFvYThoaVcya21IMWtj0gHeAUFVX3lxTFBYUkpHaGZYcnFwWHBZYVlReWhTdUY1d1dQY2QzOGpLdTAwdE12bFdRcTg4WjVYVzI4ZlNSbFkyY3NFQ2R2Mng1Qm1KZEVGT0tyQWVfY3dwOWRObjVoSFNGSGp4TWphNHk3UnJIelVvUGpoRVBUdHVjWVlqbkRyZGdFUmpLTlowck1QM2t5UlVwcXJjQXUwVzdyYjZpckw3blgyTDFSZUtZbU1Ca2gxanJJV0xnbzNVRHVrMW9qVjVlbEFvUXNUd2RydGkwVm1fekwtRVdQNjFuT2RCcHdjdw?oc=5",
-      "published_at": "2026-12-19T07:32:22+00:00",
-      "impact_summary": "Local retail demand showed signs of life as prices bounced slightly following a multi-day losing streak.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold's biggest plot twist of 2026: Sharp rally, brutal crash and 3 lessons on momentum, volatility, geopolitics",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxNYlhYdmI3a25VSWE4eWVwYXp0UVdoeU8wWkRXMXUxa2hEalJZOGgtejZuRm10Q243dG1sdVVId1VZM3dhazJnUWkzdjFqNHVMZzJVc1UtdldsR0YydUJuYl8zdEdFSFkxaUR2Sy1qNGxla29mZFA2LUZMUlBxWlFiZl92TzFHYkRER2VrTGNRaURVSUNmX19aclY0Z3oyYmJLQTJ5MFdRT25kUFlwWFdLNkFsLWNhTUJGck9kZlYxMGdNUFlTTXVVc3JBd0dLSnhtdzZBMlpHcF9SeE5wZVdGX3ZYaUNCSFM5VVhUMGZsQjdmdWVQOXZWNXg5SGNXWWvSAYQCQVVfeXFMT1VxSksxTEI0YXBwcFJxd3RMcGtTeGFqZkJjT0FvV3dOTDZ3dkNjNVp3OUFHY1hiWmJ6Q2FMUG9KVEhoUzBsT0otbWtvOEJTRkFuUTZpN2FDY1ZWd2diMDVmN1p6NVRjVEp0VDhRc2hJWEJMQVE4RE9jWV81MVlSY0RNMUxoZ2lncjE4M3hMWGRMTFJUY1V3dlgwZ0dSY0ZKZm11Y1JYWngxa0d1dnJLR1RLY2VXVFFlV0FKOTIyMVNVbUgtM2dBelV0N3ZHdGozanB4VkdfaXlQdUVlMnJ1SW4xemVZdVU1V1JQYXd3a1Vfb1lFRlBoa00xS2M2OUhQVzNPams?oc=5",
-      "published_at": "2026-12-19T12:18:03+00:00",
-      "impact_summary": "Reflecting on volatility and market twists helps buyers understand how momentum shifts affect local purchases.",
+      "headline": "Gold Rate Today In South India: Check 24K, 22K, 18K Prices In Chennai, Hyderabad, Thrissur And More",
+      "source": "NDTV Profit",
+      "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOS0tjZEF6R3p4RHVKR0R6OEk4amxrN0kwTnNJTmxVX3Y2UUdQX1RjX0Q5cWtHTGMtUTZzd1VSR19fQWtUUE1aSkx6ZE5IUG40cWFRcWRCWmpfQmIxbVdPclNRQUJyWjVITUMtS2x6TWx5TWY1VjVDeXc0U1lJeGhPZ0w5TEFHTmhHWVVZODVoaS1ZdkdtZXBHQTliVnppSkEzS2VSVFduV0pfeWFQNVNyYTdSR1o2SVA4TE9QOTRydXNNX05keGxLTXBMRjVqd1FrOHB4VURQaVlFWElpN2oteFIyQXJ4NER3b25ZVk0xb9IB9wFBVV95cUxNMmQzTkVfeXVYWklHbGtwSk5TUFlnWm0wR3k3aU1xOVZTa2dkT1ZHYVNIMFZRdm45MkoxWllfZ1JSRDRQb21wbGpiUE40alZJdG5NMW5Dd1lYTWZ0SU1tN19kZ01QU0pkTlZlVDZldFFOOUJDcXZrYUJWRmlhMjRXT21wSllTRlB2QXk2eUV6TEZxMk9FZTVyWHlZQ3NlV0JDN2xsVVZWdnNYeTNXbkVBQXZJZlFNdWhnOEZSZjQ1ZkpnUGZUUGRRcjdnNl9FbDMxR1pzRlpDcjdwM2NlTWdaUlcxdGdJNklBVUFJOG1HV1NtdTBpbjh3?oc=5",
+      "published_at": "2026-12-20T02:29:47+00:00",
+      "impact_summary": "Regional price trackers across South Indian cities help local buyers secure competitive rates for gold jewelry and bars.",
       "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold Price Today: Gold Ends Week Near $3,658 as Fed Hike Bets Threaten Christmas Recovery",
-      "source": "FinanceFeeds",
-      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQdG1qYVJUbkR0bWVMNmp5STEySHFaLUJTcFpJTzN1WkVMQVN6S2YwMXFoY2h0SVVTN0NEd3BMWElkaHU0dk9Iek5GZTdzcnBiNlZlNHVlTDR6MVdNdEFDOGxtMmlnaDF3U2YzWm1saGJzZFp5cVVuVklxVnpOdnU3LXFmclB4XzdlZExKcnBoenI3M0Jkem5RRHkwOTkxelRWU0Z1M0s0TWh6a0JEd2xKR3V3?oc=5",
-      "published_at": "2026-12-19T20:54:08+00:00",
-      "impact_summary": "Growing bets on interest rate hikes by the Federal Reserve are threatening any immediate recovery for international gold prices.",
+      "headline": "Gold prices fell by Rs 1,000 per tola on Sunday",
+      "source": "OnlineKhabar English News",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBFSzhxYUI1LWRRWmIxeUFDRXFkdmQ2QVVhUVpnLU1TZkJEanM2aXNIeFJHMVdwQ3BHd0RaSC1ibHFWZW1vMVROa1ktc0RyS2ZZWWlBakpzMHp1eU91U2U1UnFzZ2t2UUVBcFBqWjEzYVQwZ2s?oc=5",
+      "published_at": "2026-12-20T05:48:42+00:00",
+      "impact_summary": "Declining international gold prices abroad suggest softer cost trends that may eventually trickle down to Indian retail markets.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold outlook: XAU/USD struggles to find support as dollar extends rally",
-      "source": "Forex.com",
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPQVdvOFRHUDhZd19hMDhDUjZnT1JGbDNobnFlQzI5N3h5cnpOMEw3U1k0TnVBZEdxaEtIWENCaU5ZRGJpd3hkM1p1TEZoVnVHNFZNZ0xITTNjd0Nlalk1WnRQNnRhMFVZZUlfTDlZbUNRWGRJMnN6V2luZDRCV1c0bktibHhpcUg3N2tQbnZiZU9GeTQzRi1MbmFOODktU1lkVGY3eDFxa2c1UF8yZTVBa01fQnRMamNi?oc=5",
-      "published_at": "2026-12-19T18:06:50+00:00",
-      "impact_summary": "A stronger global US dollar continues to rally, making it difficult for gold to find stable support.",
+      "headline": "Gold price update today, December 20th: Gold loses support level at $3,700, Wall Street sees massive pullback, gold's resilience faces new challenge.",
+      "source": "Vietnam.vn",
+      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNWWc1SnpHY3oyNmQyT1JUMEFFTzJFV1hDVDJ1QnNXTEs5QzFOMDYwbGJlMGliempZWnFyVXcwOURsQXM2OTVYbFVncGMydGlXUlgyN1MwcXB3X1Y5RUUzY3ZueUtoWlJUeHdJdFo5RU44OFJCdEVnY1R6RzdKM0tMMUd2NFQ2SW1vOUtGUzREa2t1eVRUSWdvOFkxMEEzS1RScHpOdFRESXV1WW9RUVhoQkpqaXZGRjdJWm85SHRGMzNVby1yOW9MUFRvNWhnWGpkTUx6RXNtZU5sWlFqdk5MSGkweVJ2eGtoYi0xcFRR?oc=5",
+      "published_at": "2026-12-20T04:55:36+00:00",
+      "impact_summary": "A drop below key international support levels indicates profit-taking by global investors, easing pressure on domestic prices.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Tokenized gold holdings rise 52% in 2026 despite 14% gold price drop, Birdeye data shows",
-      "source": "Crypto Briefing",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9ZMDdiekN6dlJyenJxOGdfVXk0cjdqem04dEdYRlpFZDRTaXpCLVhJcElMNG9EbUZJVHJTY3VsUlpkUk40N0x2UFhqVkxENFhXams4UURiaE5iSjJjbG9PTnZmWFpUTmdoT0lNUjQyTmJLc2d2Z1E?oc=5",
-      "published_at": "2026-12-19T21:29:51+00:00",
-      "impact_summary": "Tokenized gold holdings surged significantly despite a drop in bullion prices, showing steady alternative investor interest.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold and foreign currency prices on December 20th: World gold prices decrease, domestic gold prices stand still",
+      "source": "Laodong.vn",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOT1dkRmpkaS1nVFdpZ0p6UldoT1hGMkUwTlRSTVBNemhvV1pFWjJJbi1GOTF1NzFaOFJTWkl4QXM4eFZueGtpbVBzZHlnbXdWVE9mU0RsSUM2NkMwdVBGNmxraVRUMFZ3OGN2YlVicW1zOFpUbzB2NUtCdEpDNk5VTnVmc0pIbEdNOXRwODI3TldQZkRsSENBSTJMX0pmMWxvOEFsUk5MR3MybUN4X3FEd1MtdVBXaDhvUndn?oc=5",
+      "published_at": "2026-12-20T03:00:53+00:00",
+      "impact_summary": "Decreasing global metal prices reflect a broader international cooling trend that benefits domestic gold buyers looking for lower entry points.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold Forecast: Dollar Strength Challenges XAU/USD Once Again",
-      "source": "Forex.com",
-      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOQ3kyTDloUUNVM0FWRGtmcjZtZE55WHZUcW8tb1J6REJkcGZMVWpoMV9rSjBMcF9mOG02bWlGLWFmX3lPVUxldzZHMUN1b2d5TkVtaVpJbjBqT3pjR0hUTGs0S29fa2drTjdwNVJsWE92XzJfRHpIX0J0dGU3bzBsX1RmM1FzXzBiOEl1T2F4RXI3R3FsVE03LVkyME5CUnppMjlwZ2ZncUtDdw?oc=5",
-      "published_at": "2026-12-19T21:02:02+00:00",
-      "impact_summary": "Continued dollar strength poses a major challenge for international gold prices as the trading week wraps up.",
+      "headline": "Gold price today, December 20th: Falling after 1 week, buyers lose up to 5 million VND/tael",
+      "source": "Laodong.vn",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQUVFVbV9CY1dydlpyd3BVVUlnSllvaTRLWmJROEV1NVY1SlpQVWx5NW1odnc2Y3d6VEIyUGRfaHFiSG9xZUJhaldOemllUkdXcmhVTkxaeTNtWm9rSWNqSWZualo2OUhaSWk5UWNsazNPaEZwWjN1QWRfQWxHVmoyNmRacHNUNHhKNXJ6ZUNXMi1xaGhpWGdGTDZiTzdOWE5Bd2J3M0JzMzktSVZ6OGx5SHQ2b1NhY0YzYXF1bW4xcG04SktQ?oc=5",
+      "published_at": "2026-12-20T01:57:16+00:00",
+      "impact_summary": "Weekly losses in overseas markets mean global buyers are facing lower valuations, signaling a temporary correction worldwide.",
       "sentiment_label": "May Pull Down"
     }
   ]
