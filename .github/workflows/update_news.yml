@@ -40,5 +40,6 @@ jobs:
             echo "No news changes to commit."
           else
             git commit -m "chore: update gold news"
+            git pull --rebase origin main
             git push
           fi

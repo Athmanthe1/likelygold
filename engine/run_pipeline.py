@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -72,7 +73,7 @@ def _assert_no_ui_jargon(obj: Any, path: str = "root") -> None:
     elif isinstance(obj, str):
         lower = obj.lower()
         for term in FORBIDDEN_UI_JARGON:
-            if term in lower:
+            if re.search(rf"\b{re.escape(term)}\b", lower):
                 raise ValueError(f"Forbidden UI jargon {term!r} found at {path}: {obj!r}")
 
 

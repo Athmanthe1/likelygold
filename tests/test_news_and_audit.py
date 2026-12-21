@@ -178,6 +178,64 @@ def test_news_schema_rejects_banned_jargon() -> None:
     with pytest.raises(ValueError, match="Forbidden UI jargon"):
         news_pipeline.validate_news_schema(bad_news)
 
+    # Normal words containing short substrings (e.g. Scandinavia -> inav) or opaque URLs must pass
+    ok_news = {
+        "schema_version": "1.0",
+        "generated_at_utc": "2026-12-14T00:00:00+00:00",
+        "ai_summarized": False,
+        "surprise_shock_alert": None,
+        "daily_news_takeaway": "Gold steadied across Scandinavia and Newmarket trading.",
+        "india": [
+            {
+                "headline": "Gold demand holds in India",
+                "source": "Livemint",
+                "url": "https://news.google.com/rss/articles/CBMifhsEWMAinav123",
+                "published_at": "2026-12-14T00:00:00+00:00",
+                "impact_summary": "Steady demand supports local bullion.",
+                "sentiment_label": "Neutral",
+            }
+        ],
+        "global": [],
+    }
+    news_pipeline.validate_news_schema(ok_news)
+
+
+def test_news_pipeline_falls_back_when_gemini_emits_jargon(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    rss_bytes = _sample_rss_xml(
+        [
+            ("Gold holds steady ahead of US data", "https://ex/1", "Bullion steady", ""),
+            ("Silver and gold trade rangebound", "https://ex/2", "Precious metals calm", ""),
+        ]
+    )
+    resp = MagicMock()
+    resp.raise_for_status = MagicMock()
+    resp.content = rss_bytes
+    monkeypatch.setattr(news_pipeline.requests, "get", lambda *a, **k: resp)
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-gemini-key")
+
+    bad_llm_json = json.dumps(
+        {
+            "india_stories": [
+                {"candidate_id": 0, "impact_summary": "Gold variance may spike tomorrow.", "sentiment_label": "Neutral"},
+            ],
+            "global_stories": [
+                {"candidate_id": 100, "impact_summary": "Prices steady.", "sentiment_label": "Neutral"},
+            ],
+            "surprise_shock_alert": None,
+            "daily_news_takeaway": "GARCH volatility looks elevated.",
+        }
+    )
+    mock_client = MagicMock()
+    mock_client.models.generate_content.return_value = SimpleNamespace(text=bad_llm_json)
+    monkeypatch.setattr(news_pipeline.genai, "Client", lambda api_key: mock_client)
+
+    out_path = tmp_path / "news.json"
+    res = news_pipeline.run_news_pipeline(output_path=out_path)
+    assert res["ai_summarized"] is False
+    news_pipeline.validate_news_schema(res)
+
 
 def test_weekly_audit_is_strictly_read_only_and_handles_fallback(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path

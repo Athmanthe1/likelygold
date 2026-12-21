@@ -253,6 +253,10 @@ def fetch_rss_candidates(
 
             if not (_is_clean_english_text(headline) and _is_clean_english_text(source_name)):
                 continue
+            try:
+                _assert_no_ui_jargon({"headline": headline, "source": source_name})
+            except ValueError:
+                continue
 
             summary_raw = re.sub(r"<[^>]+>", " ", getattr(entry, "summary", "") or "")
             snippet = re.sub(r"\s+", " ", summary_raw).strip()[:240]
@@ -398,7 +402,7 @@ def _summarize_with_gemini(
                 out.append(_fallback_story_dict(item))
         return out[:4]
 
-    return {
+    result = {
         "india": _resolve(parsed.india_stories, india_items),
         "global": _resolve(parsed.global_stories, global_items),
         "surprise_shock_alert": parsed.surprise_shock_alert,
@@ -406,6 +410,21 @@ def _summarize_with_gemini(
         "ai_summarized": True,
         "model_used": model_name,
     }
+    _assert_no_ui_jargon(
+        {
+            "surprise_shock_alert": result["surprise_shock_alert"],
+            "daily_news_takeaway": result["daily_news_takeaway"],
+            "india": [
+                {"headline": s["headline"], "impact_summary": s["impact_summary"]}
+                for s in result["india"]
+            ],
+            "global": [
+                {"headline": s["headline"], "impact_summary": s["impact_summary"]}
+                for s in result["global"]
+            ],
+        }
+    )
+    return result
 
 
 def validate_news_schema(payload: dict[str, Any]) -> None:
@@ -438,8 +457,24 @@ def validate_news_schema(payload: dict[str, Any]) -> None:
         {
             "surprise_shock_alert": payload["surprise_shock_alert"],
             "daily_news_takeaway": payload["daily_news_takeaway"],
-            "india": payload["india"],
-            "global": payload["global"],
+            "india": [
+                {
+                    "headline": s["headline"],
+                    "source": s["source"],
+                    "impact_summary": s["impact_summary"],
+                    "sentiment_label": s["sentiment_label"],
+                }
+                for s in payload["india"]
+            ],
+            "global": [
+                {
+                    "headline": s["headline"],
+                    "source": s["source"],
+                    "impact_summary": s["impact_summary"],
+                    "sentiment_label": s["sentiment_label"],
+                }
+                for s in payload["global"]
+            ],
         }
     )
 
