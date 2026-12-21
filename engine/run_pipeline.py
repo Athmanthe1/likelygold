@@ -295,8 +295,19 @@ def _plain_english_takeaway(
 
 
 def build_scorecard(entries: list[dict[str, Any]], now_utc: datetime) -> dict[str, Any]:
-    """Create schema-validated scorecard.json from last 30 resolved ledger entries."""
-    resolved = [e for e in entries if e.get("resolved")]
+    """Create schema-validated scorecard.json from last 30 resolved ledger entries (1 per target_date)."""
+    by_target_date: dict[str, dict[str, Any]] = {}
+    passthrough: list[dict[str, Any]] = []
+    for entry in entries:
+        if not entry.get("resolved"):
+            continue
+        tdate = entry.get("target_date")
+        if isinstance(tdate, str) and tdate:
+            by_target_date[tdate] = entry
+        else:
+            passthrough.append(entry)
+
+    resolved = [by_target_date[d] for d in sorted(by_target_date)] + passthrough
     recent = resolved[-30:]
     n_res = len(recent)
     likely_hits = sum(1 for e in recent if e.get("hit_likely"))

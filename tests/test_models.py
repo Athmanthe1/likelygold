@@ -223,6 +223,16 @@ def test_pipeline_schema_compliance_and_ledger_backfill(tmp_path: Path) -> None:
     assert scorecard["resolved_days"] == 1
     validate_scorecard_schema(scorecard)
 
+    # Duplicate target_date entries must collapse to the latest entry per day
+    dup_entries = [
+        {**backfilled[0], "hit_likely": False, "error_inr_10g": 999.0},
+        {**backfilled[0], "hit_likely": True, "error_inr_10g": 120.0},
+    ]
+    dedup_sc = build_scorecard(dup_entries, datetime.now(timezone.utc))
+    assert dedup_sc["resolved_days"] == 1
+    assert dedup_sc["likely_hits"] == 1
+    assert dedup_sc["avg_error_inr_10g"] == 120.0
+
 
 def test_ui_jargon_guard_rejects_banned_terms() -> None:
     bad_payload = {
