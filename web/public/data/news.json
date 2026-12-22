@@ -1,74 +1,74 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-21T18:55:07.955624+00:00",
+  "generated_at_utc": "2026-12-22T02:40:47.830866+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Global gold prices are sliding due to rising yields and selling pressure, pulling down retail prices across India.",
+  "daily_news_takeaway": "Domestic and global gold prices face downward pressure amid international selling and inflation concerns, though long-term forecasts remain optimistic.",
   "india": [
     {
-      "headline": "Gold Price Today in India; 22-Karat Gold Price Declines as Gold Faces Selling Pressure in International Markets",
-      "source": "TopNews",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOOWkxQXZ4MXE1ajdVbG9meTZIRWxDdzcybl9fVXFoMHV3ZGFlQTVrM0xXOENObGRPVWptV3FHajFKbEt0c2ptSGVvZFo0ZkpXdjd1T1dXQm9QNHdvR3plX1FmVllsNWhqTE51WHFGWDRYRzBmWHNiMVhzd08yVFZldmo4SFpLcWRKUUExTGg1OVkyRTNvSlZYZW53aW1VVzZGN2hBMW9lU193VlpTTC0zaWtZaG1YdFZZRzRB?oc=5",
-      "published_at": "2026-12-21T17:30:27+00:00",
-      "impact_summary": "Selling pressure in international markets has caused 22-karat gold prices in India to decline.",
+      "headline": "Gold Rate Today in India, December 22: 22K Gold Gets Cheaper By \u20b93,650 In 15 Days! Check Prices In Chennai, Delhi, Mumbai, Bengaluru And Other Cities",
+      "source": "Jagran Josh",
+      "url": "https://news.google.com/rss/articles/CBMipgJBVV95cUxPVE1lb0gySjMzdUI2NTUxUXBBMHFDQTNrd2ViczczNVBObDRPc2tUNDFYMnhkeGJQa1FieUwwRzdRQ2xJc19BTUNfWUdqQlhXSjZGZW9jbnZBaFpXN1dnU3lfUFZ0RDU5UklnUzVOczdYNUxYUTcyMi1EMlYzUlBYVTdsb2lIU0pnNXZod3NVb3dxS3M2VVVSSWVad05Send2VC1RWEg1YnNQcHhJUTZOcGVGcE9KYXZqbndPeGpvcGJ6dzVTZDJiY2R5cGw0elZWZXRvV01qOXQ2ZWR2clJ1YlNzdjV1VVdKUnMtNTR1emNmdUVNaDIxal9OVGgzb0h5aHp6eWdMNHNqbTdyZUtGT0VQcV9pYWdWZnJzZGlCVmQyT2E4U1HSAawCQVVfeXFMTXV5LU9JYlF2cEVvd1ZYUmJfeFFMd1hyTGRzd0RJS3JWTy1NVnlxUnYwVlJhemdmd1A5SFpoWmQyY1l3QU0ydTAxYVhNRExVYWRBcDdPNU5rbWNZbzRzNTNNWjdaZVk2MnhTemZIYjdkOXBndjA1elh1OXl1OU5sTlZnOENfMWdYeDdYY0FSYlpKbDVRcmRlYTloMU9GUGRSeWVVZFFBN0IwR0Rnb3JyRVE0SUJlQTNsVXJVRmx2M01PS0pIYkJVbGUyNEJFUUk3Sk9XRlprMGFpRU1CZU5XcXBCNXpCWjdJWFhZd1Y5VXdWS2lKMVJWVzJuZUhTcFRlNkdUa0hqS2ltQV9IN0dUZmpBODhjMHNUQXJMWkJIMFVQUEdkOHJOaHY1YjNP?oc=5",
+      "published_at": "2026-12-22T01:35:43+00:00",
+      "impact_summary": "Retail gold prices have declined over the past fortnight, offering better entry points for domestic buyers.",
       "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold Rate Today in Kerala: 22K Gold Falls to \u20b911,645 Per Gram, Check 24K, 18K and 1 Pavan Prices on December 21",
-      "source": "theopenpress.in",
-      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE92bGtia1JYSVFmUHU4ODZfY3liMU1zRU85U2ZjcThQcFktOFZ0TTlzX2lFWjl5T192NUZFc1NtMk1qb2JLY0NnZ2VFNjF3bzVGcGVfZGU2UHdRa3NnaWZVbnpBUS12TzhrMmtDcjloZHAyQ0wzdnB5bmxuZw?oc=5",
-      "published_at": "2026-12-21T16:37:00+00:00",
-      "impact_summary": "Retail gold prices in Kerala fell to 11,645 rupees per gram, reflecting recent market dips.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold, silver price outlook: US inflation data and Fed signals to drive bullion prices next week; key factors to watch",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxPUW85d0dscEpENnFXdG5wNFVDYVV0Q21fc2UxOFVsUm9QWjBya0k5NzNPYlp0WHNsNUtaZkIwWVdPQlRocVZIa0JPdjZhekNIaklFZ2JmUUFOd1h1YTRmZERxZDFCU1g1MXVseWE0UVhaUkpvWG1rVzZabVk5d1NaWFA5V0s0T3JKSk9XSjZuVndSZ2VlR2EwdERsNk5DV3BrUVVYWklFdWhhUGhPb2c3MlR3YUJOWVFzcWVBSXNGRUxKa3VldmpkYVlWckpCV2VVUTFINl8zYzlTZjA0ekRjQ0ZIS0pQb1VVRUpEbVo2cWVYT0xrcWpJU3N6YjFNNUgzUk8wekZNbEFSam5McjBz0gGUAkFVX3lxTFA4Y1BmMmdrNi12REs3Ql9GN2tUemVHZmRfSFYwSlh4d0VxMmJBSFBlZDhGWU5UMTA4anp6cEY1MXRpRjA0cDcxbFBKVENkNk5COTFxZEdoQmZrZUNHRHhUUk5Ha1RndHowalhucWdEdjRDRHVjZGVnSWl2eU1iRkpDMXVCakpBNFFLVHNXQlNsazFNOFQ3MWhiNC0xaDE4RXNIdWc2NE5nRnVobEpyYmQ1NlRfMnJ5Y29SRTJSRnhHS0Z1VXNGNUdhZWpGUWZ2RFMzNk5memIwbWs4dUFXR1AycXJUMW95V1VOLUdjQmtvSjRVSDg3V0dxYzhUQzFyV1ZFUmJETlFOZUNLRkloUUZiUl82Yg?oc=5",
-      "published_at": "2026-12-21T11:36:50+00:00",
-      "impact_summary": "Upcoming US inflation data and central bank signals will heavily influence domestic gold trends next week.",
-      "sentiment_label": "Neutral"
     },
     {
       "headline": "MCX revives bullion index futures, offering exposure to gold and silver",
       "source": "Business Standard",
       "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxObVFpSjF1MlIyeWdVRkNzNUw0OGUtcnNyS3N2bGxtN0JiZDlONmNMb2J6b0NyUm9VX1hrMU1xM2ZOZnQzVHdNOW5OVU5pSlBxU1BXdmg3Q3hLbDQ2M20wWVFmSU1uYlFjQWtWcDhuMFQ5UTdza0ZMTXUxWG00TlVtM1hlVGoxTl9SNlRHUXlha1hWd1Q0Q3dCaEp3TnFtdUtlTDFXYnBmZDdXRmY4ZmoyTkVfZWV5ZlpNc0h1clQzTG00aFVBaHhVRktqREhoMTZFYkMw0gHYAUFVX3lxTE5yaWxJd2pXN1FGRjFaLWFRUWRxRThYZC1QMEZ2QUpMN0JfR2VHdHNXZFpWMm1YdzhubTN3WkVqN3BtVkJvZGwxbHRRSldNRDB4ejdaSm9rVEtqSnphaERFYURjUzFMZ0FfaG4zSWRtUWZnbVNvQUdKOTZRcXpBOWtlYjd3TUQ4c3hheDU0ajdDVnZWYWNRRmxwUTEzQmxoSWFfRVRQX0ctNWxidXpzamItLWhIZ3pJM1F1eWRxLWNKZ00xNXNjN0RZeExLbDVwVDByeGp0VGRFaA?oc=5",
       "published_at": "2026-12-21T18:24:35+00:00",
-      "impact_summary": "The revival of bullion index futures on the MCX provides new avenues for trading gold and silver.",
+      "impact_summary": "The revival of bullion index futures provides Indian investors with new instruments to manage gold and silver exposure.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Gold Price Today in India; 22-Karat Gold Price Declines as Gold Faces Selling Pressure in International Markets",
+      "source": "TopNews",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOOWkxQXZ4MXE1ajdVbG9meTZIRWxDdzcybl9fVXFoMHV3ZGFlQTVrM0xXOENObGRPVWptV3FHajFKbEt0c2ptSGVvZFo0ZkpXdjd1T1dXQm9QNHdvR3plX1FmVllsNWhqTE51WHFGWDRYRzBmWHNiMVhzd08yVFZldmo4SFpLcWRKUUExTGg1OVkyRTNvSlZYZW53aW1VVzZGN2hBMW9lU193VlpTTC0zaWtZaG1YdFZZRzRB?oc=5",
+      "published_at": "2026-12-21T17:30:27+00:00",
+      "impact_summary": "International selling pressure has directly triggered a decline in domestic retail gold prices across major Indian cities.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "IGM launches AI tool to detect gold adulteration",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPaFVONmVXR0cyRHpvMUVWUnN6NWc2V3h4T08zbzFHcGtBZEd5ZUJCMDAxLUtTVEJlWjZtLUREcUU1bEk2dTRYMmhSS2tGWmxNN1poQjRVUWlLanRyVnhXbWpXMjh5V1hfWWZiOG9QNWE3czFtVUZLbFFJWTBDc05NVk9BbGliQVlZWlBKekhmMDh1WVFKSFljemNVdjRadHB2LTJwWkpkQdIBrAFBVV95cUxOZGFkXy1mYUs4ZUE1bGVYR1dVVHJPYkZUZXNZSzhCZmMxNVdvNmRVZ3dNb191S3gwaHE0b0dUR2tZQ0VuRjcya18waXNIem5rakFHY2V3cW9OT1RuZU5wT3pBaGdSMXBUbUtEalY4UUtJaGx3QUF6UVdnNGEzMUs0ZkJBOGNjUklCRlE0a0QzNXo1TEpkdlpJMi1BQUhoaHF3UkZCZzAtX29iQmlP?oc=5",
+      "published_at": "2026-12-21T16:29:32+00:00",
+      "impact_summary": "A new artificial intelligence tool helps detect gold adulteration, ensuring better purity assurance for retail buyers.",
       "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold price falls 1% as rising oil, yields weigh",
-      "source": "Mining.com.au",
-      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1KbGRnRXh3T29tZGhURG5zRmxUVmpsbTlmUXdwLWZ4UW5SOVZsQy11RXl0VmZkU192X01hNVlJSllabFBGWDEyTUdfVzlWUUhXVWZ6MUZqZVg3aDVoRUxocTdfSkFaZDBMNmFpNDhRczA?oc=5",
-      "published_at": "2026-12-21T17:20:32+00:00",
-      "impact_summary": "Higher oil prices and rising yields have caused international gold prices to fall by about one percent.",
+      "headline": "Gold prices are forecast to increase sharply, possibly reaching 4,500 USD/ounce in Q4/2027",
+      "source": "Laodong.vn",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQNUVZc0c5RmktbFRsWHpYRWt2aDBOQWFjamN6ZXQ2S1VTenhJS0ZVSmlFMVlYQ05RZ0V6bUFTLU5ZdXpjb0hoM1RQSGVvUWV4X2w3UnFEQmVIN1U3N3UzNnFFWWl3OHl0SWg0RUpyRWtvZDBrMW03WTNFN082cFBFOGZaaHkza2x6U2R1VnQ0bWY5V1JkaUtaVmI1b1RaQ0Z4V1RPUWtCRjdTNXdwTEpuMzdkRFo4ZHZOZ1VpS0pFODY?oc=5",
+      "published_at": "2026-12-22T02:05:59+00:00",
+      "impact_summary": "Long-term forecasts suggest global prices could climb significantly toward late next year, supporting positive outlooks.",
+      "sentiment_label": "May Push Up"
+    },
+    {
+      "headline": "Gold price fall deepens borrowers\u2019 woes; Nirmala Sitharaman says no plans to relax RBI norms",
+      "source": "The New Indian Express",
+      "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxPZFN3UENzRFE3V2I1STZfemw3XzRGLXJ3Q2NWOEJwRjJnMUI0Y19qdmpPc3hiZFhvM2tfNW9UX0VYQ3UzSHExblk1Rncyb01JbnBMODEtOGpyRktFRFNWX01sdFZwSHEybG1WZ0J3TFdRU202SktiVi1tRDZscU14cXF1ekpWajBmcGtyTVFvZnFKa204MURIak03LTNVWUg0THF2NzhkM2JzZEZ3bW1Yc2x2N2pkZml3bE9qNXZFMTNKT25lMElZcjJ2azN0V0wxTlpTaEhXWno4SHhPaTg2eVV4ZzlyUy0x0gH2AUFVX3lxTE9hRkN5M0xZS2FNR2JORC1LUmJoclVoT21ZMkZJSFZMd1dqZ1RXNkpLeFhReWdxSFI1S3VKYzhTSko1R3M1T0w3OGJGZ09fWFZrVmRORlV1WTNIYXNxTzVkX1NtQ0JLQjVuSEU1NlhyXzRyU3ZEQmZxTE81dXZUbUk2alRmSUF5OHFsZjNZV2NwQjRmMGtqZ2dKZHFVMGFlWk9JaVVvcHRnVnA3UE9HTEJvaGpCUUpKbnY3eEloMzNCNkxEdlQ5blVTb0x0aFdfVGZQTzE0LVpQZ1BZXzJuYlFqR3k4akd0Rm5tZXRtOVdBOUNYYXlzUQ?oc=5",
+      "published_at": "2026-12-22T01:38:48+00:00",
+      "impact_summary": "Declining gold prices have increased repayment pressure for gold loan borrowers as authorities maintain strict lending norms.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price slips to near three-week low as rate-hike bets lift yields",
-      "source": "Mining.com",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNWVRqcFQxcmhMQ05HWTBkeVFqc3JVcFNlWWJSUWszN0xQMlRPdzRYMzFfbHNGdGRIYW15TE11Q1JFZVdVLW1IUlJQTjN0Ri11eThrWlVpTXhKak9pTlBtMl9zX21HSnRONmlNX1ZILXBnQ2w3Rm9KNXpxQUgtM0xMX1VsUHM5TF9EUUFXdEJIaURnd1YySXRsdlY3VGMwUQ?oc=5",
-      "published_at": "2026-12-21T17:19:30+00:00",
-      "impact_summary": "Increased rate-hike expectations are lifting yields and pushing global gold to a three-week low.",
-      "sentiment_label": "May Pull Down"
+      "headline": "Gold prices in 2027 may swing 15% lower or rise 20%, says World Gold Council",
+      "source": "The Financial Express",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNMTRISHYzQkJZbEdlQWx3ck4xU1V4NlgydzA0Z0VPSjg0dU1JUUJsdHoyOUhCLTlha2xSbS1UZ2FsQTNQbEFaZzA0QnRQTEk2MVdyTTcwZXhUSDBvQm0wcHV1b1ZMVi1ITUZWVlB4MzJ5Znh6ekhZRms5blZRd05HcWJEZmFlQ1VveDhXN3NBREdmRlVPVVpueWVzTUpEMk1RLWR1VTZPeDNSQmpLMkh2YU5aZklOZGNiODY1cW5WaFo3NlVjbnM1ZlpWSdIB0gFBVV95cUxOQ2xxVlBoejFCN2VJQ1NRaWpLeTZMQnRpemVPaVVBaFo3VzVPMUZGdDlHcTI2aUxQR05ReGZmemUyRG9nQWwtdWJ4WFJabFNPSGdWdklPMThhdEMwRHFmbWxLOXc1VTV0RWtHcE1YbXZpNmJNNDdpNGw0RG5leDlYZXBvQS1wT3BENlJmNllDd3B3UHFkWVJGNUtDQnZLNDJ6dVU4dUlCTzBPYnhCazdXSWgyZGFxOHRmM2JNNVd3NW1jeHRZZzdCN21HcWp4dGIyaXc?oc=5",
+      "published_at": "2026-12-22T01:37:00+00:00",
+      "impact_summary": "Industry councils warn of potential price volatility next year, advising cautious planning for buyers and investors.",
+      "sentiment_label": "Neutral"
     },
     {
-      "headline": "Gold Price Slides Toward $3,600 as Bullion Heads for Worst Year Since 2013",
-      "source": "CoinCodex",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNd2xhSGViT3l6WFlfX3Y3SS1ZbFZVcmR0R2Z2aXJOMjVoR0dMb1ViQ3B0X3BlN3VzSlpJX2VzYkc4dG9mcjJuLVJEVndaMEtJYWpPVTY5QzNEN1hzbG42VnZmYlNRVlhhYWZUM1RyTWhLLXdyZlNFTTdSdjd0MldzZVFFYjUyb2wzbGVLd0VpT3JiUTlaWWJXUHNOd2tGVm5mdzJHay1VbzA0UWtmOEE?oc=5",
-      "published_at": "2026-12-21T15:50:00+00:00",
-      "impact_summary": "Global gold prices are sliding toward 3,600 dollars as bullion heads toward a weak annual finish.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold Price Forecast: XAU/USD Slips Below Trendline, Tests $3,615 Before PCE",
-      "source": "FXLeaders",
-      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOaHliSTB2cHhRMWtHSGhrRGZpNTJ2QXliMkd3VnV4M2MtTlotNDlzRzdOaHNpTXVfUUdpZUtCTG13dUNqVEE5Q2RLRmdGanpsTmhpR2hoXzZFbmpJbS1WQ2JNZEROazBFTnE0emxSV3ZUVS1OTllUbFpVVzRyOEw1ZWxTRHVXMVhDR2FWUjV0X2lJY0JtNUFwLTVTeFZuR1ROR25Tdmx0TTRXSlM4bWxwV3FPWE0?oc=5",
-      "published_at": "2026-12-21T15:34:27+00:00",
-      "impact_summary": "Technical weakness has pushed gold prices below trendlines as traders await key inflation data.",
+      "headline": "Gold prices hold losses as rising oil prices fuel inflation, Fed rate hike concern",
+      "source": "Investing.com",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQaERRV2pTQUR2SEFZXzdTRkd3c0RjbGZBaGhHa2cxVDRFb2huODFKN1BYWm5CY2VwRW1rRjkzd3IzaDI3VWpSY2NUVmRQYkxqdGRmbjNYdXRRbm4wdG5DdDRsb21ZclRUV0ItU3R4NklWQUVnbWJxc0VsX0dLMEx1RFhqb3MxaUYyMlktZlN1WENRaHZsc0c5bU1pRDJQeGtMUHNmdTJJQXZZM1lhcXo0UGM2VnFfUGdKMHVNTDNEajQzZ1YzUWk5ME9QcXN1VEVYUUlR?oc=5",
+      "published_at": "2026-12-22T01:06:47+00:00",
+      "impact_summary": "Rising energy costs are fueling inflation concerns and potential interest rate hikes, keeping international gold prices under pressure.",
       "sentiment_label": "May Pull Down"
     }
   ]
