@@ -41,6 +41,7 @@ jobs:
             echo "No forecast data changes to commit."
           else
             git commit -m "chore: update forecast and ledger"
-            git pull --rebase origin main
+            git checkout -- data/market_cache.parquet || true
+            git pull --rebase --autostash origin main
             git push
           fi
