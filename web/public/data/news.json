@@ -1,59 +1,51 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-22T19:55:07.877722+00:00",
+  "generated_at_utc": "2026-12-23T01:22:52.249600+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Global dollar strength and international price corrections are weighing on gold markets, while offering better buying opportunities for retail customers.",
+  "daily_news_takeaway": "Gold prices face downward pressure from a stronger dollar and rising US interest rate expectations, though central bank support limits losses.",
   "india": [
     {
-      "headline": "Gold Price Today in India Remains Lower; 22-Karat Gold at Lowest Level in December as International Market Remains Bearish",
-      "source": "topnews.in",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQZUtsV1BxZ0dlZmN2RFRMdmJ0MllOWWdwTHZVYXdGZWx0QUxZNnBURU1CSG1wTzJGdVpDdERBNzV0SWJweWlYZmNoVEVHYkRjSXN2NHZLU0JyNnhvaktqWERhYk5nY2dHSjNkR08xa0g5NTNvT19iOGl1WXI4cXNMODVkeFBGaVNjbE9sRTNfd055cVlhLUlXVXEtTkZNcmdXNkMzbWdLN3lPME1FYnJ1WC1wdkVTZmV1dl9n?oc=5",
-      "published_at": "2026-12-22T19:14:11+00:00",
-      "impact_summary": "Lower international gold prices are pulling down domestic rates in India, making it cheaper for local buyers.",
+      "headline": "Gold hits near three-week low; US inflation data in focus",
+      "source": "Economic Times Commodities",
+      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-hits-near-three-week-low-us-inflation-data-in-focus/articleshow/136936763.cms",
+      "published_at": "2026-12-22T02:20:56+00:00",
+      "impact_summary": "Higher US interest rate expectations pushed gold down to a three-week low, making purchases cheaper.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price fall may slow Muthoot, Manappuram, IIFL Finance loan growth to 13-15% in FY27: Jefferies",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOd0hyNHFvejNoaTIydVpBUEhhZllrV3p5RnV4NFo3SHE0TGoxVEEtOV9ZYS1qcmtkVVZGaDRWZ0RCbmdMWkJUdlo5TjJEXzdQSWh2MU1xZzBaWGkyMmlNOW5xUmxOb1A2Rm55YkliNS1uSldUb1g5dnk5NjNROGpBV05wT09DQThTbkVmc0FpanZTMlBxOUhEUDhCOFoxbUpSb3lfZHlQNlBJR0pwQ01rNG5OUVc3aGNYMGtHUEQ1Z0Q1N1RjU2FNUTNpc2pGb25haEc2cDJ5bV8xdkItN25tRi1FLWxmU05TUFN4dWl1WVJkZ3U1SnfSAfsBQVVfeXFMTmtBeUtCZktqXzVPU3VBcEpOR09QMWFqTk1VdUczS1pzSUdHczVSOTFlRV92eFR3eTJ2a0F4R29LUF9ObHNEZzg4bktQLXpDQi1Qck9zTDUwSGZETG82UGdPNG5iVFNsZFdEdVlqV1NuUUFJRmJVQU9rY0pleWRFR25NQm9MSXgzVU1yNm56eXdkbkRIaEFwYXZJdHFLWENaUDI5c18zS2E4SkZWLVhPZDRwSmtUNlk3XzFhRjIyeG9ZNWw5UXAxdjNKSHBZMURDUXVyYzdoVlgyYlNGSmRFdUY1UnBZM2ZaVW1ZdUVPcDN5Y3NUaW5QbnFVXzQ?oc=5",
-      "published_at": "2026-12-22T17:50:20+00:00",
-      "impact_summary": "The recent drop in gold prices is expected to slow down loan growth for major Indian gold lenders.",
+      "headline": "Gold rises as markets await US inflation data for Fed rate clues",
+      "source": "Economic Times Commodities",
+      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-rises-as-markets-await-us-inflation-data-for-fed-rate-clues/articleshow/136908124.cms",
+      "published_at": "2026-12-21T02:01:00+00:00",
+      "impact_summary": "Gold bounced slightly as buyers awaited US inflation data to see the future direction of interest rates.",
       "sentiment_label": "Neutral"
     },
     {
-      "headline": "Gold price correction drives 25% jump in Jos Alukkas jewellery sales in November",
-      "source": "CNBC TV18",
-      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPVVlLNm1SUm03dnZnYjlBeEhxaDZhRDRhMXpHNkV1d0VOdjc3WXRmZlFRVDZlcHA3M3ZXZ1UwX2lSYS1sbmdCejBQWkxVaTFISnZRT1RRZFpyNVN1endhT3pCdG5oSEpza1BwUmZWTEljWjAxYjdkSExpZzhoYjJ5NkFmdERTbDBoMTNkdDNVYWFHYlRNX3RyZkI1em5SVms4T3M3NlVrRUxMX1M4bXE1ZTVCUS1SZ3hGSkN0b1ljMGhWUjZ6Ulc0djA0cW9aTWZLMGfSAdcBQVVfeXFMTkdDMWNVYlF5cTNFa0NxZmZ1emZIUTN0NG5xU3Q4Q21zZVJTUEJLVGRqeHNUWlhzdFM0eGhLejZvbUNjQk1BOS1weVVGb0dONUtSSjZCMzVUS1EtOUM0OVNXa3RDT21SUHlxa2RMa1JTUG03czY5dHBsNGdBSEJXc2RxVzFxbUFDQWx3Wk1qczRQV19XZ01Yb3hLUVIwTXE5VUstLUdKZDhiWGthYzRXN2REOXFLY1cxYWJoelRzQWw1YWhCd2JXLUhoNkVmZlZYN2pzRG1mZVE?oc=5",
-      "published_at": "2026-12-22T12:21:01+00:00",
-      "impact_summary": "The recent price correction has encouraged retail buyers, driving a jump in jewelry sales for Indian jewelers.",
+      "headline": "Gold and Silver in 2026: From record highs to sharp corrections, what lies ahead in 2027?",
+      "source": "Economic Times Commodities",
+      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-and-silver-in-2026-from-record-highs-to-sharp-corrections-what-lies-ahead-in-2027/articleshow/136870358.cms",
+      "published_at": "2026-12-19T06:14:07+00:00",
+      "impact_summary": "Strong central bank buying and geopolitical risks provide long-term support despite recent price corrections.",
       "sentiment_label": "May Push Up"
+    },
+    {
+      "headline": "Gold set for second weekly fall as hawkish Fed keeps investors wary",
+      "source": "Economic Times Commodities",
+      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-set-for-second-weekly-fall-as-hawkish-fed-keeps-investors-wary/articleshow/136868443.cms",
+      "published_at": "2026-12-19T04:09:38+00:00",
+      "impact_summary": "A stronger dollar and rising Treasury yields caused gold to drop for the second consecutive week.",
+      "sentiment_label": "May Pull Down"
     }
   ],
   "global": [
     {
-      "headline": "Gold Price Forecast: XAU/USD Slips but Major Banks See Recovery to $5,000 by 2027",
-      "source": "FXLeaders",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOR1BTczYwT2lBdVBRaVMtVnA0LXc2b00wcXZkUTFZZ0VPRllvS183S2hwVjhtWHFBQ0hBamZELURYcktudjNSMEg2cVZPZ2pmbTZUckVoZGpESjlBby1aMjA5TmlvQVdhS3A5Q2VZQVBiWG4zcGVpZHo2WFo4b2RDZ2NTZVZYa2VIOGtQTlBNNlctV2VzeWctR1dScnlqeGszTkU3YVg5QVNuNzM0bkxlWVJKTkZzOXVxT1FDYXVB?oc=5",
-      "published_at": "2026-12-22T17:52:44+00:00",
-      "impact_summary": "International gold prices have slipped recently, but major banks expect a strong recovery going forward.",
+      "headline": "Gold hits near three-week low; US inflation data in focus",
+      "source": "Economic Times Commodities",
+      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-hits-near-three-week-low-us-inflation-data-in-focus/articleshow/136936763.cms",
+      "published_at": "2026-12-22T02:20:56+00:00",
+      "impact_summary": "Global gold prices slipped as traders factored in potential US interest rate hikes.",
       "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold Forecast: Dollar Strength Challenges XAU/USD Once Again",
-      "source": "stonex.com",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZE1qTTZhdVdyeVQ2aHM1eS1rdVJ1SVdBY1BfTWJRbkl6VnBjc3daMnBYQUhLck9IWWRYWTZ1bkRDTmFqN3ZyNWRTem1JZDluRnhvVnVLRGN0aGo3OU1xTzZaaVZURHF6MjZZbWoySVFsNTBydlVVMGRXaUxzMGtlMEpPQzJHeGdBXzM0Nk9rV2tvU1l0WWJjTVl2LTFLak44Qm9fMi1qV0lyX3c?oc=5",
-      "published_at": "2026-12-22T17:41:22+00:00",
-      "impact_summary": "Continued strength in the US dollar is putting downward pressure on international gold prices.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold Price Forecast 2027 \u2013 Why UBS Sees 39% Upside Despite This Year\u2019s Sell-Off",
-      "source": "TipRanks",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPT0dxaVNWLUoyQmh6bGtvVjJmMDV6U0tTUXRzTDloQ0hOUGJVODRfUkw4SkdCdGlGOTVPNkZVbFBNd1Mzdk5TeVctUTZpOWJURnJmRmMySjJSdGRWSXdJaGhsZ1RHZ19MYkRwTlh6T1ZzZ1hHYW0tSU5ybEhZSzBMRWYyZ0pJdndBZWhBSFBKUDFVaV9TMlF4MTMzT2xHdmtLQm84LTJYa3g?oc=5",
-      "published_at": "2026-12-22T16:37:47+00:00",
-      "impact_summary": "Despite recent sell-offs, major financial institutions see significant upside potential for gold in the coming year.",
-      "sentiment_label": "May Push Up"
     }
   ]
 }
