@@ -1,50 +1,58 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-23T01:22:52.249600+00:00",
+  "generated_at_utc": "2026-12-23T12:17:07.756099+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Gold prices face downward pressure from a stronger dollar and rising US interest rate expectations, though central bank support limits losses.",
+  "daily_news_takeaway": "Gold prices are holding firm in local markets due to currency weakness, while global bullion faces pressure from strong equity markets.",
   "india": [
     {
-      "headline": "Gold hits near three-week low; US inflation data in focus",
-      "source": "Economic Times Commodities",
-      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-hits-near-three-week-low-us-inflation-data-in-focus/articleshow/136936763.cms",
-      "published_at": "2026-12-22T02:20:56+00:00",
-      "impact_summary": "Higher US interest rate expectations pushed gold down to a three-week low, making purchases cheaper.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold rises as markets await US inflation data for Fed rate clues",
-      "source": "Economic Times Commodities",
-      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-rises-as-markets-await-us-inflation-data-for-fed-rate-clues/articleshow/136908124.cms",
-      "published_at": "2026-12-21T02:01:00+00:00",
-      "impact_summary": "Gold bounced slightly as buyers awaited US inflation data to see the future direction of interest rates.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold and Silver in 2026: From record highs to sharp corrections, what lies ahead in 2027?",
-      "source": "Economic Times Commodities",
-      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-and-silver-in-2026-from-record-highs-to-sharp-corrections-what-lies-ahead-in-2027/articleshow/136870358.cms",
-      "published_at": "2026-12-19T06:14:07+00:00",
-      "impact_summary": "Strong central bank buying and geopolitical risks provide long-term support despite recent price corrections.",
+      "headline": "India gold price December 23: MCX gold rate in \u20b91.23 lakh to \u20b91.27 lakh range; should you buy as rupee tumbles?",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOUDdWNVNJRF9CRzc1ZmNWQ1BBYjYzcGZmUEcwa281MkhQc3F2TVlFMi1wNjIxekRuVzMyVm5pVzJiZHd5MXg2Y1pTYlZOaXRmTnhfOTdHUVBKTGQtOUQtSEtYX2RhVnE1R2hhcjRDSDc3UGhtNmxTdWctTjBneXpwQl9JbHZhVGlvSEJBbmdrdHZzdEotLTM5ZkxhUndPc0hLRV9pcW1ZS1lWak5EazBWQ2dJc0RaRzgxdVJGREFnT0NLSmlQUDF0Wm5vVXBlbTVCQ2l2Z3NpWnFPeFRJNXpPRDB5X1hUUHVLQzhRTU84OERrRkpIS3ZHNmpLUDU5MGdVd3pNWFNVb9IBjAJBVV95cUxOVzNiV0JhRGQyS1dhaEE4bk1TY25ZYzY0R0w3ajA5aUFLUGZLbjlXOUo2eXctMmdubnhrR2NibTk4cDlXal9VZ2JJc1Q5Zkl5SWM3cFAxX2ZMUUxfNzBGNERyNFNzd0VIQVJnRk9LeEVPLWRGMUdOUnBic3FrQy0wVmx4aHdweXVySjYyNnV0MnJzTVktTWVaZEJubk84aFRYVVhsb1RaSndTdGFudmk4OHJlcUEyS1hpV0pRcTEzLWg4S3V1TUtncWctU0t3MTR6RWEzVGxhcGZKQnFqQi1ZNm9uQXpsOEpCOC1QVzg3bzRLQWdwTzg4cTlWc0Qxd05ic0Y3VjJyclIwTTE1?oc=5",
+      "published_at": "2026-12-23T07:52:45+00:00",
+      "impact_summary": "A falling rupee makes importing gold more expensive, which can drive up domestic retail prices.",
       "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold set for second weekly fall as hawkish Fed keeps investors wary",
-      "source": "Economic Times Commodities",
-      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-set-for-second-weekly-fall-as-hawkish-fed-keeps-investors-wary/articleshow/136868443.cms",
-      "published_at": "2026-12-19T04:09:38+00:00",
-      "impact_summary": "A stronger dollar and rising Treasury yields caused gold to drop for the second consecutive week.",
-      "sentiment_label": "May Pull Down"
+      "headline": "Gold Rate Today, December 23, 2026: 24K Gold Rises to \u20b912,611 Per Gram, Check City-Wise Prices",
+      "source": "https://ascendants.in/",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOemZjak5LRGlxaG9GX3poZnRKSTF0VEZ2VU96a25pVk00THcxUTV5R1pqaThlWVNVUXFwUXpmSEMxOHFQbzZwNG1nM3k5VHVVSWQ2ZkZZUmJwYktwdGdST3VWWmVNM1lkX3pTZnZLSWFkVUJMcUdIeVZaOGcxZ2tlemc3YldrUGkzSVJRMEZLZXZzenVNamxDanJB?oc=5",
+      "published_at": "2026-12-23T09:15:36+00:00",
+      "impact_summary": "Higher per-gram prices across major cities mean local buyers are facing elevated gold purchase costs.",
+      "sentiment_label": "May Push Up"
+    },
+    {
+      "headline": "MCX gold, silver edge up ahead of US inflation data",
+      "source": "NewsBytes",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOS0xBaXF4aGFxckFiME5VWEZtd3JGS29fMEhiakg4TEE2SHUwOE5LWmMyMDhIa0NmS1Y5NkF5SXc3RHpOQ0kwenVKbEYzOVRGN1JGeDk5cFpLemEzRF9hckRxLTN6NVRFNUZLOHo2SWV0WElkU0JDNHdHdW9DLU80MFp6MUp1bFBrVnlpZjJhQXdqZUMwZVZYUlptckVDS0E?oc=5",
+      "published_at": "2026-12-23T08:34:56+00:00",
+      "impact_summary": "MCX gold edged up as traders wait for US inflation figures to guide the next price move.",
+      "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold hits near three-week low; US inflation data in focus",
-      "source": "Economic Times Commodities",
-      "url": "https://economictimes.indiatimes.com/markets/commodities/news/gold-hits-near-three-week-low-us-inflation-data-in-focus/articleshow/136936763.cms",
-      "published_at": "2026-12-22T02:20:56+00:00",
-      "impact_summary": "Global gold prices slipped as traders factored in potential US interest rate hikes.",
+      "headline": "Gold Price Forecast: Gold Struggles as Dow Jones Nears 50,000",
+      "source": "FXEmpire",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOU2Y5bEc2NUJtZm9PQm8xbEp2NjRmeVpaenZEVnBsMWtyQnZHcllrY1F1RXhDVjZYRmlfempIUnY4Q2Y3NnBvV2xUaDNzdkRVdlVEX3hQOXM2MTZBZFI2WnFxSml4MG5uU2Vudi0xbk5YUHN0RWNnZUNQeW1FOVlpZy1XWmNuT0pZTHh0S0MwdzNzNnNmeV9HSFo3SmxTVWt4VG5zcXNNMjI2R1hRYnJV?oc=5",
+      "published_at": "2026-12-23T08:52:16+00:00",
+      "impact_summary": "Strong stock market gains create a risk-on environment that can pull money away from gold.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold price outlook: Consolidation likely as overbought signals limit near-term upside",
+      "source": "Traders Union",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQc3JlbmtFQ2JZLV9Fbko5T0g5QkRCVWE4SzVmOXZSdjBhS3lNOVFQMmNwd21YWFR4UzExN0pYLXpjcE1qZXJBMVZfdzh5LUFsVXBqZ0Y1U1V6VHY3dTBkRHRKalVkdDNDVEp0eWwzRlprcnlUd3AyWkMycXlqYW1YMkpZMDQ4eExtdEk0TDNrUHQ?oc=5",
+      "published_at": "2026-12-23T09:07:38+00:00",
+      "impact_summary": "Overbought signals suggest gold prices may consolidate near term before making a major new move.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Gold Price Today Australia: XAU/USD Battles US$3,600 as Two Major Risks Threaten Further Losses",
+      "source": "Mitrade",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPNTlKX0RCdWpFM3BJOG5fTms3RXA0U0dxUFRUNlA1aktuc2djck1zdXBFME82aTBtVkZSV2hEVDh4UmNyMVRsMDhNdHhaR2hyUmpwZGNUVDBwLUJiVVVIOTAwQ1BSalJEanBnUnVDbVZqeUlJYkVhQ0R4N092ZjN2djdIRklCRTJHN2NaNDdYZmZ2S1VOWkVDWkFRa0dzZ3BGcTFJ?oc=5",
+      "published_at": "2026-12-23T10:12:49+00:00",
+      "impact_summary": "Global gold prices are fighting to hold key levels as major market risks threaten further losses.",
       "sentiment_label": "May Pull Down"
     }
   ]
