@@ -1,4 +1,4 @@
-"""Walk-forward LightGBM Quantile Regression with strict UTC zero-look-ahead alignment."""
+"""Standardized Dual-Learner Quantile Engine (LightGBM + Linear QuantileRegressor) + Hedge Blending."""
 
 from __future__ import annotations
 
@@ -11,12 +11,40 @@ from typing import Sequence
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import QuantileRegressor
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 from engine.config.constants import IMPORT_DUTY_RATE, TROY_OUNCE_IN_GRAMS
+from engine.model_vol import (
+    MIN_SIGMA_FLOOR,
+    compute_yang_zhang_volatility,
+    estimate_causal_vol_backbone,
+)
 
 DEFAULT_CALENDAR_PATH = Path(__file__).resolve().parent / "config" / "calendar.json"
+
 QUANTILE_ALPHAS: tuple[float, ...] = (0.05, 0.15, 0.50, 0.85, 0.95)
 QUANTILE_NAMES: tuple[str, ...] = ("p05", "p15", "p50", "p85", "p95")
+
+EXTENDED_QUANTILE_ALPHAS: tuple[float, ...] = (0.05, 0.10, 0.15, 0.20, 0.50, 0.80, 0.85, 0.90, 0.95)
+EXTENDED_QUANTILE_NAMES: tuple[str, ...] = ("p05", "p10", "p15", "p20", "p50", "p80", "p85", "p90", "p95")
+
+PRUNED_FEATURE_NAMES: tuple[str, ...] = (
+    "log_yz_1d",
+    "log_yz_5d",
+    "log_yz_22d",
+    "log_gvz_daily",
+    "gvz_chg_5d",
+    "dfii10_chg_5d",
+    "dxy_ret_5d",
+    "xau_xag_ratio_ret_5d",
+    "goldbees_premium_z22",
+    "vix_level",
+    "usdinr_vol_5d",
+    "is_macro_event_day",
+)
 
 # UTC hour when each column's daily close becomes observable on date `d`.
 # Features with `available_hour_utc >= 24` reflect T+1 publication lag (e.g. FRED).
@@ -58,8 +86,20 @@ COLUMN_AVAILABILITY_UTC_HOURS: dict[str, float] = {
 
 
 @dataclass(frozen=True)
+class DualQuantileBundle:
+    """Fitted standardized LightGBM + Linear QuantileRegressor bundle for a training fold."""
+
+    lgbm_models: dict[str, lgb.LGBMRegressor] | None
+    lin_models: dict[str, Pipeline] | None
+    fallback_z_quantiles: dict[str, float]
+    feature_names: tuple[str, ...]
+    alphas: tuple[float, ...] = EXTENDED_QUANTILE_ALPHAS
+    names: tuple[str, ...] = EXTENDED_QUANTILE_NAMES
+
+
+@dataclass(frozen=True)
 class LgbmQuantileForecast:
-    """LightGBM quantile forecast for 1-day and 7-day horizons."""
+    """Quantile forecast for 1-day and 7-day horizons from the dual-learner engine."""
 
     quantiles_1d: dict[str, float]
     quantiles_7d: dict[str, float]
@@ -67,6 +107,10 @@ class LgbmQuantileForecast:
     cdf_7d: list[float]
     is_macro_event: bool
     feature_names: tuple[str, ...]
+    quantiles_1d_lgbm: dict[str, float] | None = None
+    quantiles_1d_lin: dict[str, float] | None = None
+    sigma_hat_next: float = 0.008
+    sigma_hat_series: pd.Series | None = None
 
 
 def load_calendar(calendar_path: Path = DEFAULT_CALENDAR_PATH) -> dict:
@@ -75,23 +119,48 @@ def load_calendar(calendar_path: Path = DEFAULT_CALENDAR_PATH) -> dict:
         return json.load(fh)
 
 
-def enforce_quantile_order(quantiles: dict[str, float]) -> dict[str, float]:
-    """Ensure monotonic non-crossing quantiles: p05 <= p15 <= p50 <= p85 <= p95."""
-    ordered = sorted(float(quantiles[k]) for k in QUANTILE_NAMES)
-    return {k: v for k, v in zip(QUANTILE_NAMES, ordered)}
+def enforce_quantile_order(
+    quantiles: dict[str, float],
+    keys: Sequence[str] | None = None,
+) -> dict[str, float]:
+    """Ensure monotonic non-crossing quantiles via Chernozhukov rearrangement (sorting)."""
+    if keys is None:
+        ordered_keys = tuple(
+            k for k in EXTENDED_QUANTILE_NAMES if k in quantiles
+        ) or QUANTILE_NAMES
+    else:
+        ordered_keys = tuple(keys)
+    ordered_vals = sorted(float(quantiles[k]) for k in ordered_keys)
+    return {k: v for k, v in zip(ordered_keys, ordered_vals)}
+
+
+def rearrange_quantile_matrix(mat: np.ndarray) -> np.ndarray:
+    """Apply Chernozhukov row-wise monotone rearrangement so quantile crossing is strictly 0%."""
+    arr = np.asarray(mat, dtype=float)
+    if arr.ndim == 1:
+        return np.sort(arr)
+    return np.sort(arr, axis=1)
 
 
 def quantiles_to_cdf_101(quantiles: dict[str, float]) -> list[float]:
-    """Interpolate 5 quantiles into a smooth 101-point empirical CDF (0%..100%)."""
-    q = enforce_quantile_order(quantiles)
-    p05, p15, p50, p85, p95 = (q["p05"], q["p15"], q["p50"], q["p85"], q["p95"])
+    """Interpolate 5-point or 9-point quantiles into a smooth 101-point empirical CDF (0%..100%)."""
+    if all(k in quantiles for k in EXTENDED_QUANTILE_NAMES):
+        q = enforce_quantile_order(quantiles, keys=EXTENDED_QUANTILE_NAMES)
+        p00 = q["p05"] - 0.8 * max(1e-4, q["p10"] - q["p05"])
+        p100 = q["p95"] + 0.8 * max(1e-4, q["p95"] - q["p90"])
+        anchor_probs = np.array([0.00, 0.05, 0.10, 0.15, 0.20, 0.50, 0.80, 0.85, 0.90, 0.95, 1.00], dtype=float)
+        anchor_vals = np.array(
+            [p00, q["p05"], q["p10"], q["p15"], q["p20"], q["p50"], q["p80"], q["p85"], q["p90"], q["p95"], p100],
+            dtype=float,
+        )
+    else:
+        q = enforce_quantile_order(quantiles, keys=QUANTILE_NAMES)
+        p05, p15, p50, p85, p95 = (q["p05"], q["p15"], q["p50"], q["p85"], q["p95"])
+        p00 = p05 - 0.8 * max(1e-4, p15 - p05)
+        p100 = p95 + 0.8 * max(1e-4, p95 - p85)
+        anchor_probs = np.array([0.00, 0.05, 0.15, 0.50, 0.85, 0.95, 1.00], dtype=float)
+        anchor_vals = np.array([p00, p05, p15, p50, p85, p95, p100], dtype=float)
 
-    # Linear tail extrapolation for 0.00 and 1.00 endpoints
-    p00 = p05 - 0.8 * max(1e-4, p15 - p05)
-    p100 = p95 + 0.8 * max(1e-4, p95 - p85)
-
-    anchor_probs = np.array([0.00, 0.05, 0.15, 0.50, 0.85, 0.95, 1.00], dtype=float)
-    anchor_vals = np.array([p00, p05, p15, p50, p85, p95, p100], dtype=float)
     grid = np.linspace(0.0, 1.0, 101)
     interp_vals = np.interp(grid, anchor_probs, anchor_vals)
     return [round(float(x), 6) for x in interp_vals]
@@ -149,7 +218,6 @@ def compute_calendar_flags(
     for dt in norm_dates:
         prev_day = dt - pd.Timedelta(days=1)
         next_day = dt + pd.Timedelta(days=1)
-        # Overnight US macro (on prev_day evening UTC) or same-day RBI/Budget impacts target date `dt`
         is_macro.append(int(dt in macro_dates or prev_day in macro_dates))
         macro_near.append(int(dt in macro_dates or prev_day in macro_dates or next_day in macro_dates))
         is_festival.append(
@@ -161,6 +229,7 @@ def compute_calendar_flags(
 
     return pd.DataFrame(
         {
+            "is_macro_event_day": is_macro,
             "cal_macro_event": is_macro,
             "cal_macro_near": macro_near,
             "cal_festival_window": is_festival,
@@ -181,13 +250,7 @@ def align_features_strictly_utc(
     panel: pd.DataFrame,
     target_decision_hour_utc: float = 6.5,
 ) -> pd.DataFrame:
-    """Lag every raw market column so Day T targets only see observables available before T + cutoff.
-
-    For example, when target_decision_hour_utc=6.5 (Indian AM IBJA window):
-      - US close (21:00 UTC) on date D is only available on target dates T >= D + 1 (lag >= 1).
-      - FRED release (+38h) on date D is only available on target dates T >= D + 2 (lag >= 2).
-      - NSE close (10:00 UTC) on date D is only available on target dates T >= D + 1 (lag >= 1).
-    """
+    """Lag every raw market column so Day T targets only see observables available before T + cutoff."""
     df = panel.sort_index().copy()
     idx = pd.to_datetime(df.index, utc=True)
     df.index = idx
@@ -195,7 +258,6 @@ def align_features_strictly_utc(
     aligned = pd.DataFrame(index=idx)
     for col in df.columns:
         avail_hour = COLUMN_AVAILABILITY_UTC_HOURS.get(col, 21.0)
-        # Minimum calendar/bar lag so (date_d + avail_hour) < (date_T + target_decision_hour_utc)
         lag_days = max(1, int(math.ceil((avail_hour - target_decision_hour_utc) / 24.0)))
         aligned[col] = df[col].ffill().shift(lag_days)
     return aligned
@@ -206,107 +268,301 @@ def build_features_and_targets(
     calendar_data: dict | None = None,
     target_decision_hour_utc: float = 6.5,
 ) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
-    """Construct zero-look-ahead feature matrix X and 1d/7d parity return targets."""
+    """Construct the 12 pruned, strictly t-1 UTC-lagged features and 1d/7d parity return targets."""
     if panel.empty or "xau_close" not in panel or "usd_inr" not in panel:
         raise ValueError("Panel must contain xau_close and usd_inr columns")
 
     clean_panel = panel.sort_index().copy()
     clean_panel.index = pd.to_datetime(clean_panel.index, utc=True)
 
-    # Targets on target date T:
-    # y_1d[T] = (parity[T] / parity[T-1]) - 1  (realized move on date T)
-    # y_7d[T] = (parity[T+6] / parity[T-1]) - 1 (7-trading-day move starting from T-1 close)
     parity = compute_duty_adjusted_parity_series(clean_panel)
     y_1d = (parity / parity.shift(1)) - 1.0
     y_7d = (parity.shift(-6) / parity.shift(1)) - 1.0
 
-    # Strictly lagged observable inputs for target date T
     obs = align_features_strictly_utc(
         clean_panel, target_decision_hour_utc=target_decision_hour_utc
     )
-
     obs_parity = (obs["xau_close"] / TROY_OUNCE_IN_GRAMS) * 10.0 * obs["usd_inr"] * (1.0 + IMPORT_DUTY_RATE)
-    parity_log_ret = np.log(obs_parity / obs_parity.shift(1))
-    xau_log_ret = np.log(obs["xau_close"] / obs["xau_close"].shift(1))
-    fx_log_ret = np.log(obs["usd_inr"] / obs["usd_inr"].shift(1))
 
-    features = pd.DataFrame(index=obs.index)
+    # 1-3: Winsorized Yang-Zhang OHLC log volatilities (1d, 5d, 22d)
+    yz = compute_yang_zhang_volatility(
+        open_s=obs.get("xau_open"),
+        high_s=obs.get("xau_high"),
+        low_s=obs.get("xau_low"),
+        close_s=obs["xau_close"],
+        windows=(1, 5, 22),
+    )
 
-    # HAR Volatility (1d, 5d, 22d)
-    features["har_vol_1d"] = parity_log_ret.abs()
-    features["har_vol_5d"] = parity_log_ret.rolling(5, min_periods=3).std()
-    features["har_vol_22d"] = parity_log_ret.rolling(22, min_periods=10).std()
-
-    features["xau_ret_1d"] = xau_log_ret
-    features["xau_ret_5d"] = np.log(obs["xau_close"] / obs["xau_close"].shift(5))
-    features["fx_ret_1d"] = fx_log_ret
-    features["fx_ret_5d"] = np.log(obs["usd_inr"] / obs["usd_inr"].shift(5))
-    features["parity_ret_5d"] = np.log(obs_parity / obs_parity.shift(5))
-    features["parity_ret_22d"] = np.log(obs_parity / obs_parity.shift(22))
-
-    # Garman-Klass range volatility
-    if all(c in obs.columns for c in ("xau_open", "xau_high", "xau_low", "xau_close")):
-        features["gk_vol_5d"] = compute_garman_klass_vol(
-            obs["xau_open"], obs["xau_high"], obs["xau_low"], obs["xau_close"], window=5
-        )
-        features["gk_vol_22d"] = compute_garman_klass_vol(
-            obs["xau_open"], obs["xau_high"], obs["xau_low"], obs["xau_close"], window=22
-        )
-
-    # FRED real yields & implied vol
-    if "dfii10" in obs.columns:
-        features["fred_real_yield_10y"] = obs["dfii10"]
-        features["fred_real_yield_chg_5d"] = obs["dfii10"] - obs["dfii10"].shift(5)
-    if "dgs10" in obs.columns:
-        features["fred_nominal_10y"] = obs["dgs10"]
+    # 4-5: GVZ level & 5d change
+    gvz_raw = obs["gvz"] if "gvz" in obs.columns else pd.Series(np.nan, index=obs.index)
     if "gvzcls" in obs.columns:
-        features["fred_gvz"] = obs["gvzcls"]
-    if "dtwexbgs" in obs.columns:
-        features["fred_usd_broad_ret_5d"] = np.log(obs["dtwexbgs"] / obs["dtwexbgs"].shift(5))
-    if "dcoilwtico" in obs.columns:
-        features["fred_oil_ret_5d"] = np.log(obs["dcoilwtico"] / obs["dcoilwtico"].shift(5))
+        gvz_raw = gvz_raw.combine_first(obs["gvzcls"])
+    gvz_pct = pd.to_numeric(gvz_raw, errors="coerce")
+    gvz_daily = ((gvz_pct / 100.0) / math.sqrt(252.0)).fillna(yz["yz_22d"]).clip(lower=MIN_SIGMA_FLOOR)
+    gvz_chg_5d = (gvz_pct - gvz_pct.shift(5)).fillna(0.0)
 
-    # Cross-market yfinance features
-    if "vix" in obs.columns:
-        features["yf_vix"] = obs["vix"]
-        features["yf_vix_chg_1d"] = obs["vix"] - obs["vix"].shift(1)
-    if "gvz" in obs.columns:
-        features["yf_gvz"] = obs["gvz"]
-    if "gdx" in obs.columns and "gld" in obs.columns:
-        gdx_gld = obs["gdx"] / obs["gld"].replace(0, np.nan)
-        features["gdx_gld_ratio"] = gdx_gld
-        features["gdx_gld_ret_5d"] = np.log(gdx_gld / gdx_gld.shift(5))
+    # 6: 10Y real yield 5d change
+    if "dfii10" in obs.columns:
+        dfii10_chg_5d = pd.to_numeric(obs["dfii10"], errors="coerce") - pd.to_numeric(obs["dfii10"], errors="coerce").shift(5)
+    else:
+        dfii10_chg_5d = pd.Series(0.0, index=obs.index)
+
+    # 7: DXY 5d return
+    dxy_col = obs["dx_y_nyb"] if "dx_y_nyb" in obs.columns else obs.get("dtwexbgs")
+    if dxy_col is not None:
+        dxy_s = pd.to_numeric(dxy_col, errors="coerce").where(lambda s: s > 0)
+        dxy_ret_5d = np.log(dxy_s / dxy_s.shift(5))
+    else:
+        dxy_ret_5d = pd.Series(0.0, index=obs.index)
+
+    # 8: Gold/Silver ratio 5d return
+    ag_col = obs["xag_usd"] if "xag_usd" in obs.columns else obs.get("si_f")
+    if ag_col is not None:
+        ag_s = pd.to_numeric(ag_col, errors="coerce").where(lambda s: s > 0)
+        gsr = obs["xau_close"] / ag_s
+        xau_xag_ratio_ret_5d = np.log(gsr / gsr.shift(5))
+    else:
+        xau_xag_ratio_ret_5d = pd.Series(0.0, index=obs.index)
+
+    # 9: GOLDBEES domestic ETF premium z-score (22d)
     if "goldbees_ns" in obs.columns:
-        etf_ret_5d = np.log(obs["goldbees_ns"] / obs["goldbees_ns"].shift(5))
-        features["goldbees_premium_5d"] = etf_ret_5d - features["parity_ret_5d"]
-        raw_ratio = np.log(obs["goldbees_ns"] / obs_parity)
-        features["goldbees_premium_z22"] = (
-            raw_ratio - raw_ratio.rolling(22, min_periods=10).mean()
-        ) / raw_ratio.rolling(22, min_periods=10).std().replace(0, np.nan)
-    if "si_f" in obs.columns:
-        features["silver_ret_5d"] = np.log(obs["si_f"] / obs["si_f"].shift(5))
-    if "hg_f" in obs.columns:
-        features["copper_ret_5d"] = np.log(obs["hg_f"] / obs["hg_f"].shift(5))
-    if "dx_y_nyb" in obs.columns:
-        features["dxy_ret_5d"] = np.log(obs["dx_y_nyb"] / obs["dx_y_nyb"].shift(5))
-    if "tnx" in obs.columns:
-        features["us10y_chg_5d"] = obs["tnx"] - obs["tnx"].shift(5)
-    if "nsei" in obs.columns:
-        features["nsei_ret_5d"] = np.log(obs["nsei"] / obs["nsei"].shift(5))
-    if "tip" in obs.columns:
-        features["tip_ret_5d"] = np.log(obs["tip"] / obs["tip"].shift(5))
-    if "tlt" in obs.columns:
-        features["tlt_ret_5d"] = np.log(obs["tlt"] / obs["tlt"].shift(5))
-    if "xag_usd" in obs.columns:
-        gsr = obs["xau_close"] / obs["xag_usd"].replace(0, np.nan)
-        features["gold_silver_ratio_chg_5d"] = np.log(gsr / gsr.shift(5))
+        etf_s = pd.to_numeric(obs["goldbees_ns"], errors="coerce").where(lambda s: s > 0)
+        raw_ratio = np.log(etf_s / obs_parity)
+        roll_mean = raw_ratio.rolling(22, min_periods=10).mean()
+        roll_std = raw_ratio.rolling(22, min_periods=10).std().replace(0, np.nan)
+        goldbees_premium_z22 = (raw_ratio - roll_mean) / roll_std
+    else:
+        goldbees_premium_z22 = pd.Series(0.0, index=obs.index)
 
-    # Calendar flags (deterministic schedule known ahead of time)
+    # 10: VIX level
+    vix_level = pd.to_numeric(obs["vix"], errors="coerce") if "vix" in obs.columns else pd.Series(16.0, index=obs.index)
+
+    # 11: USD/INR 5d realized volatility
+    fx_log_ret = np.log(obs["usd_inr"] / obs["usd_inr"].shift(1))
+    usdinr_vol_5d = fx_log_ret.rolling(5, min_periods=3).std().clip(lower=1e-4)
+
+    # 12: Macro catalyst day flag
     cal_df = compute_calendar_flags(obs.index, calendar_data=calendar_data)
-    features = pd.concat([features, cal_df], axis=1)
 
+    features = pd.DataFrame(
+        {
+            "log_yz_1d": np.log(yz["yz_1d"]),
+            "log_yz_5d": np.log(yz["yz_5d"]),
+            "log_yz_22d": np.log(yz["yz_22d"]),
+            "log_gvz_daily": np.log(gvz_daily),
+            "gvz_chg_5d": gvz_chg_5d,
+            "dfii10_chg_5d": dfii10_chg_5d,
+            "dxy_ret_5d": dxy_ret_5d,
+            "xau_xag_ratio_ret_5d": xau_xag_ratio_ret_5d,
+            "goldbees_premium_z22": goldbees_premium_z22,
+            "vix_level": vix_level,
+            "usdinr_vol_5d": usdinr_vol_5d,
+            "is_macro_event_day": cal_df["is_macro_event_day"],
+        },
+        index=obs.index,
+    )
     features = features.replace([np.inf, -np.inf], np.nan)
-    return features, y_1d, y_7d
+    return features[list(PRUNED_FEATURE_NAMES)], y_1d, y_7d
+
+
+def fit_dual_quantile_learners(
+    X_train: pd.DataFrame,
+    y_train: pd.Series,
+    sigma_train: pd.Series,
+    alphas: Sequence[float] = EXTENDED_QUANTILE_ALPHAS,
+    names: Sequence[str] = EXTENDED_QUANTILE_NAMES,
+    random_state: int = 42,
+) -> DualQuantileBundle:
+    """Fit shallow regularized LightGBM + StandardScaler/QuantileRegressor on z_t = r_t / sigma_hat_t."""
+    valid_mask = y_train.notna() & sigma_train.notna() & (sigma_train > 0) & X_train.notna().any(axis=1)
+    X_tr = X_train.loc[valid_mask]
+    y_tr = y_train.loc[valid_mask].astype(float)
+    sig_tr = sigma_train.loc[valid_mask].astype(float).clip(lower=MIN_SIGMA_FLOOR)
+
+    # Standardize training targets and clip training targets ONLY at [-6, +6]
+    z_tr = (y_tr / sig_tr).clip(-6.0, 6.0)
+    fallback_z = {
+        name: float(np.quantile(z_tr.to_numpy(dtype=float), alpha)) if len(z_tr) > 0 else 0.0
+        for name, alpha in zip(names, alphas)
+    }
+
+    if len(X_tr) < 80:
+        return DualQuantileBundle(
+            lgbm_models=None,
+            lin_models=None,
+            fallback_z_quantiles=fallback_z,
+            feature_names=tuple(X_train.columns),
+            alphas=tuple(alphas),
+            names=tuple(names),
+        )
+
+    lgbm_models: dict[str, lgb.LGBMRegressor] = {}
+    lin_models: dict[str, Pipeline] = {}
+
+    for q_name, alpha in zip(names, alphas):
+        lgbm = lgb.LGBMRegressor(
+            objective="quantile",
+            alpha=float(alpha),
+            n_estimators=120,
+            learning_rate=0.04,
+            max_depth=3,
+            num_leaves=7,
+            min_child_samples=40,
+            reg_alpha=1.0,
+            reg_lambda=5.0,
+            subsample=0.8,
+            subsample_freq=1,
+            colsample_bytree=0.7,
+            n_jobs=1,
+            force_col_wise=True,
+            verbose=-1,
+            random_state=random_state,
+        )
+        lgbm.fit(X_tr, z_tr)
+        lgbm_models[q_name] = lgbm
+
+        lin_pipe = Pipeline(
+            steps=[
+                ("imputer", SimpleImputer(strategy="median", keep_empty_features=True)),
+                ("scaler", StandardScaler()),
+                (
+                    "qreg",
+                    QuantileRegressor(
+                        quantile=float(alpha),
+                        alpha=0.05,
+                        solver="highs",
+                    ),
+                ),
+            ]
+        )
+        lin_pipe.fit(X_tr, z_tr)
+        lin_models[q_name] = lin_pipe
+
+    return DualQuantileBundle(
+        lgbm_models=lgbm_models,
+        lin_models=lin_models,
+        fallback_z_quantiles=fallback_z,
+        feature_names=tuple(X_train.columns),
+        alphas=tuple(alphas),
+        names=tuple(names),
+    )
+
+
+def predict_dual_quantile_learners(
+    bundle: DualQuantileBundle,
+    X_rows: pd.DataFrame,
+    sigma_rows: pd.Series | np.ndarray | float,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Reconstruct raw return quantiles r_hat = sigma_hat * q_hat(z) and apply Chernozhukov rearrangement."""
+    n = len(X_rows)
+    if np.isscalar(sigma_rows):
+        sig_arr = np.full(n, max(MIN_SIGMA_FLOOR, float(sigma_rows)), dtype=float)
+    else:
+        sig_arr = np.maximum(MIN_SIGMA_FLOOR, np.asarray(sigma_rows, dtype=float))
+
+    X_in = X_rows[list(bundle.feature_names)]
+    names = list(bundle.names)
+
+    if bundle.lgbm_models is None or bundle.lin_models is None:
+        base_z = np.array([bundle.fallback_z_quantiles[q] for q in names], dtype=float)
+        raw_mat = np.outer(sig_arr, base_z)
+        sorted_mat = rearrange_quantile_matrix(raw_mat)
+        df_fb = pd.DataFrame(sorted_mat, index=X_rows.index, columns=names)
+        return df_fb.copy(), df_fb.copy()
+
+    lgbm_mat = np.column_stack(
+        [bundle.lgbm_models[q].predict(X_in) for q in names]
+    ) * sig_arr[:, None]
+    lin_mat = np.column_stack(
+        [bundle.lin_models[q].predict(X_in) for q in names]
+    ) * sig_arr[:, None]
+
+    # Chernozhukov row-wise monotone rearrangement -> strictly 0.0% quantile crossing
+    lgbm_df = pd.DataFrame(rearrange_quantile_matrix(lgbm_mat), index=X_rows.index, columns=names)
+    lin_df = pd.DataFrame(rearrange_quantile_matrix(lin_mat), index=X_rows.index, columns=names)
+    return lgbm_df, lin_df
+
+
+def pinball_loss(y_true: np.ndarray, q_pred: np.ndarray, tau: float) -> np.ndarray:
+    """Quantile pinball loss rho_tau(y - q)."""
+    err = np.asarray(y_true, dtype=float) - np.asarray(q_pred, dtype=float)
+    return np.where(err >= 0.0, tau * err, (tau - 1.0) * err)
+
+
+def compute_online_hedge_weights(
+    realized_returns: np.ndarray,
+    sigma_values: np.ndarray,
+    learner_preds: Sequence[dict[str, np.ndarray]],
+    window: int = 60,
+    eta: float = 0.6,
+    min_weight: float = 0.10,
+    alphas: Sequence[float] = EXTENDED_QUANTILE_ALPHAS,
+    names: Sequence[str] = EXTENDED_QUANTILE_NAMES,
+) -> np.ndarray:
+    """Compute trailing-window Online Exponential Pinball-Loss (Hedge) weights in pure NumPy.
+
+    Weights strictly sum to 1.0 and each learner receives at least `min_weight` (default 0.10).
+    """
+    n_learners = len(learner_preds)
+    if n_learners == 0:
+        raise ValueError("Need at least one learner")
+    uniform = np.full(n_learners, 1.0 / n_learners, dtype=float)
+
+    y = np.asarray(realized_returns, dtype=float)
+    sig = np.maximum(MIN_SIGMA_FLOOR, np.asarray(sigma_values, dtype=float))
+    if len(y) == 0:
+        return uniform
+
+    y_win = y[-window:]
+    sig_win = sig[-window:]
+    valid = np.isfinite(y_win) & np.isfinite(sig_win)
+    if valid.sum() < 5:
+        return uniform
+
+    cum_losses = np.zeros(n_learners, dtype=float)
+    for m_idx, pred_dict in enumerate(learner_preds):
+        loss_sum = 0.0
+        q_count = 0
+        for q_name, tau in zip(names, alphas):
+            if q_name not in pred_dict:
+                continue
+            q_arr = np.asarray(pred_dict[q_name], dtype=float)[-window:]
+            if len(q_arr) != len(y_win):
+                continue
+            # Volatility-normalized pinball loss keeps Hedge scale-invariant across regimes
+            pl = pinball_loss(y_win[valid] / sig_win[valid], q_arr[valid] / sig_win[valid], float(tau))
+            loss_sum += float(np.sum(pl))
+            q_count += 1
+        cum_losses[m_idx] = loss_sum / max(1, q_count)
+
+    shifted = cum_losses - float(np.min(cum_losses))
+    raw_w = np.exp(-eta * shifted)
+    raw_sum = float(np.sum(raw_w))
+    if not np.isfinite(raw_sum) or raw_sum <= 0.0:
+        return uniform
+    norm_w = raw_w / raw_sum
+
+    floor = min(float(min_weight), 1.0 / n_learners)
+    weights = floor + (1.0 - n_learners * floor) * norm_w
+    return weights / float(np.sum(weights))
+
+
+def blend_learner_quantiles(
+    learner_dicts: Sequence[dict[str, float]],
+    weights: Sequence[float],
+    names: Sequence[str] = EXTENDED_QUANTILE_NAMES,
+) -> dict[str, float]:
+    """Blend multiple learner quantile dicts using Hedge weights and enforce monotonicity."""
+    w_arr = np.asarray(weights, dtype=float)
+    w_arr = w_arr / float(np.sum(w_arr))
+    available_names = tuple(k for k in names if all(k in d for d in learner_dicts))
+    if not available_names:
+        available_names = QUANTILE_NAMES
+    blended = {
+        k: float(sum(w_arr[i] * float(learner_dicts[i][k]) for i in range(len(learner_dicts))))
+        for k in available_names
+    }
+    return enforce_quantile_order(blended, keys=available_names)
 
 
 def train_and_predict_quantiles(
@@ -316,41 +572,23 @@ def train_and_predict_quantiles(
     alphas: Sequence[float] = QUANTILE_ALPHAS,
     random_state: int = 42,
 ) -> dict[str, float]:
-    """Train LightGBM quantile regressors on historical window and predict for latest row."""
-    valid_mask = y_train.notna() & X_train.notna().any(axis=1)
-    X_tr = X_train.loc[valid_mask]
-    y_tr = y_train.loc[valid_mask]
-
-    if len(X_tr) < 80:
-        # Fallback empirical quantiles if warm-up window is small
-        q_vals = np.quantile(y_tr.to_numpy(dtype=float), alphas)
-        return enforce_quantile_order(
-            {name: float(v) for name, v in zip(QUANTILE_NAMES, q_vals)}
-        )
-
-    preds: dict[str, float] = {}
-    for name, alpha in zip(QUANTILE_NAMES, alphas):
-        model = lgb.LGBMRegressor(
-            objective="quantile",
-            alpha=float(alpha),
-            n_estimators=120,
-            learning_rate=0.04,
-            num_leaves=15,
-            min_child_samples=25,
-            subsample=0.8,
-            subsample_freq=1,
-            colsample_bytree=0.8,
-            reg_alpha=0.1,
-            reg_lambda=1.0,
-            random_state=random_state,
-            n_jobs=1,
-            verbose=-1,
-        )
-        model.fit(X_tr, y_tr)
-        pred_val = float(model.predict(X_pred.iloc[[-1]])[0])
-        preds[name] = pred_val
-
-    return enforce_quantile_order(preds)
+    """Compatibility helper: train dual learners with realized rolling vol scale & predict latest row."""
+    sig_proxy = (
+        y_train.rolling(22, min_periods=5).std().shift(1).clip(lower=MIN_SIGMA_FLOOR).bfill().fillna(0.008)
+    )
+    bundle = fit_dual_quantile_learners(
+        X_train=X_train,
+        y_train=y_train,
+        sigma_train=sig_proxy,
+        alphas=tuple(alphas),
+        names=QUANTILE_NAMES if len(alphas) == 5 else EXTENDED_QUANTILE_NAMES,
+        random_state=random_state,
+    )
+    sig_pred = float(sig_proxy.iloc[-1]) if len(sig_proxy) > 0 else 0.008
+    lgbm_df, lin_df = predict_dual_quantile_learners(bundle, X_pred.iloc[[-1]], sig_pred)
+    q_lgbm = {c: float(lgbm_df[c].iloc[0]) for c in lgbm_df.columns}
+    q_lin = {c: float(lin_df[c].iloc[0]) for c in lin_df.columns}
+    return blend_learner_quantiles([q_lgbm, q_lin], [0.5, 0.5], names=list(lgbm_df.columns))
 
 
 def forecast_lgbm_quantiles(
@@ -359,9 +597,8 @@ def forecast_lgbm_quantiles(
     target_decision_hour_utc: float = 6.5,
     random_state: int = 42,
 ) -> LgbmQuantileForecast:
-    """Fit LightGBM quantile models on available history and forecast next 1d & 7d."""
+    """Fit QLIKE vol + dual quantile learners on available history and forecast next 1d & 7d."""
     cal = calendar_data or load_calendar()
-    # Append one future target row `T_next` so we predict tomorrow's return using today's closed features!
     last_ts = pd.to_datetime(panel.index.max(), utc=True)
     next_ts = last_ts + pd.Timedelta(days=1)
     while next_ts.day_of_week >= 5:
@@ -377,17 +614,55 @@ def forecast_lgbm_quantiles(
         target_decision_hour_utc=target_decision_hour_utc,
     )
 
+    clean_panel = ext_panel.sort_index()
+    obs_ext = align_features_strictly_utc(clean_panel, target_decision_hour_utc=target_decision_hour_utc)
+    sigma_full, _, _ = estimate_causal_vol_backbone(
+        obs_ext,
+        y_1d,
+        train_end_pos=len(obs_ext) - 1,
+    )
+
     X_hist = X.iloc[:-1]
     X_next = X.iloc[[-1]]
+    y1_hist = y_1d.iloc[:-1]
+    y7_hist = y_7d.iloc[:-1]
+    sig_hist = sigma_full.iloc[:-1]
+    sig_next = float(sigma_full.iloc[-1])
 
-    q_1d = train_and_predict_quantiles(X_hist, y_1d.iloc[:-1], X_next, random_state=random_state)
-    q_7d = train_and_predict_quantiles(X_hist, y_7d.iloc[:-1], X_next, random_state=random_state)
+    bundle_1d = fit_dual_quantile_learners(
+        X_hist, y1_hist, sig_hist,
+        alphas=EXTENDED_QUANTILE_ALPHAS,
+        names=EXTENDED_QUANTILE_NAMES,
+        random_state=random_state,
+    )
+    lgbm_1d_df, lin_1d_df = predict_dual_quantile_learners(bundle_1d, X_next, sig_next)
+    q_1d_lgbm = {c: float(lgbm_1d_df[c].iloc[0]) for c in EXTENDED_QUANTILE_NAMES}
+    q_1d_lin = {c: float(lin_1d_df[c].iloc[0]) for c in EXTENDED_QUANTILE_NAMES}
+    q_1d_blend = blend_learner_quantiles([q_1d_lgbm, q_1d_lin], [0.5, 0.5], names=EXTENDED_QUANTILE_NAMES)
+
+    # 7-day horizon scaled cleanly by sqrt(7) conditional volatility
+    sig_7d_hist = sig_hist * math.sqrt(7.0)
+    sig_7d_next = sig_next * math.sqrt(7.0)
+    bundle_7d = fit_dual_quantile_learners(
+        X_hist, y7_hist, sig_7d_hist,
+        alphas=QUANTILE_ALPHAS,
+        names=QUANTILE_NAMES,
+        random_state=random_state,
+    )
+    lgbm_7d_df, lin_7d_df = predict_dual_quantile_learners(bundle_7d, X_next, sig_7d_next)
+    q_7d_lgbm = {c: float(lgbm_7d_df[c].iloc[0]) for c in QUANTILE_NAMES}
+    q_7d_lin = {c: float(lin_7d_df[c].iloc[0]) for c in QUANTILE_NAMES}
+    q_7d_blend = blend_learner_quantiles([q_7d_lgbm, q_7d_lin], [0.5, 0.5], names=QUANTILE_NAMES)
 
     return LgbmQuantileForecast(
-        quantiles_1d=q_1d,
-        quantiles_7d=q_7d,
-        cdf_1d=quantiles_to_cdf_101(q_1d),
-        cdf_7d=quantiles_to_cdf_101(q_7d),
-        is_macro_event=bool(int(X_next["cal_macro_event"].iloc[0]) == 1),
+        quantiles_1d={k: q_1d_blend[k] for k in QUANTILE_NAMES},
+        quantiles_7d=q_7d_blend,
+        cdf_1d=quantiles_to_cdf_101(q_1d_blend),
+        cdf_7d=quantiles_to_cdf_101(q_7d_blend),
+        is_macro_event=bool(int(X_next["is_macro_event_day"].iloc[0]) == 1),
         feature_names=tuple(X.columns),
+        quantiles_1d_lgbm=q_1d_lgbm,
+        quantiles_1d_lin=q_1d_lin,
+        sigma_hat_next=sig_next,
+        sigma_hat_series=sig_hist,
     )

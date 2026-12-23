@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { mergeLiveRateIntoForecast } from "../lib/goldMath";
+import { applySessionMultiplierToForecast, mergeLiveRateIntoForecast } from "../lib/goldMath";
 import type {
   GoldNewsPayload,
   LatestForecast,
@@ -58,7 +58,7 @@ export function useGoldData(): UseGoldDataResult {
         fetchStaticJson<ScorecardPayload>("/data/scorecard.json"),
       ]);
 
-      let finalForecast = latestData;
+      let finalForecast = applySessionMultiplierToForecast(latestData);
       let liveSucceeded = false;
 
       // Attempt active edge live rate; silently fall back to snapshot if unavailable

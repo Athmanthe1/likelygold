@@ -27,8 +27,9 @@ from engine.backtest import (
     load_objectives,
     run_walk_forward_backtest,
 )
-from engine.conformal import AdaptiveConformalCalibrator, blend_quantiles
+from engine.conformal import BoundedAdditiveHpdCalibrator, blend_and_calibrate
 from engine.ingest import DEFAULT_CACHE_PATH, build_daily_panel, load_market_cache
+from engine.model_lgbm import EXTENDED_QUANTILE_NAMES, blend_learner_quantiles, quantiles_to_cdf_101
 from engine.news_pipeline import DEFAULT_NEWS_PATH
 from engine.run_pipeline import DEFAULT_LEDGER_PATH
 
@@ -41,10 +42,8 @@ DEFAULT_REPORT_PATH = PROJECT_ROOT / "reports" / "weekly_audit.md"
 DEFAULT_GEMINI_AUDIT_MODEL = "gemini-3.8-flash"
 
 NOISY_CROSS_EXCHANGE_COLS: tuple[str, ...] = (
-    "copper_ret_5d",
-    "silver_ret_5d",
-    "goldbees_premium_5d",
     "goldbees_premium_z22",
+    "xau_xag_ratio_ret_5d",
 )
 
 
@@ -63,20 +62,35 @@ class AblationCandidate:
 def _replay_hybrid_from_raw(
     label: str,
     raw_steps: list[dict[str, Any]],
-    garch_weight: float,
-    eta_likely: float,
-    eta_safe: float,
+    weights_override: tuple[float, float, float] | None = None,
+    ew_lambda: float = 0.985,
+    use_additive_guard: bool = True,
+    use_hpd: bool = True,
 ) -> ModelMetrics:
-    calibrator = AdaptiveConformalCalibrator(
-        eta_likely=eta_likely,
-        eta_safe=eta_safe,
-        event_widen_multiplier=1.10,
-        event_extra_margin=0.0010,
+    calibrator = BoundedAdditiveHpdCalibrator(
+        ew_lambda=ew_lambda,
+        use_additive_guard=use_additive_guard,
+        use_hpd=use_hpd,
     )
     records: list[dict[str, float]] = []
+    calm_mask: list[bool] = []
     for step in raw_steps:
-        q_blend = blend_quantiles(step["q_garch"], step["q_lgbm"], garch_weight=garch_weight)
-        q_hybrid = calibrator.apply(q_blend, is_macro_event=step["is_macro"], horizon_days=1)
+        w = weights_override or step["weights"]
+        q_base = blend_learner_quantiles(
+            [step["q_garch"], step["q_lgbm"], step["q_lin"]],
+            w,
+            names=EXTENDED_QUANTILE_NAMES,
+        )
+        pre_q = calibrator.pre_guard_bounds(q_base, raw_cdf_101=quantiles_to_cdf_101(q_base))
+        q_hybrid, _ = blend_and_calibrate(
+            step["q_garch"],
+            step["q_lgbm"],
+            calibrator=calibrator,
+            is_macro_event=step["is_macro"],
+            horizon_days=1,
+            lin_q=step["q_lin"],
+            learner_weights=w,
+        )
         prev_inr = step["prev_parity_inr"]
         records.append(
             {
@@ -88,8 +102,9 @@ def _replay_hybrid_from_raw(
                 "actual_inr": step["actual_inr"],
             }
         )
-        calibrator.update(step["actual_ret"], q_hybrid)
-    return evaluate_predictions(label, records)
+        calm_mask.append(bool(step.get("is_calm", True)))
+        calibrator.update(step["actual_ret"], pre_q)
+    return evaluate_predictions(label, records, calm_mask=calm_mask)
 
 
 def run_single_variable_ablation(
@@ -101,9 +116,7 @@ def run_single_variable_ablation(
     baseline_res = run_walk_forward_backtest(
         panel,
         eval_days=eval_days,
-        garch_weight=0.35,
-        eta_likely=0.0008,
-        eta_safe=0.0012,
+        use_hpd=True,
     )
     baseline_metrics: ModelMetrics = baseline_res["models"][2]
     raw_steps = baseline_res["raw_steps"]
@@ -122,7 +135,7 @@ def run_single_variable_ablation(
     candidates.append(
         AblationCandidate(
             name="Baseline (Current)",
-            change_description="garch_weight=0.35, eta=(0.0008, 0.0012), all features",
+            change_description="Hedge weights, Bounded Guard (lambda=0.985), HPD=True",
             metrics=baseline_metrics,
             delta_winkler_inr=0.0,
             passes_coverage=base_cov_ok,
@@ -131,15 +144,22 @@ def run_single_variable_ablation(
     )
 
     sweep_specs = (
-        ("Blend 50/50", "garch_weight=0.50 (single change)", 0.50, 0.0008, 0.0012),
-        ("Blend 20/80", "garch_weight=0.20 (single change)", 0.20, 0.0008, 0.0012),
-        ("Blend 65/35", "garch_weight=0.65 (single change)", 0.65, 0.0008, 0.0012),
-        ("Faster Conformal Eta", "eta=(0.0016, 0.0024) (single change)", 0.35, 0.0016, 0.0024),
-        ("Ultra-Slow Eta", "eta=(0.0005, 0.0008) (single change)", 0.35, 0.0005, 0.0008),
+        ("Equal Fixed Blend", "Fixed (0.34, 0.33, 0.33) instead of Hedge (single change)", (0.34, 0.33, 0.33), 0.985, True, True),
+        ("Disable HPD Search", "use_hpd=False equal-tailed intervals (single change)", None, 0.985, True, False),
+        ("Disable Additive Guard", "use_additive_guard=False pure Hedge+HPD (single change)", None, 0.985, False, True),
+        ("Faster Guard Decay", "ew_lambda=0.970 (single change)", None, 0.970, True, True),
+        ("Slower Guard Decay", "ew_lambda=0.992 (single change)", None, 0.992, True, True),
     )
 
-    for label, desc, w_g, e_l, e_s in sweep_specs:
-        m = _replay_hybrid_from_raw(label, raw_steps, w_g, e_l, e_s)
+    for label, desc, w_ov, ew_lam, guard_flag, hpd_flag in sweep_specs:
+        m = _replay_hybrid_from_raw(
+            label,
+            raw_steps,
+            weights_override=w_ov,
+            ew_lambda=ew_lam,
+            use_additive_guard=guard_flag,
+            use_hpd=hpd_flag,
+        )
         delta_w = m.winkler_avg_inr - baseline_metrics.winkler_avg_inr
         cov_ok = _cov_ok(m)
         candidates.append(
@@ -153,14 +173,12 @@ def run_single_variable_ablation(
             )
         )
 
-    # Feature drop ablation (re-trains LightGBM without noisy cross-exchange tickers)
+    # Feature drop ablation (re-trains learners without cross-exchange spread features)
     drop_res = run_walk_forward_backtest(
         panel,
         eval_days=eval_days,
-        garch_weight=0.35,
-        eta_likely=0.0008,
-        eta_safe=0.0012,
         drop_feature_cols=NOISY_CROSS_EXCHANGE_COLS,
+        use_hpd=True,
     )
     drop_metrics: ModelMetrics = drop_res["models"][2]
     drop_delta_w = drop_metrics.winkler_avg_inr - baseline_metrics.winkler_avg_inr

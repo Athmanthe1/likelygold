@@ -74,6 +74,75 @@ export function calculateRateTable(xauUsd, usdInr, localSpread = 0) {
   return rates;
 }
 
+export function isUtcWeekendMarketClosed(nowDate = new Date()) {
+  const utcDay = nowDate.getUTCDay();
+  const utcHour = nowDate.getUTCHours();
+  return (utcDay === 5 && utcHour >= 21) || utcDay === 6 || (utcDay === 0 && utcHour < 22);
+}
+
+export function getIntradayVolMultiplier(horizon1d, nowDate = new Date()) {
+  const mults = horizon1d?.remaining_vol_multiplier_by_utc_hour;
+  if (!Array.isArray(mults) || mults.length !== 24 || Number.isNaN(nowDate.getTime())) {
+    return 1.0;
+  }
+  if (isUtcWeekendMarketClosed(nowDate)) {
+    const wk = horizon1d?.weekend_multiplier;
+    return typeof wk === "number" && Number.isFinite(wk) ? wk : 1.0;
+  }
+  const raw = Number(mults[nowDate.getUTCHours()]);
+  return Number.isFinite(raw) ? Math.max(0.4, Math.min(1.0, raw)) : 1.0;
+}
+
+export function reanchorHorizon1dForLiveRate(horizon1d, rates, nowDate = new Date()) {
+  const mult = getIntradayVolMultiplier(horizon1d, nowDate);
+  const bp = horizon1d.bands_pct;
+  const med = bp.median;
+  const round6 = (v) => Math.round(v * 1000000) / 1000000;
+  const scaledBandsPct =
+    Math.abs(mult - 1.0) < 1e-9
+      ? bp
+      : {
+          safe_low: round6(med + (bp.safe_low - med) * mult),
+          likely_low: round6(med + (bp.likely_low - med) * mult),
+          median: med,
+          likely_high: round6(med + (bp.likely_high - med) * mult),
+          safe_high: round6(med + (bp.safe_high - med) * mult),
+        };
+
+  const cdf = Array.isArray(horizon1d.cdf_101) ? horizon1d.cdf_101 : [];
+  const midIdx = Math.floor((cdf.length - 1) / 2);
+  const cdfMed = cdf[midIdx] ?? med;
+  const scaledCdf =
+    Math.abs(mult - 1.0) < 1e-9 || cdf.length === 0
+      ? cdf
+      : cdf.map((v) => round6(cdfMed + (v - cdfMed) * mult));
+
+  const priceBands = { with_gst: {}, without_gst: {} };
+  for (const tax of ["with_gst", "without_gst"]) {
+    for (const purity of Object.keys(PURITY_FACTORS)) {
+      priceBands[tax][purity] = {};
+      for (const unit of Object.keys(GRAMS_PER_UNIT)) {
+        const anchor = rates[tax][purity][unit];
+        priceBands[tax][purity][unit] = {
+          safe_low: round2(anchor * (1 + scaledBandsPct.safe_low)),
+          likely_low: round2(anchor * (1 + scaledBandsPct.likely_low)),
+          median: round2(anchor * (1 + scaledBandsPct.median)),
+          likely_high: round2(anchor * (1 + scaledBandsPct.likely_high)),
+          safe_high: round2(anchor * (1 + scaledBandsPct.safe_high)),
+        };
+      }
+    }
+  }
+
+  return {
+    ...horizon1d,
+    intraday_multiplier: mult,
+    bands_pct: scaledBandsPct,
+    cdf_101: scaledCdf,
+    price_bands: priceBands,
+  };
+}
+
 function decodeXmlEntities(text) {
   return String(text || "")
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -410,12 +479,15 @@ export default {
 
       try {
         const [spot, fx] = await Promise.all([fetchSpotGold(env), fetchUsdInr(env)]);
+        const nowDate = new Date();
         const payload = {
           xau_usd: round2(spot.price),
           xau_source: spot.source,
           usd_inr: Math.round(fx.rate * 10000) / 10000,
           fx_source: fx.source,
-          updated_at_utc: new Date().toISOString(),
+          updated_at_utc: nowDate.toISOString(),
+          intraday_utc_hour: nowDate.getUTCHours(),
+          weekend_closure: isUtcWeekendMarketClosed(nowDate),
           rates: calculateRateTable(spot.price, fx.rate),
         };
 

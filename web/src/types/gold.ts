@@ -29,6 +29,15 @@ export interface HorizonPayload {
   cdf_101: number[];
   price_bands: PriceBandTable;
   daily_path?: DailyHorizonStep[];
+  remaining_vol_multiplier_by_utc_hour?: number[];
+  weekend_multiplier?: number;
+  active_session_preview?: {
+    utc_hour: number;
+    multiplier: number;
+    is_weekend: boolean;
+    likely_width_24k_10g_gst: number;
+    safe_width_24k_10g_gst: number;
+  };
 }
 
 export interface TechnicalSnapshot {

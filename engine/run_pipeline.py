@@ -22,7 +22,12 @@ from engine.config.constants import (
     GST_RATE,
     PURITY_FACTORS,
 )
-from engine.conformal import AdaptiveConformalCalibrator, blend_and_calibrate
+from engine.conformal import (
+    AdaptiveConformalCalibrator,
+    BoundedAdditiveHpdCalibrator,
+    CqrRwcCalibrator,
+    blend_and_calibrate,
+)
 from engine.ingest import (
     DEFAULT_CACHE_PATH,
     SpotQuote,
@@ -30,10 +35,24 @@ from engine.ingest import (
     fetch_ibja_rates,
     get_live_spot_and_fx,
     load_market_cache,
+    load_or_sync_hourly_vol_profile,
     sync_historical_cache,
 )
 from engine.model_garch import forecast_garch_fhs
-from engine.model_lgbm import compute_duty_adjusted_parity_series, forecast_lgbm_quantiles
+from engine.model_lgbm import (
+    EXTENDED_QUANTILE_ALPHAS,
+    EXTENDED_QUANTILE_NAMES,
+    align_features_strictly_utc,
+    build_features_and_targets,
+    compute_duty_adjusted_parity_series,
+    compute_online_hedge_weights,
+    fit_dual_quantile_learners,
+    forecast_lgbm_quantiles,
+    load_calendar,
+    predict_dual_quantile_learners,
+    quantiles_to_cdf_101,
+)
+from engine.model_vol import MIN_SIGMA_FLOOR, estimate_causal_vol_backbone
 from engine.pricing import calculate_landed_price, calculate_rate_table
 from engine.technicals import compute_technical_snapshot
 
@@ -131,6 +150,15 @@ def validate_latest_schema(payload: dict[str, Any]) -> None:
             raise ValueError(f"Invalid daily_path band order for day {step.get('day')}: {b}")
 
     # Check UI text fields specifically for jargon
+    # Validate optional additive intraday hourly multiplier curve when present
+    h1d = payload["horizons"]["1d"]
+    if "remaining_vol_multiplier_by_utc_hour" in h1d:
+        mults = h1d["remaining_vol_multiplier_by_utc_hour"]
+        if not isinstance(mults, list) or len(mults) != 24:
+            raise ValueError("remaining_vol_multiplier_by_utc_hour must be a 24-element list")
+        if not all(0.40 <= float(m) <= 1.00 for m in mults):
+            raise ValueError("remaining_vol_multiplier_by_utc_hour values must lie in [0.40, 1.00]")
+
     _assert_no_ui_jargon(
         {
             "market_mood": payload["market_mood"],
@@ -186,23 +214,61 @@ def _write_ledger(ledger_path: Path, entries: list[dict[str, Any]]) -> None:
 def backfill_ledger(
     entries: list[dict[str, Any]],
     panel: pd.DataFrame,
-    calibrator: AdaptiveConformalCalibrator,
+    calibrator: AdaptiveConformalCalibrator | CqrRwcCalibrator | BoundedAdditiveHpdCalibrator,
 ) -> list[dict[str, Any]]:
     """Backfill realized parity outcomes on prior unresolved ledger predictions."""
     if not entries or panel.empty:
         return entries
 
     parity = compute_duty_adjusted_parity_series(panel)
+    parity_ret = (parity / parity.shift(1)) - 1.0
+    parity_vol_22 = parity_ret.rolling(22, min_periods=5).std().shift(1).clip(lower=MIN_SIGMA_FLOOR).fillna(0.008)
     parity_by_date = {str(ts.date()): float(val) for ts, val in parity.items()}
+    vol_by_date = {str(ts.date()): float(val) for ts, val in parity_vol_22.items()}
     latest_market_date = str(panel.index.max().date())
 
     updated: list[dict[str, Any]] = []
     for entry in entries:
         # Replay already-resolved conformal updates if not yet synced
-        if entry.get("resolved") and "conformal_state_after" in entry:
-            st = entry["conformal_state_after"]
-            calibrator.q_likely = float(st.get("q_likely", calibrator.q_likely))
-            calibrator.q_safe = float(st.get("q_safe", calibrator.q_safe))
+        if entry.get("resolved"):
+            if isinstance(calibrator, BoundedAdditiveHpdCalibrator):
+                actual_ret = entry.get("actual_return_1d")
+                bands_pct = entry.get("base_bands_pct_1d") or entry.get("bands_pct_1d")
+                if actual_ret is not None and isinstance(bands_pct, dict):
+                    pre_q = {
+                        "p05": float(bands_pct["safe_low"]),
+                        "p15": float(bands_pct["likely_low"]),
+                        "p50": float(bands_pct["median"]),
+                        "p85": float(bands_pct["likely_high"]),
+                        "p95": float(bands_pct["safe_high"]),
+                    }
+                    calibrator.update(float(actual_ret), pre_q)
+            elif isinstance(calibrator, CqrRwcCalibrator):
+                actual_ret = entry.get("actual_return_1d")
+                bands_pct = entry.get("bands_pct_1d")
+                tdate = str(entry.get("target_date") or "")
+                sig_i = float(entry.get("sigma_hat") or vol_by_date.get(tdate, 0.008))
+                if actual_ret is not None and isinstance(bands_pct, dict):
+                    q_dict = {
+                        "p05": float(bands_pct["safe_low"]),
+                        "p15": float(bands_pct["likely_low"]),
+                        "p50": float(bands_pct["median"]),
+                        "p85": float(bands_pct["likely_high"]),
+                        "p95": float(bands_pct["safe_high"]),
+                    }
+                    base_pct = entry.get("base_bands_pct_1d") or bands_pct
+                    base_q = {
+                        "p05": float(base_pct["safe_low"]),
+                        "p15": float(base_pct["likely_low"]),
+                        "p50": float(base_pct["median"]),
+                        "p85": float(base_pct["likely_high"]),
+                        "p95": float(base_pct["safe_high"]),
+                    }
+                    calibrator.update(float(actual_ret), base_q, q_dict, sigma_hat=sig_i)
+            elif "conformal_state_after" in entry:
+                st = entry["conformal_state_after"]
+                calibrator.q_likely = float(st.get("q_likely", calibrator.q_likely))
+                calibrator.q_safe = float(st.get("q_safe", calibrator.q_safe))
             updated.append(entry)
             continue
 
@@ -220,7 +286,41 @@ def backfill_ledger(
                 "p85": float(bands_pct["likely_high"]),
                 "p95": float(bands_pct["safe_high"]),
             }
-            conf_res = calibrator.update(actual_ret, q_dict)
+            if isinstance(calibrator, BoundedAdditiveHpdCalibrator):
+                base_pct = entry.get("base_bands_pct_1d") or bands_pct
+                pre_q = {
+                    "p05": float(base_pct["safe_low"]),
+                    "p15": float(base_pct["likely_low"]),
+                    "p50": float(base_pct["median"]),
+                    "p85": float(base_pct["likely_high"]),
+                    "p95": float(base_pct["safe_high"]),
+                }
+                conf_res = calibrator.update(actual_ret, pre_q)
+                state_after = {
+                    "trim_likely": round(conf_res["trim_likely"], 6),
+                    "trim_safe": round(conf_res["trim_safe"], 6),
+                }
+            elif isinstance(calibrator, CqrRwcCalibrator):
+                sig_i = float(entry.get("sigma_hat") or vol_by_date.get(str(target_date), 0.008))
+                base_pct = entry.get("base_bands_pct_1d") or bands_pct
+                base_q = {
+                    "p05": float(base_pct["safe_low"]),
+                    "p15": float(base_pct["likely_low"]),
+                    "p50": float(base_pct["median"]),
+                    "p85": float(base_pct["likely_high"]),
+                    "p95": float(base_pct["safe_high"]),
+                }
+                conf_res = calibrator.update(actual_ret, base_q, q_dict, sigma_hat=sig_i)
+                state_after = {
+                    "pid_likely": round(conf_res["pid_likely"], 6),
+                    "pid_safe": round(conf_res["pid_safe"], 6),
+                }
+            else:
+                conf_res = calibrator.update(actual_ret, q_dict)
+                state_after = {
+                    "q_likely": round(conf_res["q_likely"], 6),
+                    "q_safe": round(conf_res["q_safe"], 6),
+                }
 
             likely_lo_inr = anchor_inr * (1.0 + q_dict["p15"])
             likely_hi_inr = anchor_inr * (1.0 + q_dict["p85"])
@@ -235,10 +335,7 @@ def backfill_ledger(
             entry["error_inr_10g"] = round(abs(actual_inr - med_inr), 2)
             entry["hit_likely"] = bool(likely_lo_inr <= actual_inr <= likely_hi_inr)
             entry["hit_safe"] = bool(safe_lo_inr <= actual_inr <= safe_hi_inr)
-            entry["conformal_state_after"] = {
-                "q_likely": round(conf_res["q_likely"], 6),
-                "q_safe": round(conf_res["q_safe"], 6),
-            }
+            entry["conformal_state_after"] = state_after
         updated.append(entry)
     return updated
 
@@ -358,11 +455,12 @@ def _build_daily_7d_path(
     garch_daily: tuple[dict[str, float], ...],
     lgbm_1d: dict[str, float],
     lgbm_7d: dict[str, float],
-    calibrator: AdaptiveConformalCalibrator,
+    calibrator: AdaptiveConformalCalibrator | CqrRwcCalibrator | BoundedAdditiveHpdCalibrator,
     is_macro_event: bool,
     garch_weight: float,
     xau_usd: float,
     usd_inr: float,
+    sigma_hat: float = 0.008,
 ) -> list[dict[str, Any]]:
     """Build real Day 1..Day 7 forecast entries from GARCH-FHS trajectories + LGBM + Conformal."""
     if len(garch_daily) < 7:
@@ -389,6 +487,7 @@ def _build_daily_7d_path(
             is_macro_event=is_macro_event,
             horizon_days=day,
             garch_weight=garch_weight,
+            sigma_hat=sigma_hat,
         )
         bands_pct_h = {
             "safe_low": round(q_h["p05"], 6),
@@ -408,6 +507,78 @@ def _build_daily_7d_path(
     return out
 
 
+def _compute_oof_hedge_and_warmstart(
+    panel: pd.DataFrame,
+    calibrator: BoundedAdditiveHpdCalibrator,
+    garch_fc: Any,
+    window: int = 60,
+) -> tuple[float, float, float]:
+    """Compute leak-free trailing-60d Hedge weights and warm-start BoundedAdditiveHpd residuals."""
+    default_w = (0.34, 0.33, 0.33)
+    if len(panel) < 180:
+        return default_w
+
+    cal = load_calendar()
+    X_all, y_1d, _ = build_features_and_targets(panel, calendar_data=cal, target_decision_hour_utc=6.5)
+    valid_idx = y_1d.dropna().index
+    if len(valid_idx) < 160:
+        return default_w
+
+    X_v = X_all.loc[valid_idx]
+    y_v = y_1d.loc[valid_idx]
+    clean_panel = panel.sort_index().copy()
+    clean_panel.index = pd.to_datetime(clean_panel.index, utc=True)
+    obs_v = align_features_strictly_utc(clean_panel, target_decision_hour_utc=6.5).loc[valid_idx]
+
+    eval_win = min(120, max(window, len(valid_idx) - 80))
+    split = len(valid_idx) - eval_win
+    sigma_full, _, _ = estimate_causal_vol_backbone(obs_v, y_v, train_end_pos=split)
+    bundle = fit_dual_quantile_learners(
+        X_v.iloc[:split],
+        y_v.iloc[:split],
+        sigma_full.iloc[:split],
+        alphas=EXTENDED_QUANTILE_ALPHAS,
+        names=EXTENDED_QUANTILE_NAMES,
+    )
+    lgbm_oof, lin_oof = predict_dual_quantile_learners(bundle, X_v.iloc[split:], sigma_full.iloc[split:])
+
+    sig_tail = sigma_full.iloc[split:].to_numpy(dtype=float)
+    z_garch = {
+        k: float(garch_fc.quantiles_1d_ext[k]) / max(MIN_SIGMA_FLOOR, garch_fc.cond_daily_vol_pct / 100.0)
+        for k in EXTENDED_QUANTILE_NAMES
+    }
+    garch_oof = {k: sig_tail * z_garch[k] for k in EXTENDED_QUANTILE_NAMES}
+    lgbm_dict = {k: lgbm_oof[k].to_numpy(dtype=float) for k in EXTENDED_QUANTILE_NAMES}
+    lin_dict = {k: lin_oof[k].to_numpy(dtype=float) for k in EXTENDED_QUANTILE_NAMES}
+
+    y_tail = y_v.iloc[split:].to_numpy(dtype=float)
+    w = compute_online_hedge_weights(
+        realized_returns=y_tail[-window:],
+        sigma_values=sig_tail[-window:],
+        learner_preds=[
+            {k: v[-window:] for k, v in garch_oof.items()},
+            {k: v[-window:] for k, v in lgbm_dict.items()},
+            {k: v[-window:] for k, v in lin_dict.items()},
+        ],
+        window=window,
+        eta=2.0,
+        min_weight=0.10,
+    )
+    weights = (float(w[0]), float(w[1]), float(w[2]))
+
+    # Warm-start trailing 120d residual buffer when ledger has < 20 resolved entries
+    if len(calibrator.residuals_likely) < 20:
+        for i in range(len(y_tail)):
+            q_base = {
+                k: float(w[0] * garch_oof[k][i] + w[1] * lgbm_dict[k][i] + w[2] * lin_dict[k][i])
+                for k in EXTENDED_QUANTILE_NAMES
+            }
+            pre_q = calibrator.pre_guard_bounds(q_base, raw_cdf_101=quantiles_to_cdf_101(q_base))
+            calibrator.update(float(y_tail[i]), pre_q)
+
+    return weights
+
+
 def run_pipeline(
     cache_path: Path = DEFAULT_CACHE_PATH,
     ledger_path: Path = DEFAULT_LEDGER_PATH,
@@ -419,7 +590,7 @@ def run_pipeline(
     include_news: bool | None = None,
     garch_weight: float = 0.35,
 ) -> dict[str, Any]:
-    """Run full Milestone 2 forecast, ledger backfill, and JSON emission."""
+    """Run full v2 forecast, ledger backfill, hourly variance sync, and JSON emission."""
     now_utc = datetime.now(timezone.utc)
 
     if refresh_cache or not cache_path.exists():
@@ -430,6 +601,8 @@ def run_pipeline(
     panel = build_daily_panel(cache_df)
     if panel.empty:
         raise RuntimeError("Daily market panel is empty; run ingest --sync-cache first")
+
+    hourly_profile = load_or_sync_hourly_vol_profile(refresh=refresh_cache)
 
     if use_live_quotes:
         live = get_live_spot_and_fx(
@@ -453,34 +626,32 @@ def run_pipeline(
     except Exception:
         ibja = None
 
-    # Ledger load + backfill prior entries + recover conformal state
-    calibrator = AdaptiveConformalCalibrator(
-        eta_likely=0.0008,
-        eta_safe=0.0012,
-        event_widen_multiplier=1.10,
-        event_extra_margin=0.0010,
-    )
+    # Ledger load + backfill prior entries + recover BoundedAdditiveHpd conformal state
+    calibrator = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True)
     ledger_entries = _load_ledger(ledger_path)
     ledger_entries = backfill_ledger(ledger_entries, panel, calibrator)
 
-    # Fit Hybrid Quant Core
-    utc_hour = now_utc.hour + now_utc.minute / 60.0
+    # Fit Stage 1 Quant Core (base 24h forecast; live & snapshot session scaling happens in UI/Worker)
     garch_fc = forecast_garch_fhs(
         xau_series=panel["xau_close"],
         fx_series=panel["usd_inr"],
         n_paths=10_000,
-        current_utc_hour=utc_hour,
-        apply_clock_lag=True,
+        current_utc_hour=None,
+        apply_clock_lag=False,
     )
     lgbm_fc = forecast_lgbm_quantiles(panel)
+    hedge_weights = _compute_oof_hedge_and_warmstart(panel, calibrator, garch_fc, window=60)
 
     q_1d, cdf_1d = blend_and_calibrate(
-        garch_fc.quantiles_1d,
-        lgbm_fc.quantiles_1d,
+        garch_fc.quantiles_1d_ext or garch_fc.quantiles_1d,
+        lgbm_fc.quantiles_1d_lgbm or lgbm_fc.quantiles_1d,
         calibrator=calibrator,
         is_macro_event=lgbm_fc.is_macro_event,
         horizon_days=1,
         garch_weight=garch_weight,
+        sigma_hat=lgbm_fc.sigma_hat_next,
+        lin_q=lgbm_fc.quantiles_1d_lin,
+        learner_weights=hedge_weights,
     )
     q_7d, cdf_7d = blend_and_calibrate(
         garch_fc.quantiles_7d,
@@ -489,6 +660,7 @@ def run_pipeline(
         is_macro_event=lgbm_fc.is_macro_event,
         horizon_days=7,
         garch_weight=garch_weight,
+        sigma_hat=lgbm_fc.sigma_hat_next,
     )
 
     bands_pct_1d = {
@@ -516,6 +688,25 @@ def run_pipeline(
     )
     anchor_24k_10g_base = rates_now["without_gst"]["24K"]["10g"]
     anchor_24k_10g_gst = rates_now["with_gst"]["24K"]["10g"]
+
+    utc_hour_int = int(now_utc.hour)
+    utc_weekday = int(now_utc.weekday())  # Mon=0 .. Fri=4, Sat=5, Sun=6
+    is_weekend_closed = (utc_weekday == 4 and utc_hour_int >= 21) or (utc_weekday == 5) or (utc_weekday == 6 and utc_hour_int < 22)
+    hourly_mults = hourly_profile["remaining_vol_multiplier_by_utc_hour"]
+    active_mult = 1.0 if is_weekend_closed else float(hourly_mults[utc_hour_int])
+    active_session_preview = {
+        "utc_hour": utc_hour_int,
+        "multiplier": round(active_mult, 4),
+        "is_weekend": bool(is_weekend_closed),
+        "likely_width_24k_10g_gst": round(
+            anchor_24k_10g_gst * (bands_pct_1d["likely_high"] - bands_pct_1d["likely_low"]) * active_mult,
+            2,
+        ),
+        "safe_width_24k_10g_gst": round(
+            anchor_24k_10g_gst * (bands_pct_1d["safe_high"] - bands_pct_1d["safe_low"]) * active_mult,
+            2,
+        ),
+    }
 
     latest_payload: dict[str, Any] = {
         "schema_version": "1.0",
@@ -550,6 +741,9 @@ def run_pipeline(
                 "bands_pct": bands_pct_1d,
                 "cdf_101": cdf_1d,
                 "price_bands": _build_inr_bands(xau_quote.price, fx_quote.price, bands_pct_1d),
+                "remaining_vol_multiplier_by_utc_hour": hourly_profile["remaining_vol_multiplier_by_utc_hour"],
+                "weekend_multiplier": 1.0,
+                "active_session_preview": active_session_preview,
             },
             "7d": {
                 "label": "7 Days",
@@ -566,6 +760,7 @@ def run_pipeline(
                     garch_weight=garch_weight,
                     xau_usd=xau_quote.price,
                     usd_inr=fx_quote.price,
+                    sigma_hat=lgbm_fc.sigma_hat_next,
                 ),
             },
         },
@@ -591,11 +786,12 @@ def run_pipeline(
         "anchor_24k_10g": anchor_24k_10g_base,
         "predicted_median_24k_10g": round(anchor_24k_10g_base * (1.0 + bands_pct_1d["median"]), 2),
         "bands_pct_1d": bands_pct_1d,
+        "sigma_hat": round(lgbm_fc.sigma_hat_next, 6),
         "regime": mood_label,
         "is_macro_event": lgbm_fc.is_macro_event,
         "conformal_state_before": {
-            "q_likely": round(calibrator.q_likely, 6),
-            "q_safe": round(calibrator.q_safe, 6),
+            "trim_likely": round(calibrator.last_trim_likely, 6),
+            "trim_safe": round(calibrator.last_trim_safe, 6),
         },
         "resolved": False,
     }

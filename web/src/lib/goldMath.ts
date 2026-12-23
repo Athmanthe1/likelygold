@@ -135,11 +135,95 @@ export function reanchorPriceBands(rates: RateTable, bandsPct: PriceBand): Price
   return table;
 }
 
+export function isUtcWeekendMarketClosed(nowDate: Date): boolean {
+  const utcDay = nowDate.getUTCDay(); // 0=Sun, 5=Fri, 6=Sat
+  const utcHour = nowDate.getUTCHours();
+  return (utcDay === 5 && utcHour >= 21) || utcDay === 6 || (utcDay === 0 && utcHour < 22);
+}
+
+export function getIntradayVolMultiplier(
+  horizon1d: LatestForecast["horizons"]["1d"],
+  nowDate: Date = new Date()
+): number {
+  const mults = horizon1d.remaining_vol_multiplier_by_utc_hour;
+  if (!Array.isArray(mults) || mults.length !== 24) {
+    return 1.0;
+  }
+  if (Number.isNaN(nowDate.getTime())) {
+    return 1.0;
+  }
+  if (isUtcWeekendMarketClosed(nowDate)) {
+    const wk = horizon1d.weekend_multiplier;
+    return typeof wk === "number" && Number.isFinite(wk) ? wk : 1.0;
+  }
+  const utcHour = nowDate.getUTCHours();
+  const raw = Number(mults[utcHour]);
+  if (!Number.isFinite(raw)) {
+    return 1.0;
+  }
+  return Math.max(0.4, Math.min(1.0, raw));
+}
+
+export function scaleBandsPctAroundMedian(bandsPct: PriceBand, multiplier: number): PriceBand {
+  if (!Number.isFinite(multiplier) || Math.abs(multiplier - 1.0) < 1e-9) {
+    return bandsPct;
+  }
+  const med = bandsPct.median;
+  const round6 = (v: number) => Math.round(v * 1_000_000) / 1_000_000;
+  return {
+    safe_low: round6(med + (bandsPct.safe_low - med) * multiplier),
+    likely_low: round6(med + (bandsPct.likely_low - med) * multiplier),
+    median: med,
+    likely_high: round6(med + (bandsPct.likely_high - med) * multiplier),
+    safe_high: round6(med + (bandsPct.safe_high - med) * multiplier),
+  };
+}
+
+export function scaleCdfAroundMedian(cdf101: number[], multiplier: number): number[] {
+  if (!Array.isArray(cdf101) || cdf101.length === 0 || !Number.isFinite(multiplier) || Math.abs(multiplier - 1.0) < 1e-9) {
+    return cdf101;
+  }
+  const midIdx = Math.floor((cdf101.length - 1) / 2);
+  const med = cdf101[midIdx];
+  return cdf101.map((val) => Math.round((med + (val - med) * multiplier) * 1_000_000) / 1_000_000);
+}
+
+export function applySessionMultiplierToForecast(
+  snapshot: LatestForecast,
+  nowDate: Date = new Date()
+): LatestForecast {
+  const mult = getIntradayVolMultiplier(snapshot.horizons["1d"], nowDate);
+  if (Math.abs(mult - 1.0) < 1e-9) {
+    return snapshot;
+  }
+  const scaledBandsPct1d = scaleBandsPctAroundMedian(snapshot.horizons["1d"].bands_pct, mult);
+  const scaledCdf1d = scaleCdfAroundMedian(snapshot.horizons["1d"].cdf_101, mult);
+  const bands1d = reanchorPriceBands(snapshot.rates, scaledBandsPct1d);
+
+  return {
+    ...snapshot,
+    horizons: {
+      ...snapshot.horizons,
+      "1d": {
+        ...snapshot.horizons["1d"],
+        bands_pct: scaledBandsPct1d,
+        cdf_101: scaledCdf1d,
+        price_bands: bands1d,
+      },
+    },
+  };
+}
+
 export function mergeLiveRateIntoForecast(
   snapshot: LatestForecast,
   live: LiveRateResponse
 ): LatestForecast {
-  const bands1d = reanchorPriceBands(live.rates, snapshot.horizons["1d"].bands_pct);
+  const liveDate = new Date(live.updated_at_utc);
+  const mult = getIntradayVolMultiplier(snapshot.horizons["1d"], liveDate);
+  const scaledBandsPct1d = scaleBandsPctAroundMedian(snapshot.horizons["1d"].bands_pct, mult);
+  const scaledCdf1d = scaleCdfAroundMedian(snapshot.horizons["1d"].cdf_101, mult);
+
+  const bands1d = reanchorPriceBands(live.rates, scaledBandsPct1d);
   const horizon7d = snapshot.horizons["7d"];
   const bands7d = horizon7d ? reanchorPriceBands(live.rates, horizon7d.bands_pct) : null;
   const reanchoredDailyPath: DailyHorizonStep[] | undefined = horizon7d?.daily_path?.map(
@@ -164,6 +248,8 @@ export function mergeLiveRateIntoForecast(
     horizons: {
       "1d": {
         ...snapshot.horizons["1d"],
+        bands_pct: scaledBandsPct1d,
+        cdf_101: scaledCdf1d,
         price_bands: bands1d,
       },
       ...(horizon7d && bands7d

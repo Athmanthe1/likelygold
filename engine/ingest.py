@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import logging
 import math
 import os
@@ -34,6 +35,14 @@ logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CACHE_PATH = PROJECT_ROOT / "data" / "market_cache.parquet"
+DEFAULT_HOURLY_PROFILE_PATH = PROJECT_ROOT / "data" / "hourly_vol_profile.json"
+
+SMOOTH_LONDON_NY_PRIOR: tuple[float, ...] = (
+    0.022, 0.020, 0.020, 0.022, 0.024, 0.028,  # 00-05 UTC (Asia)
+    0.036, 0.048, 0.055, 0.052, 0.048, 0.052,  # 06-11 UTC (London morning + IBJA windows)
+    0.070, 0.085, 0.088, 0.080, 0.068, 0.050,  # 12-17 UTC (NY / COMEX overlap)
+    0.038, 0.032, 0.028, 0.026, 0.024, 0.024,  # 18-23 UTC (Late NY / Asia handoff)
+)
 
 GOLD_API_XAU_URL = "https://api.gold-api.com/price/XAU"
 TWELVE_DATA_BASE_URL = "https://api.twelvedata.com"
@@ -721,6 +730,133 @@ def get_live_spot_and_fx(
         "xau_divergence": spot_check,
         "fx_divergence": fx_check,
     }
+
+
+def fetch_hourly_gc_bars(
+    period: str = "60d",
+    interval: str = "1h",
+    timeout: float = DEFAULT_HTTP_TIMEOUT_SEC,
+) -> pd.DataFrame:
+    """Fetch 60 days of 1h GC=F bars via yfinance for empirical intraday variance profiling."""
+    ticker = yf.Ticker("GC=F")
+    hist = ticker.history(period=period, interval=interval, timeout=timeout)
+    if hist is None or hist.empty:
+        return pd.DataFrame(columns=["timestamp", "close"])
+
+    idx = pd.to_datetime(hist.index)
+    if idx.tz is None:
+        idx = idx.tz_localize("UTC")
+    else:
+        idx = idx.tz_convert("UTC")
+
+    df = pd.DataFrame(
+        {
+            "timestamp": idx,
+            "close": pd.to_numeric(hist["Close"], errors="coerce"),
+        }
+    )
+    return df.dropna(subset=["timestamp", "close"]).sort_values("timestamp").reset_index(drop=True)
+
+
+def compute_hourly_variance_profile(
+    hourly_df: pd.DataFrame | None = None,
+    target_utc_hour: float = 11.5,
+    empirical_weight: float = 0.80,
+) -> dict[str, Any]:
+    """Compute 24-hour UTC variance shares (80% empirical / 20% smooth prior) and remaining-vol multipliers."""
+    prior = np.asarray(SMOOTH_LONDON_NY_PRIOR, dtype=float)
+    prior = prior / float(prior.sum())
+
+    emp_shares = prior.copy()
+    source = "prior_fallback"
+    n_bars = 0
+
+    if hourly_df is not None and not hourly_df.empty and {"timestamp", "close"}.issubset(hourly_df.columns):
+        df = hourly_df.dropna(subset=["timestamp", "close"]).sort_values("timestamp").copy()
+        df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True)
+        df["close"] = pd.to_numeric(df["close"], errors="coerce")
+        df = df[df["close"] > 0].reset_index(drop=True)
+        n_bars = len(df)
+        if n_bars >= 48:
+            dt_hours = df["timestamp"].diff().dt.total_seconds() / 3600.0
+            log_ret = np.log(df["close"] / df["close"].shift(1))
+            valid = (dt_hours > 0) & (dt_hours <= 2.1) & log_ret.notna() & np.isfinite(log_ret)
+            if valid.sum() >= 24:
+                ret_sq = (log_ret[valid] ** 2).groupby(df.loc[valid, "timestamp"].dt.hour)
+                means = ret_sq.mean()
+                counts = ret_sq.count()
+                raw_emp = prior.copy() * float(means.mean()) if len(means) > 0 else prior.copy()
+                for hr in range(24):
+                    if hr in means.index and int(counts.loc[hr]) >= 3 and float(means.loc[hr]) > 0:
+                        raw_emp[hr] = float(means.loc[hr])
+                emp_sum = float(raw_emp.sum())
+                if emp_sum > 0 and math.isfinite(emp_sum):
+                    emp_shares = raw_emp / emp_sum
+                    source = "yfinance_gc_1h_blended"
+
+    w_emp = float(empirical_weight) if source != "prior_fallback" else 0.0
+    blended = w_emp * emp_shares + (1.0 - w_emp) * prior
+    blended = blended / float(blended.sum())
+
+    tgt_floor = int(math.floor(target_utc_hour)) % 24
+    tgt_frac = float(target_utc_hour - math.floor(target_utc_hour))
+    multipliers: list[float] = []
+    for h in range(24):
+        if h == tgt_floor:
+            rem_var = max(0.0, tgt_frac) * float(blended[tgt_floor])
+        else:
+            steps = (tgt_floor - h) % 24
+            rem_var = sum(float(blended[(h + s) % 24]) for s in range(steps)) + tgt_frac * float(
+                blended[tgt_floor]
+            )
+        mult = math.sqrt(max(0.0, rem_var))
+        multipliers.append(round(max(0.40, min(1.00, mult)), 4))
+
+    return {
+        "schema_version": "1.0",
+        "updated_at_utc": _utc_now().isoformat(),
+        "source": source,
+        "n_bars": int(n_bars),
+        "target_ibja_pm_utc_hour": float(target_utc_hour),
+        "hourly_variance_shares": [round(float(x), 6) for x in blended],
+        "remaining_vol_multiplier_by_utc_hour": multipliers,
+    }
+
+
+def load_or_sync_hourly_vol_profile(
+    profile_path: Path = DEFAULT_HOURLY_PROFILE_PATH,
+    refresh: bool = True,
+    timeout: float = DEFAULT_HTTP_TIMEOUT_SEC,
+) -> dict[str, Any]:
+    """Load cached hourly variance profile or refresh from 60d 1h GC=F bars."""
+    if refresh:
+        try:
+            bars = fetch_hourly_gc_bars(period="60d", interval="1h", timeout=timeout)
+            profile = compute_hourly_variance_profile(bars)
+            if profile["source"] != "prior_fallback":
+                profile_path.parent.mkdir(parents=True, exist_ok=True)
+                profile_path.write_text(json.dumps(profile, indent=2), encoding="utf-8")
+                return profile
+        except Exception as exc:
+            logger.warning("Hourly GC=F fetch failed (%s); falling back to cached/prior profile", exc)
+
+    if profile_path.exists():
+        try:
+            cached = json.loads(profile_path.read_text(encoding="utf-8"))
+            mults = cached.get("remaining_vol_multiplier_by_utc_hour")
+            if isinstance(mults, list) and len(mults) == 24:
+                return cached
+        except Exception:
+            pass
+
+    fallback = compute_hourly_variance_profile(None)
+    if refresh:
+        try:
+            profile_path.parent.mkdir(parents=True, exist_ok=True)
+            profile_path.write_text(json.dumps(fallback, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+    return fallback
 
 
 def load_market_cache(cache_path: Path = DEFAULT_CACHE_PATH) -> pd.DataFrame:

@@ -24,6 +24,8 @@ DEFAULT_HOURLY_VARIANCE_WEIGHTS: tuple[float, ...] = (
 )
 
 QUANTILE_LEVELS: tuple[float, ...] = (0.05, 0.15, 0.50, 0.85, 0.95)
+EXTENDED_QUANTILE_LEVELS: tuple[float, ...] = (0.05, 0.10, 0.15, 0.20, 0.50, 0.80, 0.85, 0.90, 0.95)
+EXTENDED_QUANTILE_NAMES: tuple[str, ...] = ("p05", "p10", "p15", "p20", "p50", "p80", "p85", "p90", "p95")
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,7 @@ class GarchForecast:
     vol_regime_high: bool
     clock_lag_scale: float
     daily_quantiles_7d: tuple[dict[str, float], ...] = ()
+    quantiles_1d_ext: dict[str, float] | None = None
 
 
 def estimate_hourly_variance_weights(
@@ -316,6 +319,11 @@ def _summarize_returns(returns: np.ndarray) -> tuple[dict[str, float], list[floa
     return q_dict, cdf_101
 
 
+def _summarize_returns_extended(returns: np.ndarray) -> dict[str, float]:
+    q_vals = np.quantile(returns, EXTENDED_QUANTILE_LEVELS)
+    return {name: float(val) for name, val in zip(EXTENDED_QUANTILE_NAMES, q_vals)}
+
+
 def forecast_garch_fhs(
     xau_series: pd.Series,
     fx_series: pd.Series,
@@ -366,6 +374,7 @@ def forecast_garch_fhs(
             ret_7d = ret_step
 
     q_1d, cdf_1d = _summarize_returns(ret_1d)
+    q_1d_ext = _summarize_returns_extended(ret_1d)
     q_7d, cdf_7d = _summarize_returns(ret_7d)
 
     # Conditional parity daily vol estimate & regime classification
@@ -391,4 +400,5 @@ def forecast_garch_fhs(
         vol_regime_high=bool(vol_regime_high),
         clock_lag_scale=round(clock_scale, 4),
         daily_quantiles_7d=tuple(daily_q_list),
+        quantiles_1d_ext=q_1d_ext,
     )

@@ -1,58 +1,74 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-23T12:17:07.756099+00:00",
+  "generated_at_utc": "2026-12-23T17:49:40.153734+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Gold prices are holding firm in local markets due to currency weakness, while global bullion faces pressure from strong equity markets.",
+  "daily_news_takeaway": "Global gold prices are sliding due to US dollar strength and rate hike expectations, while local Indian buyers watch currency depreciation keep domestic rates supported.",
   "india": [
+    {
+      "headline": "Gold Rate Today, 23 Dec: Precious Metal Falls for Third Straight Session; Check City-wise 999 Silver Prices",
+      "source": "APAC Media",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPTm5sQmNhSUhrd2drX0dod2V6UkFZYVdPNE83OXdzWHc2RkxrLU45bXpfZ3dOOUVjUVZqSlZKOUQ0ZTBSZkpSRXNsYkZWbmZyZ1pOS3NwaGlNM00wM2ZjMml4ZjhCVDQxeGpXTGZjb09faUU2TTZsaThUcE00T2tsenlpb1VRV1dU?oc=5",
+      "published_at": "2026-12-23T16:03:01+00:00",
+      "impact_summary": "Precious metal falls for third consecutive session, offering better entry points for local buyers.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Muthoot, Manappuram, IIFL Finance: Gold loan shares rally post yesterday's dip post FM Sitharaman's gold auction remarks",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMikwJBVV95cUxQZlFVeHV5Y3lSUGxZT0hreEQwS3I5RHFHVzF6NUFLNV9OeXVEVmpGY3NzOEpSMm5zTG92UHo0Z2E1cy1qU3Z6elF5aGJwUDY1anA2dlN6OVBqZl9BLVlQYVAxSUJwczY2UDRMSGc5UDN0QVdJd0pNeVBtRzh0Sk82ZWpaXzVZQm5VWjNEcWxFSkNyLU9fRlZyUnhtZXcwR0x1TkU4YkZqUzhUUHk3N1hNb2xib0ZHVUFBRlU1UHNlYmlVVG50aVQtdW5SRjNKbUhCRVpaX1JHMnkwNjRLSjA5U2ktUnJ0SDdCOGJtS3YxN1lqd3I0bF9yQU9vRUdDSGZSZzFCVERmdnVqYzVZSWtta0xzQdIBmAJBVV95cUxOZkVKYVRvUFBDYkh3aXZNbWhOcGdZc2J6X3o4b0p3SVBqY3MyQllIMnJmZGRCVnZkTExMUEJkVE9WZnJwRjVwT3l4elJCWkUwYWtSdGlodnZiYUh1bWQ4b2w5c19WZUd4UVNZYUlCYmhkeE9KdkR0cGZ2dWJ3WXFXQWp2SnJYQ281eF9qTHNkWUpHcXdGTnREVUxGMnhsM3gzeGNCNktfamprNDlYWVl3RzJ4d3daQW9LRS16R0VTNEdPMXMtblVkcm9kbzhld2xQTk12R0huellyYnM3NjZVSTdvZTlXdll4OEVWMlpBVWQ5bDhzSmp0TEVzdGNmZkprN0UzSm5tYzlsOVd5c3kwRlRkdFJsVU9h?oc=5",
+      "published_at": "2026-12-23T08:51:56+00:00",
+      "impact_summary": "Gold loan shares recover after finance minister remarks, keeping domestic market sentiment steady.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Gold, silver prices rise on MCX after sharp fall: Can the recovery sustain",
+      "source": "CNBC TV18",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxORk1CNVM3TGZJRm1henM2NWlfaUlXZ1dvMG5SSWNaWFlVTl9ENXk3T3hmSUhMN0ZoM3Nac3FNMFVFemdfZlMwdFRKTWQ2Y2QxRWZDNnlBWFd0TnpJSUs5VVBGS0tSOGdabkZoZ2VaRDVxTUpzMWdPcDFaWnlKVkJxT3ZBMEFtc2ExZ2EzeUFQc1ZNeFI1WnIyNVdfbi0tdTFiRW9kcGo1ekM4aWpHaUdldnU5VXo4elQ2aEcyUU1aaXZxSlHSAcgBQVVfeXFMUFVVcTN2dXNNQVJndjZvTjhuOEZzYnBqNXdtY21tbW15MkZOai1qYWpNWllaMlBtRjZ6VExWbmNwc1RZYTZLVTJXcE1hTEF3WDluMjZGX1d1YkUzOW1paEFsd0hpN3ZZMEVLNFF5dzRXektsV3BGU2NhdUxFdmJ5ZmwwTk9SZ1RXejZyLTBZcHZvdVVObUJ3b3Jrc3YxMTdrRVkxXzhFN1lFcVNoX1FLemp1cTYwVHNGUGlJbnhVd05HcWRBb3FfQm8?oc=5",
+      "published_at": "2026-12-23T07:56:08+00:00",
+      "impact_summary": "Prices recover slightly on the domestic exchange after a sharp fall, raising questions about sustainability.",
+      "sentiment_label": "Neutral"
+    },
     {
       "headline": "India gold price December 23: MCX gold rate in \u20b91.23 lakh to \u20b91.27 lakh range; should you buy as rupee tumbles?",
       "source": "Livemint",
       "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxOUDdWNVNJRF9CRzc1ZmNWQ1BBYjYzcGZmUEcwa281MkhQc3F2TVlFMi1wNjIxekRuVzMyVm5pVzJiZHd5MXg2Y1pTYlZOaXRmTnhfOTdHUVBKTGQtOUQtSEtYX2RhVnE1R2hhcjRDSDc3UGhtNmxTdWctTjBneXpwQl9JbHZhVGlvSEJBbmdrdHZzdEotLTM5ZkxhUndPc0hLRV9pcW1ZS1lWak5EazBWQ2dJc0RaRzgxdVJGREFnT0NLSmlQUDF0Wm5vVXBlbTVCQ2l2Z3NpWnFPeFRJNXpPRDB5X1hUUHVLQzhRTU84OERrRkpIS3ZHNmpLUDU5MGdVd3pNWFNVb9IBjAJBVV95cUxOVzNiV0JhRGQyS1dhaEE4bk1TY25ZYzY0R0w3ajA5aUFLUGZLbjlXOUo2eXctMmdubnhrR2NibTk4cDlXal9VZ2JJc1Q5Zkl5SWM3cFAxX2ZMUUxfNzBGNERyNFNzd0VIQVJnRk9LeEVPLWRGMUdOUnBic3FrQy0wVmx4aHdweXVySjYyNnV0MnJzTVktTWVaZEJubk84aFRYVVhsb1RaSndTdGFudmk4OHJlcUEyS1hpV0pRcTEzLWg4S3V1TUtncWctU0t3MTR6RWEzVGxhcGZKQnFqQi1ZNm9uQXpsOEpCOC1QVzg3bzRLQWdwTzg4cTlWc0Qxd05ic0Y3VjJyclIwTTE1?oc=5",
       "published_at": "2026-12-23T07:52:45+00:00",
-      "impact_summary": "A falling rupee makes importing gold more expensive, which can drive up domestic retail prices.",
+      "impact_summary": "A tumbling rupee is making imported bullion costlier for local buyers despite recent price dips.",
       "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold Rate Today, December 23, 2026: 24K Gold Rises to \u20b912,611 Per Gram, Check City-Wise Prices",
-      "source": "https://ascendants.in/",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOemZjak5LRGlxaG9GX3poZnRKSTF0VEZ2VU96a25pVk00THcxUTV5R1pqaThlWVNVUXFwUXpmSEMxOHFQbzZwNG1nM3k5VHVVSWQ2ZkZZUmJwYktwdGdST3VWWmVNM1lkX3pTZnZLSWFkVUJMcUdIeVZaOGcxZ2tlemc3YldrUGkzSVJRMEZLZXZzenVNamxDanJB?oc=5",
-      "published_at": "2026-12-23T09:15:36+00:00",
-      "impact_summary": "Higher per-gram prices across major cities mean local buyers are facing elevated gold purchase costs.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "MCX gold, silver edge up ahead of US inflation data",
-      "source": "NewsBytes",
-      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOS0xBaXF4aGFxckFiME5VWEZtd3JGS29fMEhiakg4TEE2SHUwOE5LWmMyMDhIa0NmS1Y5NkF5SXc3RHpOQ0kwenVKbEYzOVRGN1JGeDk5cFpLemEzRF9hckRxLTN6NVRFNUZLOHo2SWV0WElkU0JDNHdHdW9DLU80MFp6MUp1bFBrVnlpZjJhQXdqZUMwZVZYUlptckVDS0E?oc=5",
-      "published_at": "2026-12-23T08:34:56+00:00",
-      "impact_summary": "MCX gold edged up as traders wait for US inflation figures to guide the next price move.",
-      "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold Price Forecast: Gold Struggles as Dow Jones Nears 50,000",
-      "source": "FXEmpire",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOU2Y5bEc2NUJtZm9PQm8xbEp2NjRmeVpaenZEVnBsMWtyQnZHcllrY1F1RXhDVjZYRmlfempIUnY4Q2Y3NnBvV2xUaDNzdkRVdlVEX3hQOXM2MTZBZFI2WnFxSml4MG5uU2Vudi0xbk5YUHN0RWNnZUNQeW1FOVlpZy1XWmNuT0pZTHh0S0MwdzNzNnNmeV9HSFo3SmxTVWt4VG5zcXNNMjI2R1hRYnJV?oc=5",
-      "published_at": "2026-12-23T08:52:16+00:00",
-      "impact_summary": "Strong stock market gains create a risk-on environment that can pull money away from gold.",
+      "headline": "Gold price falls as US rate-hike bets persist despite soft inflation data",
+      "source": "Mining.com",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQSWVtLV9McUhvTGxSc2xiSWoteTJoOU1UZEE5Qmttb2hNTlh0SEFLdVV1Q3pEWHl5ZjZmN01Va1Q0UUpTNkI4SGhDSkZvNkkyYUI4V19qZ25jbC1Qd2xqcFpqVE5aY3l3Sksxa0hlZGkyYWF2UmZaSmROa0VzZVo0ZFFoTFJpNkVTUUFlRXctbHFkWVUwTHgzY29yUlZKeTQ0V2lj?oc=5",
+      "published_at": "2026-12-23T17:19:59+00:00",
+      "impact_summary": "Persistent US rate-hike bets push global gold prices lower, offering relief to retail buyers.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price outlook: Consolidation likely as overbought signals limit near-term upside",
-      "source": "Traders Union",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQc3JlbmtFQ2JZLV9Fbko5T0g5QkRCVWE4SzVmOXZSdjBhS3lNOVFQMmNwd21YWFR4UzExN0pYLXpjcE1qZXJBMVZfdzh5LUFsVXBqZ0Y1U1V6VHY3dTBkRHRKalVkdDNDVEp0eWwzRlprcnlUd3AyWkMycXlqYW1YMkpZMDQ4eExtdEk0TDNrUHQ?oc=5",
-      "published_at": "2026-12-23T09:07:38+00:00",
-      "impact_summary": "Overbought signals suggest gold prices may consolidate near term before making a major new move.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold Price Slides to Three-Week Low as Dollar Strength and Fed Bets Weigh",
+      "source": "CoinCodex",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQd2NBYWg1NlNiYUhVcTRFcnpHZ1hFLW9vbVBHc21Xb3ZzbXIzTThodlhlRDZwR01JUlhLVVp0OW9KelJIUTVqdklMS3FEbUhsWFJFZFAwWnlwZmNnb0UxcnUwdmZVSGQ1bmdZRTgtYlUySGR2dTkyWWIyWnh2c0thc19TeTQ3V05IUmF4RXIxYU0weDdER0JPX2ZSTkZyV3RPUHZmLTVYZXZaaDFPblBZ?oc=5",
+      "published_at": "2026-12-23T15:39:00+00:00",
+      "impact_summary": "Gold slides to a three-week low as a stronger US dollar weighs on international bullion.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold Price Today Australia: XAU/USD Battles US$3,600 as Two Major Risks Threaten Further Losses",
-      "source": "Mitrade",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPNTlKX0RCdWpFM3BJOG5fTms3RXA0U0dxUFRUNlA1aktuc2djck1zdXBFME82aTBtVkZSV2hEVDh4UmNyMVRsMDhNdHhaR2hyUmpwZGNUVDBwLUJiVVVIOTAwQ1BSalJEanBnUnVDbVZqeUlJYkVhQ0R4N092ZjN2djdIRklCRTJHN2NaNDdYZmZ2S1VOWkVDWkFRa0dzZ3BGcTFJ?oc=5",
-      "published_at": "2026-12-23T10:12:49+00:00",
-      "impact_summary": "Global gold prices are fighting to hold key levels as major market risks threaten further losses.",
+      "headline": "Gold price dips to $3,574/oz as U.S. new home sales fall 11.1% in November",
+      "source": "Kitco",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNQkYteDNmMXFXYlNyallnTGtJRElEWjZITzh3bXIyN21iUTlfZjJ0dGl0TGd3aXJWeE1SUGp3UGxDRFpxZmRXb2V3eUsxYnNTSnNmZFhkTHA0TkZCV3Q4TVdpMVNTMjlkODJqYTdFT3dDUmVVQ0wtQm1jVFIzXzBoVmhlc3RUYWhuNkRVOEd6MnQtXzNPTFhpVkFNSExTbExpLUVKd2FPNA?oc=5",
+      "published_at": "2026-12-23T15:00:23+00:00",
+      "impact_summary": "Weak US home sales drive the global gold price down to lower levels.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold price drops as US data bolsters case for Fed rate hikes",
+      "source": "Mining.com",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPckJVSWpxTnIwTTZpdy1zSTdvUXFhVGtlaE82aTk4UFdyN1lfYXdOWllYZmo3Nm4zSi1MbFRUcnFSMmV6YnFkUDV6ZGxqVEtfbk5VUVZ5bFo5Y2VZQ3ZJTGpyeUJYbGZVOXJLbkVGUzk3eVk1VS1JNzkzRVFJTmNJeGRLd0NiNGFmU0JlekVnOXRFUQ?oc=5",
+      "published_at": "2026-12-23T15:00:00+00:00",
+      "impact_summary": "Stronger US economic data bolsters the case for rate hikes, lowering international gold values.",
       "sentiment_label": "May Pull Down"
     }
   ]

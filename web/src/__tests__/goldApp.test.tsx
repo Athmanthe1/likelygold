@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import {
+  applySessionMultiplierToForecast,
   buildDistributionCurve,
   buildSevenDayFanSeries,
   computeTargetOdds,
@@ -17,7 +18,7 @@ import {
 } from "../lib/goldMath";
 import type { GoldNewsPayload, LatestForecast, ScorecardPayload } from "../types/gold";
 // @ts-expect-error Worker JS module export tested directly
-import workerModule, { calculateRateTable, parseRssItems } from "../../worker/index.js";
+import workerModule, { calculateRateTable, getIntradayVolMultiplier, parseRssItems, reanchorHorizon1dForLiveRate } from "../../worker/index.js";
 
 const BANNED_JARGON = [
   "gjr-garch",
@@ -590,5 +591,121 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
       expect(screen.getByText("Manually Refreshed Gold Story")).toBeInTheDocument();
     });
     expect(screen.getByText("Refreshed now!")).toBeInTheDocument();
+  });
+
+  it("scales bands_pct and cdf_101 identically by intraday UTC multiplier and clamps weekends to 1.0", () => {
+    const multCurve = Array.from({ length: 24 }, (_, h) => (h === 7 ? 0.45 : 0.8));
+    const snapshotWithHourly: LatestForecast = {
+      ...SAMPLE_LATEST,
+      horizons: {
+        ...SAMPLE_LATEST.horizons,
+        "1d": {
+          ...SAMPLE_LATEST.horizons["1d"],
+          remaining_vol_multiplier_by_utc_hour: multCurve,
+          weekend_multiplier: 1.0,
+        },
+      },
+    };
+    const liveRates = calculateRateTable(3700, 92.5);
+
+    // Weekday 07:00 UTC (12:30 IST) -> multiplier 0.45
+    const weekdayLive = {
+      xau_usd: 3700,
+      xau_source: "gold-api",
+      usd_inr: 92.5,
+      fx_source: "twelvedata",
+      updated_at_utc: "2026-12-16T07:15:00Z",
+      rates: liveRates,
+    };
+    const mergedWeekday = mergeLiveRateIntoForecast(snapshotWithHourly, weekdayLive);
+    const med = SAMPLE_LATEST.horizons["1d"].bands_pct.median;
+    const expectedLikelyLo =
+      Math.round((med + (SAMPLE_LATEST.horizons["1d"].bands_pct.likely_low - med) * 0.45) * 1_000_000) /
+      1_000_000;
+    const cdfMed = SAMPLE_LATEST.horizons["1d"].cdf_101[50];
+    const expectedCdf15 =
+      Math.round((cdfMed + (SAMPLE_LATEST.horizons["1d"].cdf_101[15] - cdfMed) * 0.45) * 1_000_000) /
+      1_000_000;
+    expect(mergedWeekday.horizons["1d"].bands_pct.likely_low).toBeCloseTo(expectedLikelyLo, 5);
+    expect(mergedWeekday.horizons["1d"].cdf_101[15]).toBeCloseTo(expectedCdf15, 5);
+
+    // Worker helper matches frontend helper identically
+    const workerScaled = reanchorHorizon1dForLiveRate(
+      snapshotWithHourly.horizons["1d"],
+      liveRates,
+      new Date("2026-12-16T07:15:00Z")
+    );
+    expect(workerScaled.bands_pct.likely_low).toBeCloseTo(mergedWeekday.horizons["1d"].bands_pct.likely_low, 5);
+    expect(workerScaled.cdf_101[15]).toBeCloseTo(mergedWeekday.horizons["1d"].cdf_101[15], 5);
+
+    // Snapshot-mode session scaling matches live-mode session scaling
+    const snapshotScaled = applySessionMultiplierToForecast(
+      snapshotWithHourly,
+      new Date("2026-12-16T07:15:00Z")
+    );
+    expect(snapshotScaled.horizons["1d"].bands_pct.likely_low).toBeCloseTo(expectedLikelyLo, 5);
+    expect(snapshotScaled.horizons["1d"].cdf_101[15]).toBeCloseTo(expectedCdf15, 5);
+    expect(snapshotScaled.horizons["1d"].price_bands.with_gst["24K"]["10g"].likely_low).toBeCloseTo(
+      Math.round(SAMPLE_RATES.with_gst["24K"]["10g"] * (1 + expectedLikelyLo) * 100) / 100,
+      1
+    );
+
+    // Weekend closure: Fri >= 21:00 UTC through Sun < 22:00 UTC forces multiplier = 1.0 in snapshot & live
+    expect(getIntradayVolMultiplier(snapshotWithHourly.horizons["1d"], new Date("2026-12-18T21:30:00Z"))).toBe(1.0);
+    expect(getIntradayVolMultiplier(snapshotWithHourly.horizons["1d"], new Date("2026-12-19T10:00:00Z"))).toBe(1.0);
+    expect(getIntradayVolMultiplier(snapshotWithHourly.horizons["1d"], new Date("2026-12-20T21:00:00Z"))).toBe(1.0);
+    expect(getIntradayVolMultiplier(snapshotWithHourly.horizons["1d"], new Date("2026-12-20T22:30:00Z"))).toBe(0.8);
+    const snapshotWeekend = applySessionMultiplierToForecast(
+      snapshotWithHourly,
+      new Date("2026-12-19T10:00:00Z")
+    );
+    expect(snapshotWeekend.horizons["1d"].bands_pct.likely_low).toBe(
+      SAMPLE_LATEST.horizons["1d"].bands_pct.likely_low
+    );
+  });
+
+  it("applies session multiplier in <App /> snapshot fallback mode when /api/live-rate fails", async () => {
+    const nowHour = new Date().getUTCHours();
+    const isWk =
+      (new Date().getUTCDay() === 5 && nowHour >= 21) ||
+      new Date().getUTCDay() === 6 ||
+      (new Date().getUTCDay() === 0 && nowHour < 22);
+    const activeCurve = Array.from({ length: 24 }, () => 0.5);
+    const snapshotAppLatest: LatestForecast = {
+      ...SAMPLE_LATEST,
+      horizons: {
+        ...SAMPLE_LATEST.horizons,
+        "1d": {
+          ...SAMPLE_LATEST.horizons["1d"],
+          remaining_vol_multiplier_by_utc_hour: activeCurve,
+          weekend_multiplier: 1.0,
+        },
+      },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/data/latest.json")) {
+          return new Response(JSON.stringify(snapshotAppLatest), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        if (url.includes("/data/news.json")) {
+          return new Response(JSON.stringify(SAMPLE_NEWS), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        if (url.includes("/data/scorecard.json")) {
+          return new Response(JSON.stringify(SAMPLE_SCORECARD), { status: 200, headers: { "content-type": "application/json" } });
+        }
+        return new Response("Not Found", { status: 404 });
+      })
+    );
+    render(<App />);
+    const expectedMult = isWk ? 1.0 : 0.5;
+    const expectedScaledLikelyLo = formatInr(
+      SAMPLE_RATES.with_gst["24K"]["10g"] *
+        (1 + SAMPLE_LATEST.horizons["1d"].bands_pct.median + (SAMPLE_LATEST.horizons["1d"].bands_pct.likely_low - SAMPLE_LATEST.horizons["1d"].bands_pct.median) * expectedMult)
+    );
+    await waitFor(() => {
+      expect(screen.getByText(expectedScaledLikelyLo)).toBeInTheDocument();
+    });
   });
 });

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from pathlib import Path
 
 import numpy as np
@@ -279,3 +280,164 @@ def test_technical_snapshot_and_pivots_ordering() -> None:
         "Strong Bearish",
     }
     _assert_no_ui_jargon(snap)
+
+
+def test_qlike_vol_positivity_and_zero_lookahead() -> None:
+    from engine.model_lgbm import PRUNED_FEATURE_NAMES, align_features_strictly_utc
+    from engine.model_vol import MIN_SIGMA_FLOOR, estimate_causal_vol_backbone
+
+    panel = _make_synthetic_panel(140)
+    X_orig, y1_orig, _ = build_features_and_targets(panel, target_decision_hour_utc=6.5)
+    assert tuple(X_orig.columns) == PRUNED_FEATURE_NAMES
+
+    obs_orig = align_features_strictly_utc(panel, target_decision_hour_utc=6.5)
+    sig_orig, _, _ = estimate_causal_vol_backbone(obs_orig, y1_orig, train_end_pos=100)
+    assert (sig_orig >= MIN_SIGMA_FLOOR).all()
+    assert np.isfinite(sig_orig).all()
+
+    target_dt = panel.index[80]
+    panel_mut = panel.copy()
+    panel_mut.loc[target_dt, "xau_close"] = 99_999.0
+    panel_mut.loc[target_dt, "xau_high"] = 120_000.0
+    obs_mut = align_features_strictly_utc(panel_mut, target_decision_hour_utc=6.5)
+    _, y1_mut, _ = build_features_and_targets(panel_mut, target_decision_hour_utc=6.5)
+    sig_mut, _, _ = estimate_causal_vol_backbone(obs_mut, y1_mut, train_end_pos=75)
+    sig_orig_75, _, _ = estimate_causal_vol_backbone(obs_orig, y1_orig, train_end_pos=75)
+    assert sig_orig_75.loc[target_dt] == pytest.approx(sig_mut.loc[target_dt], rel=1e-9)
+
+
+def test_dual_learners_zero_quantile_crossing_and_hedge() -> None:
+    from engine.model_lgbm import (
+        EXTENDED_QUANTILE_ALPHAS,
+        EXTENDED_QUANTILE_NAMES,
+        compute_online_hedge_weights,
+        fit_dual_quantile_learners,
+        predict_dual_quantile_learners,
+    )
+
+    panel = _make_synthetic_panel(160)
+    X, y1, _ = build_features_and_targets(panel, target_decision_hour_utc=6.5)
+    sig = pd.Series(0.01, index=X.index)
+
+    bundle = fit_dual_quantile_learners(X.iloc[:120], y1.iloc[:120], sig.iloc[:120])
+    lgbm_df, lin_df = predict_dual_quantile_learners(bundle, X.iloc[120:140], sig.iloc[120:140])
+
+    for df in (lgbm_df, lin_df):
+        assert list(df.columns) == list(EXTENDED_QUANTILE_NAMES)
+        diffs = np.diff(df.to_numpy(dtype=float), axis=1)
+        assert float(np.min(diffs)) >= -1e-12  # strictly 0.0% quantile crossing
+
+    # Verify Online Hedge weights sum to 1.0 and obey >= 0.10 floor per learner
+    y_eval = y1.iloc[120:140].to_numpy(dtype=float)
+    s_eval = sig.iloc[120:140].to_numpy(dtype=float)
+    w = compute_online_hedge_weights(
+        realized_returns=y_eval,
+        sigma_values=s_eval,
+        learner_preds=[
+            {c: lgbm_df[c].to_numpy(dtype=float) for c in EXTENDED_QUANTILE_NAMES},
+            {c: lin_df[c].to_numpy(dtype=float) for c in EXTENDED_QUANTILE_NAMES},
+            {c: np.zeros(len(y_eval)) for c in EXTENDED_QUANTILE_NAMES},
+        ],
+        window=60,
+        eta=2.0,
+        min_weight=0.10,
+        alphas=EXTENDED_QUANTILE_ALPHAS,
+        names=EXTENDED_QUANTILE_NAMES,
+    )
+    assert len(w) == 3
+    assert float(np.sum(w)) == pytest.approx(1.0, abs=1e-9)
+    assert all(wi >= 0.10 - 1e-9 for wi in w)
+
+
+def test_rwc_n_eff_fallback_and_bounded_pid() -> None:
+    from engine.conformal import CqrRwcCalibrator, compute_rwc_weights
+
+    # Extreme outlier current_log_sigma -> RWC n_eff < 40 -> drops kernel and falls back to pure TWC
+    hist_logs = np.full(100, math.log(0.01))
+    hist_logs[:5] = math.log(0.008)
+    w_fb, used_rwc, _ = compute_rwc_weights(hist_logs, current_log_sigma=math.log(0.25), decay=0.992, min_n_eff=40.0)
+    assert used_rwc is False
+    expected_twc = 0.992 ** np.arange(100, 0, -1, dtype=float)
+    np.testing.assert_allclose(w_fb, expected_twc, rtol=1e-9)
+
+    # Bounded PID clamp strictly inside [-0.20, +0.20] sigma units
+    cal = CqrRwcCalibrator(pid_ki=0.10, pid_bound=0.20)
+    base_q = {"p05": -0.02, "p15": -0.01, "p50": 0.0, "p85": 0.01, "p95": 0.02}
+    for _ in range(30):
+        q_cal = cal.apply(base_q, sigma_hat=0.01)
+        cal.update(realized_return=0.10, base_quantiles=base_q, calibrated_quantiles=q_cal, sigma_hat=0.01)
+    assert -0.20 <= cal.pid_likely <= 0.20
+    assert -0.20 <= cal.pid_safe <= 0.20
+    assert cal.pid_likely == pytest.approx(0.20, abs=1e-9)
+
+
+def test_hourly_variance_profile_and_weekend_clamping() -> None:
+    from engine.ingest import compute_hourly_variance_profile
+
+    prof = compute_hourly_variance_profile(None)
+    mults = prof["remaining_vol_multiplier_by_utc_hour"]
+    assert len(mults) == 24
+    assert all(0.40 <= m <= 1.00 for m in mults)
+    assert sum(prof["hourly_variance_shares"]) == pytest.approx(1.0, abs=1e-4)
+
+
+def test_stage1_mz_calibration_gjr_clamp_and_bounded_additive_hpd() -> None:
+    from engine.conformal import BoundedAdditiveHpdCalibrator
+    from engine.model_vol import (
+        MIN_SIGMA_FLOOR,
+        apply_causal_mincer_zarnowitz_scale,
+        predict_harx_sigma,
+        HarxVolFit,
+    )
+
+    idx = pd.bdate_range("2025-01-01", periods=100, tz="UTC")
+    gjr_sig = pd.Series(0.010, index=idx)
+    design = pd.DataFrame(
+        {
+            "log_yz_1d": np.full(100, math.log(0.01)),
+            "log_yz_5d": np.full(100, math.log(0.01)),
+            "log_yz_22d": np.full(100, math.log(0.01)),
+            "log_gvz_daily": np.full(100, math.log(0.01)),
+            "log_gjr_sigma": np.log(gjr_sig),
+            "pos_shock_lag1": np.full(100, 0.05),
+            "neg_shock_lag1": np.zeros(100),
+        },
+        index=idx,
+    )
+    # Extreme positive intercept should be clamped cleanly inside [0.55, 1.65] * gjr_sigma
+    fit_hi = HarxVolFit(weights=np.array([2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]))
+    sig_hi = predict_harx_sigma(fit_hi, design, gjr_sigma=gjr_sig)
+    assert (sig_hi <= 1.65 * gjr_sig + 1e-12).all()
+    assert (sig_hi >= 0.55 * gjr_sig - 1e-12).all()
+    assert (sig_hi >= MIN_SIGMA_FLOOR).all()
+
+    # Mincer-Zarnowitz causal scale must clamp in [0.80, 1.25] and have zero look-ahead
+    ret = pd.Series(0.03, index=idx)
+    sig_mz_orig = apply_causal_mincer_zarnowitz_scale(gjr_sig, ret)
+    assert (sig_mz_orig <= 1.25 * gjr_sig + 1e-12).all()
+    assert (sig_mz_orig >= 0.80 * gjr_sig - 1e-12).all()
+    ret_mut = ret.copy()
+    ret_mut.iloc[70] = -0.50
+    sig_mz_mut = apply_causal_mincer_zarnowitz_scale(gjr_sig, ret_mut)
+    assert sig_mz_orig.iloc[70] == pytest.approx(sig_mz_mut.iloc[70], rel=1e-12)
+
+    # BoundedAdditiveHpdCalibrator clamps trim strictly in [-0.0025, +0.0025] and maintains 0% crossing
+    cal = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True)
+    raw_q = {
+        "p05": -0.020,
+        "p10": -0.015,
+        "p15": -0.010,
+        "p20": -0.007,
+        "p50": 0.0,
+        "p80": 0.007,
+        "p85": 0.010,
+        "p90": 0.015,
+        "p95": 0.022,
+    }
+    pre_q = cal.pre_guard_bounds(raw_q)
+    for _ in range(30):
+        res_u = cal.update(0.05, pre_q)
+        assert -0.0025 <= res_u["trim_likely"] <= 0.0025
+        assert -0.0025 <= res_u["trim_safe"] <= 0.0025
+    out_q = cal.apply(raw_q, is_macro_event=False, surprise_shock=True)
+    assert out_q["p05"] <= out_q["p15"] <= out_q["p50"] <= out_q["p85"] <= out_q["p95"]
