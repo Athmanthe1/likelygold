@@ -2,7 +2,11 @@ name: Update Gold Forecast
 
 on:
   schedule:
-    - cron: "35 3,7,12,17 * * 1-5"
+    - cron: "0 3 * * *"
+    - cron: "45 6 * * *"
+    - cron: "45 11 * * *"
+    - cron: "0 14 * * *"
+    - cron: "35 18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -36,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data/latest.json web/public/data/scorecard.json data/ledger.jsonl
+          git add web/public/data/ data/ledger.jsonl data/basis_state.json data/hourly_vol_profile.json
           if git diff --staged --quiet; then
             echo "No forecast data changes to commit."
           else

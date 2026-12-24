@@ -514,3 +514,21 @@ def test_stage2_har_rv_cj_hpd_mixture_kalman_and_fix_mapping() -> None:
     assert next_ibja_fix_for_utc_time(11, 30) == "PM_1700_IST"
     assert next_ibja_fix_for_utc_time(11, 31) == "AM_1200_IST"
     assert next_ibja_fix_for_utc_time(18, 35) == "AM_1200_IST"
+
+
+def test_intraday_sparkline_builder_and_schema_validation() -> None:
+    from engine.intraday_features import build_intraday_sparkline
+    from engine.pricing import calculate_landed_price
+
+    # Empty fallback cleanly emits []
+    assert build_intraday_sparkline(pd.DataFrame(), pd.DataFrame()) == []
+
+    # 40 hourly bars -> truncated cleanly to <= 36 chronological points with deterministic 24K base 10g parity
+    ts = pd.date_range("2026-12-22T00:00:00Z", periods=40, freq="1h")
+    xau_1h = pd.DataFrame({"timestamp": ts, "close": [3600.0 + i * 2.0 for i in range(40)]})
+    fx_1h = pd.DataFrame({"timestamp": ts, "close": [92.5 for _ in range(40)]})
+    pts = build_intraday_sparkline(xau_1h, fx_1h, max_points=36, lookback_hours=40)
+    assert len(pts) == 36
+    assert pts[0]["ts_utc"] < pts[-1]["ts_utc"]
+    expected_last = round(calculate_landed_price(3600.0 + 39 * 2.0, 92.5, purity="24K", unit="10g", with_gst=False), 2)
+    assert pts[-1]["rate_24k_10g_base"] == pytest.approx(expected_last, rel=1e-6)

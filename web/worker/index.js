@@ -546,6 +546,53 @@ async function fetchUsdInr(env, pythFx = null) {
   throw new Error("Unable to fetch live USD/INR");
 }
 
+const WEEKEND_PULSE_URL = "https://data-api.binance.vision/api/v3/ticker/24hr?symbol=PAXGUSDT";
+const WEEKEND_PULSE_CACHE_TTL_SECONDS = 300;
+
+async function fetchWeekendPulse(cache, ctx) {
+  const pulseCacheKey = new Request("https://edge-cache.internal/api/weekend-pulse", { method: "GET" });
+  if (cache) {
+    try {
+      const hit = await cache.match(pulseCacheKey);
+      if (hit) {
+        return await hit.json();
+      }
+    } catch {
+      // Ignore cache match errors
+    }
+  }
+
+  try {
+    const data = await fetchJsonWithTimeout(WEEKEND_PULSE_URL, 2500);
+    const lastPrice = Number(data?.lastPrice);
+    const pctChange = Number(data?.priceChangePercent);
+    if (!Number.isFinite(lastPrice) || lastPrice <= 0 || !Number.isFinite(pctChange)) {
+      return null;
+    }
+    const status = pctChange >= 1.2 ? "surge" : pctChange <= -1.2 ? "drop" : "quiet";
+    const pulse = {
+      change_pct_24h: round2(pctChange),
+      status,
+    };
+    if (cache && ctx?.waitUntil) {
+      ctx.waitUntil(
+        cache.put(
+          pulseCacheKey,
+          new Response(JSON.stringify(pulse), {
+            headers: {
+              "Content-Type": "application/json; charset=utf-8",
+              "Cache-Control": `public, max-age=${WEEKEND_PULSE_CACHE_TTL_SECONDS}`,
+            },
+          })
+        )
+      );
+    }
+    return pulse;
+  } catch {
+    return null;
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -560,11 +607,13 @@ export default {
 
       try {
         const pyth = await fetchPythQuotes();
-        const [spot, fx] = await Promise.all([
+        const nowDate = new Date();
+        const weekendClosed = isUtcWeekendMarketClosed(nowDate);
+        const [spot, fx, weekendPulse] = await Promise.all([
           fetchSpotGold(env, pyth.xau),
           fetchUsdInr(env, pyth.fx),
+          weekendClosed ? fetchWeekendPulse(cache, ctx) : Promise.resolve(null),
         ]);
-        const nowDate = new Date();
         const payload = {
           xau_usd: round2(spot.price),
           xau_source: spot.source,
@@ -572,7 +621,8 @@ export default {
           fx_source: fx.source,
           updated_at_utc: nowDate.toISOString(),
           intraday_utc_hour: nowDate.getUTCHours(),
-          weekend_closure: isUtcWeekendMarketClosed(nowDate),
+          weekend_closure: weekendClosed,
+          weekend_pulse: weekendPulse,
           rates: calculateRateTable(spot.price, fx.rate),
         };
 

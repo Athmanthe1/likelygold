@@ -44,6 +44,7 @@ from engine.ingest import (
 )
 from engine.intraday_features import (
     MIN_INTRADAY_MULTIPLIER,
+    build_intraday_sparkline,
     load_or_calibrate_next_fix_profile,
     sync_intraday_features,
 )
@@ -172,6 +173,17 @@ def validate_latest_schema(payload: dict[str, Any]) -> None:
             raise ValueError("remaining_vol_multiplier_by_utc_hour must be a 24-element list")
         if not all(MIN_INTRADAY_MULTIPLIER <= float(m) <= 1.00 for m in mults):
             raise ValueError(f"remaining_vol_multiplier_by_utc_hour values must lie in [{MIN_INTRADAY_MULTIPLIER}, 1.00]")
+
+    if "intraday_sparkline" in payload:
+        spark = payload["intraday_sparkline"]
+        if not isinstance(spark, list) or len(spark) > 36:
+            raise ValueError("intraday_sparkline must be a list of at most 36 points")
+        for pt in spark:
+            if not isinstance(pt, dict) or not isinstance(pt.get("ts_utc"), str):
+                raise ValueError(f"Invalid intraday_sparkline entry: {pt}")
+            val = float(pt.get("rate_24k_10g_base", 0.0))
+            if val <= 0:
+                raise ValueError(f"intraday_sparkline rate must be positive: {pt}")
 
     _assert_no_ui_jargon(
         {
@@ -632,7 +644,8 @@ def run_pipeline(
         except Exception as exc:
             logger.warning("Intraday 5m feature sync failed (%s); continuing with cache/fallback", exc)
 
-    hourly_profile, _, _ = load_or_calibrate_next_fix_profile(panel, refresh=refresh_cache)
+    hourly_profile, xau_1h_df, fx_1h_df = load_or_calibrate_next_fix_profile(panel, refresh=refresh_cache)
+    intraday_sparkline = build_intraday_sparkline(xau_1h_df, fx_1h_df, max_points=36, lookback_hours=36)
 
     if use_live_quotes:
         live = get_live_spot_and_fx(
@@ -790,6 +803,7 @@ def run_pipeline(
             "kalman_basis_n_obs": int(basis_kf.n_obs),
         },
         "rates": rates_now,
+        "intraday_sparkline": intraday_sparkline,
         "market_mood": mood_label,
         "event_alert": event_alert,
         "takeaway": _plain_english_takeaway(
@@ -871,7 +885,7 @@ def run_pipeline(
 
     latest_path.parent.mkdir(parents=True, exist_ok=True)
     with open(latest_path, "w", encoding="utf-8") as fh:
-        json.dump(latest_payload, fh, indent=2)
+        json.dump(latest_payload, fh, separators=(",", ":"))
 
     scorecard_path.parent.mkdir(parents=True, exist_ok=True)
     with open(scorecard_path, "w", encoding="utf-8") as fh:

@@ -90,6 +90,16 @@ export interface TechnicalSnapshot {
   };
 }
 
+export interface IntradaySparklinePoint {
+  ts_utc: string;
+  rate_24k_10g_base: number;
+}
+
+export interface WeekendPulse {
+  change_pct_24h: number;
+  status: "quiet" | "surge" | "drop";
+}
+
 export interface LatestForecast {
   schema_version: string;
   generated_at_utc: string;
@@ -112,6 +122,8 @@ export interface LatestForecast {
     kalman_basis_n_obs?: number;
   };
   rates: RateTable;
+  intraday_sparkline?: IntradaySparklinePoint[];
+  weekend_pulse?: WeekendPulse | null;
   market_mood: "Calm Market" | "Big Swings Expected" | string;
   event_alert: string | null;
   takeaway: string;
@@ -128,6 +140,8 @@ export interface LiveRateResponse {
   usd_inr: number;
   fx_source: string;
   updated_at_utc: string;
+  weekend_closure?: boolean;
+  weekend_pulse?: WeekendPulse | null;
   rates: RateTable;
 }
 

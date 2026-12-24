@@ -335,7 +335,14 @@ def test_github_workflow_yaml_validity() -> None:
     on_news = news_wf.get("on") or news_wf.get(True)
     on_retrain = retrain_wf.get("on") or retrain_wf.get(True)
 
-    assert on_update["schedule"][0]["cron"] == "35 3,7,12,17 * * 1-5"
+    update_crons = [item["cron"] for item in on_update["schedule"]]
+    assert update_crons == [
+        "0 3 * * *",
+        "45 6 * * *",
+        "45 11 * * *",
+        "0 14 * * *",
+        "35 18 * * *",
+    ]
     assert "workflow_dispatch" in on_update
     assert on_news["schedule"][0]["cron"] == "15 1,5,9,13,17,21 * * *"
     assert "workflow_dispatch" in on_news
@@ -343,12 +350,23 @@ def test_github_workflow_yaml_validity() -> None:
     assert "workflow_dispatch" in on_retrain
 
     update_steps = update_wf["jobs"]["update-forecast"]["steps"]
+    commit_step = next(s for s in update_steps if "Commit updated forecast data" in s.get("name", ""))
+    for tracked_path in (
+        "web/public/data/",
+        "data/ledger.jsonl",
+        "data/basis_state.json",
+        "data/hourly_vol_profile.json",
+    ):
+        assert tracked_path in commit_step["run"]
     assert any(s.get("uses") == "actions/checkout@v7" for s in update_steps)
     assert any(
         s.get("uses") == "actions/setup-python@v7" and s.get("with", {}).get("python-version") == "3.13"
         for s in update_steps
     )
     retrain_steps = retrain_wf["jobs"]["weekly-audit"]["steps"]
+    retrain_commit = next(s for s in retrain_steps if "Commit weekly audit report" in s.get("name", ""))
+    assert "constants.py" not in retrain_commit["run"]
+    assert "reports/weekly_audit.md" in retrain_commit["run"]
     assert any(s.get("uses") == "actions/checkout@v7" for s in retrain_steps)
     assert any(
         s.get("uses") == "actions/setup-python@v7" and s.get("with", {}).get("python-version") == "3.13"

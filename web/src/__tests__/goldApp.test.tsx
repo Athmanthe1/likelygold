@@ -11,6 +11,10 @@ import {
   formatIstShortDate,
   getAutomationStatus,
   getNewsFreshnessStatus,
+  getNextRateTargetTitle,
+  getPricePositionNote,
+  getSessionPrecisionBadge,
+  getWeekendPulseMessage,
   interpolateCdfProbability,
   isIstWeekend,
   mergeLiveRateIntoForecast,
@@ -34,6 +38,11 @@ const BANNED_JARGON = [
   "variance",
   "ablation",
   "ewma",
+  "kalman",
+  "hpd",
+  "iqr",
+  "har-rv-cj",
+  "paxg",
 ];
 
 function makeLinearCdf(spanHalf = 0.02): number[] {
@@ -776,5 +785,128 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     expect(pb.median).toBeLessThanOrEqual(pb.core_high!);
     expect(pb.core_high!).toBeLessThanOrEqual(pb.likely_high);
     expect(pb.likely_high).toBeLessThanOrEqual(pb.safe_high);
+  });
+
+  it("renders 3-tier range bar, pure-SVG sparkline, precision pill, and weekend pulse without jargon", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T10:00:00Z")); // Sunday IST & UTC closed
+    try {
+      const baseBands = SAMPLE_LATEST.horizons["1d"].bands_pct;
+      const coreForecast: LatestForecast = {
+        ...SAMPLE_LATEST,
+        intraday_sparkline: [
+          { ts_utc: "2026-12-19T06:00:00+00:00", rate_24k_10g_base: 124100 },
+          { ts_utc: "2026-12-19T12:00:00+00:00", rate_24k_10g_base: 124500 },
+          { ts_utc: "2026-12-19T18:00:00+00:00", rate_24k_10g_base: 124900 },
+          { ts_utc: "2026-12-20T00:00:00+00:00", rate_24k_10g_base: 125200 },
+        ],
+        horizons: {
+          ...SAMPLE_LATEST.horizons,
+          "1d": {
+            ...SAMPLE_LATEST.horizons["1d"],
+            bands_pct: { ...baseBands, core_low: -0.004, core_high: 0.006 },
+            price_bands: reanchorPriceBands(SAMPLE_RATES, { ...baseBands, core_low: -0.004, core_high: 0.006 }),
+            next_fix_target_by_utc_hour: Array.from({ length: 24 }, (_, h) => (h > 6 && h <= 11 ? "PM_1700_IST" : "AM_1200_IST")),
+          },
+        },
+      };
+
+      const liveRates = calculateRateTable(3700, 92.5);
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: RequestInfo | URL) => {
+          const url = String(input);
+          if (url.includes("/data/latest.json")) {
+            return new Response(JSON.stringify(coreForecast), { status: 200, headers: { "content-type": "application/json" } });
+          }
+          if (url.includes("/data/news.json")) {
+            return new Response(JSON.stringify(SAMPLE_NEWS), { status: 200, headers: { "content-type": "application/json" } });
+          }
+          if (url.includes("/data/scorecard.json")) {
+            return new Response(JSON.stringify(SAMPLE_SCORECARD), { status: 200, headers: { "content-type": "application/json" } });
+          }
+          if (url.includes("/api/live-rate")) {
+            return new Response(
+              JSON.stringify({
+                xau_usd: 3700,
+                xau_source: "gold-api",
+                usd_inr: 92.5,
+                fx_source: "frankfurter",
+                updated_at_utc: "2026-12-20T10:00:00+00:00",
+                weekend_closure: true,
+                weekend_pulse: { change_pct_24h: 1.5, status: "surge" },
+                rates: liveRates,
+              }),
+              { status: 200, headers: { "content-type": "application/json" } }
+            );
+          }
+          return new Response("Not Found", { status: 404 });
+        })
+      );
+
+      const { container, unmount } = render(<App />);
+      await waitFor(() => {
+        expect(screen.getByTestId("weekend-pulse-banner")).toHaveTextContent(
+          "Weekend Global Surge (+1.5%): Monday's opening rate may start higher."
+        );
+      });
+      expect(screen.getByTestId("core-range-bar")).toBeInTheDocument();
+      expect(screen.getAllByText(/Most Likely Core/i).length).toBeGreaterThanOrEqual(2);
+      expect(screen.getByTestId("price-position-note")).toBeInTheDocument();
+      expect(screen.getByTestId("intraday-sparkline-svg")).toBeInTheDocument();
+      expect(screen.getByTestId("session-precision-badge")).toHaveTextContent("Weekend · Markets Closed");
+      expect(screen.getByTestId("next-rate-horizon")).toBeInTheDocument();
+
+      const domText = (container.textContent ?? "").toLowerCase();
+      for (const term of BANNED_JARGON) {
+        expect(domText).not.toContain(term);
+      }
+      unmount();
+
+      // Verify empty/short sparkline hides SVG gracefully & verify helper logic across precision windows
+      expect(getWeekendPulseMessage({ change_pct_24h: -1.8, status: "drop" })).toContain("Weekend Global Dip (-1.8%)");
+      expect(getWeekendPulseMessage({ change_pct_24h: 0.2, status: "quiet" })).toContain("Weekend Global Pulse: Quiet trading");
+      expect(getPricePositionNote(100_000, { safe_low: 97_000, likely_low: 99_000, core_low: 99_600, median: 100_100, core_high: 100_600, likely_high: 101_000, safe_high: 103_000 })).toBe(
+        "Current rate sits right in the middle of the expected range."
+      );
+      expect(getPricePositionNote(99_200, { safe_low: 97_000, likely_low: 99_000, core_low: 99_600, median: 100_100, core_high: 100_600, likely_high: 101_000, safe_high: 103_000 })).toBe(
+        "Current rate is near the lower end of today's Likely Range."
+      );
+
+      const h1dTest = {
+        ...coreForecast.horizons["1d"],
+        remaining_vol_multiplier_by_utc_hour: Array.from({ length: 24 }, (_, h) => (h === 3 ? 0.35 : h === 17 ? 0.68 : 0.92)),
+      };
+      expect(getSessionPrecisionBadge(h1dTest, new Date("2026-12-16T03:00:00Z")).label).toBe("High-Precision Window");
+      expect(getSessionPrecisionBadge(h1dTest, new Date("2026-12-16T17:00:00Z")).label).toBe("US Settled · Tighter Range");
+      expect(getSessionPrecisionBadge(h1dTest, new Date("2026-12-16T12:00:00Z")).label).toBe("US Session Ahead · Wider Range");
+      expect(getNextRateTargetTitle(h1dTest, new Date("2026-12-16T08:00:00Z"))).toBe("Next Rate Target · 5:00 PM IST");
+      expect(getNextRateTargetTitle(h1dTest, new Date("2026-12-16T03:00:00Z"))).toBe("Next Rate Target · 12:00 PM IST");
+
+      // Render with <3 sparkline points -> SVG hides cleanly
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: RequestInfo | URL) => {
+          const url = String(input);
+          if (url.includes("/data/latest.json")) {
+            return new Response(JSON.stringify({ ...coreForecast, intraday_sparkline: [] }), { status: 200, headers: { "content-type": "application/json" } });
+          }
+          if (url.includes("/data/news.json")) {
+            return new Response(JSON.stringify(SAMPLE_NEWS), { status: 200, headers: { "content-type": "application/json" } });
+          }
+          if (url.includes("/data/scorecard.json")) {
+            return new Response(JSON.stringify(SAMPLE_SCORECARD), { status: 200, headers: { "content-type": "application/json" } });
+          }
+          return new Response("Not Found", { status: 404 });
+        })
+      );
+      render(<App />);
+      await waitFor(() => {
+        expect(screen.getByTestId("hero-estimated-price")).toBeInTheDocument();
+      });
+      expect(screen.queryByTestId("intraday-sparkline-svg")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

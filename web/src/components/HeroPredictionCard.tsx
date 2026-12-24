@@ -1,6 +1,16 @@
-import { AlertTriangle, CalendarOff, CheckCircle2, ShieldAlert, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, CalendarOff, CheckCircle2, Clock, ShieldAlert, TrendingDown, TrendingUp } from "lucide-react";
+import { useMemo } from "react";
 import { useAnimatedNumber } from "../hooks/useAnimatedNumber";
-import { buildDynamicTakeaway, formatInr, isIstWeekend } from "../lib/goldMath";
+import {
+  buildDynamicTakeaway,
+  formatInr,
+  getNextRateTargetTitle,
+  getPricePositionNote,
+  getSessionPrecisionBadge,
+  getWeekendPulseMessage,
+  isIstWeekend,
+  scaleBase24kRate,
+} from "../lib/goldMath";
 import type {
   ForecastHorizon,
   LatestForecast,
@@ -61,12 +71,23 @@ export function HeroPredictionCard({
     4,
     Math.min(100 - likelyStartPct, ((band.likely_high - band.likely_low) / totalSpan) * 100)
   );
+  const hasCoreBand = typeof band.core_low === "number" && typeof band.core_high === "number";
+  const coreStartPct = hasCoreBand
+    ? Math.max(likelyStartPct, Math.min(100, ((band.core_low! - band.safe_low) / totalSpan) * 100))
+    : 0;
+  const coreWidthPct = hasCoreBand
+    ? Math.max(2, Math.min(likelyStartPct + likelyWidthPct - coreStartPct, ((band.core_high! - band.core_low!) / totalSpan) * 100))
+    : 0;
   const nowMarkerPct = Math.max(
     2,
     Math.min(98, ((currentRate - band.safe_low) / totalSpan) * 100)
   );
 
   const weekendClosed = isIstWeekend();
+  const weekendPulseText = weekendClosed ? getWeekendPulseMessage(forecast.weekend_pulse) : null;
+  const nextTargetTitle = getNextRateTargetTitle(forecast.horizons["1d"]);
+  const precisionBadge = getSessionPrecisionBadge(forecast.horizons["1d"]);
+  const positionNote = getPricePositionNote(currentRate, band);
   const shift = forecast.spot_context.overnight_global_shift_pct;
   const shiftPositive = shift >= 0;
   const highSwings = forecast.market_mood.toLowerCase().includes("swing");
@@ -79,8 +100,73 @@ export function HeroPredictionCard({
     activeHorizonKey
   );
 
+  const sparkSvg = useMemo(() => {
+    const pts = forecast.intraday_sparkline;
+    if (!pts || pts.length < 3) {
+      return null;
+    }
+    const vals = pts.map((p) => scaleBase24kRate(p.rate_24k_10g_base, purity, unit, taxMode));
+    const ibjaRef =
+      forecast.spot_context.ibja_reference_24k_10g !== null
+        ? scaleBase24kRate(forecast.spot_context.ibja_reference_24k_10g, purity, unit, taxMode)
+        : null;
+    let minY = Math.min(...vals);
+    let maxY = Math.max(...vals);
+    if (ibjaRef !== null && ibjaRef > 0) {
+      minY = Math.min(minY, ibjaRef);
+      maxY = Math.max(maxY, ibjaRef);
+    }
+    const pad = Math.max(1, (maxY - minY) * 0.14);
+    const lo = minY - pad;
+    const hi = maxY + pad;
+    const span = Math.max(1e-6, hi - lo);
+    const width = 320;
+    const height = 56;
+    const padX = 4;
+    const padY = 6;
+    const innerW = width - padX * 2;
+    const innerH = height - padY * 2;
+    const coords = vals.map((v, idx) => {
+      const x = padX + (idx / (vals.length - 1)) * innerW;
+      const y = padY + ((hi - v) / span) * innerH;
+      return { x, y };
+    });
+    const linePath = coords
+      .map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`)
+      .join(" ");
+    const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${(height - 2).toFixed(1)} L${coords[0].x.toFixed(1)},${(height - 2).toFixed(1)} Z`;
+    const ibjaY =
+      ibjaRef !== null && ibjaRef > 0 ? padY + ((hi - ibjaRef) / span) * innerH : null;
+    return {
+      linePath,
+      areaPath,
+      lastX: coords[coords.length - 1].x,
+      lastY: coords[coords.length - 1].y,
+      ibjaY,
+      ibjaRef,
+      up: vals[vals.length - 1] >= vals[0],
+    };
+  }, [forecast.intraday_sparkline, forecast.spot_context.ibja_reference_24k_10g, purity, unit, taxMode]);
+
+  const precisionPillClasses: Record<typeof precisionBadge.tone, string> = {
+    slate: "bg-stone-100 text-stone-700 ring-stone-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/15",
+    emerald: "bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/25",
+    sky: "bg-sky-50 text-sky-800 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:ring-sky-500/25",
+    amber: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-500/25",
+  };
+
   return (
-    <section
+    <>
+      {weekendPulseText && (
+        <div
+          data-testid="weekend-pulse-banner"
+          className="flex items-center justify-between gap-2 rounded-xl border border-stone-200/90 bg-white/95 px-4 py-2 text-xs font-medium text-stone-700 shadow-xs dark:border-white/10 dark:bg-[#101620] dark:text-zinc-200"
+        >
+          <span>{weekendPulseText}</span>
+        </div>
+      )}
+
+      <section
       aria-label={
         activeHorizonKey === "7d"
           ? "7-Day Gold Price Outlook"
@@ -108,6 +194,25 @@ export function HeroPredictionCard({
         <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>{forecast.event_alert}</span>
+        </div>
+      )}
+
+      {/* Next-Rate Horizon & Precision Badge */}
+      {activeHorizonKey === "1d" && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span
+            data-testid="next-rate-horizon"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-zinc-200"
+          >
+            <Clock className="h-3.5 w-3.5 text-amber-600 dark:text-[#E5B84B]" />
+            <span>{nextTargetTitle}</span>
+          </span>
+          <span
+            data-testid="session-precision-badge"
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${precisionPillClasses[precisionBadge.tone]}`}
+          >
+            {precisionBadge.label}
+          </span>
         </div>
       )}
 
@@ -278,7 +383,13 @@ export function HeroPredictionCard({
               ? "Next 7 Days Expected Price Range"
               : "Tomorrow's Expected Price Range"}
           </h2>
-          <div className="flex items-center gap-4 text-xs text-stone-600 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-stone-600 dark:text-zinc-400">
+            {hasCoreBand && (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-4 rounded-sm bg-amber-600 dark:bg-amber-200" />
+                <span>Most Likely Core</span>
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-4 rounded-sm bg-amber-400 dark:bg-[#E5B84B]" />
               <span>Likely Range</span>
@@ -290,7 +401,7 @@ export function HeroPredictionCard({
           </div>
         </div>
 
-        {/* Visual nested horizontal gauge */}
+        {/* Visual 3-tier nested horizontal gauge */}
         <div className="relative pt-7 pb-2">
           <div
             className="absolute top-0 -translate-x-1/2 text-center transition-all duration-500 ease-out"
@@ -309,11 +420,32 @@ export function HeroPredictionCard({
                 width: `${likelyWidthPct}%`,
               }}
             />
+            {hasCoreBand && (
+              <div
+                data-testid="core-range-bar"
+                title={`Most Likely Core: ${formatInr(band.core_low!)} – ${formatInr(band.core_high!)}`}
+                className="absolute top-1 bottom-1 rounded-full bg-amber-700/45 ring-1 ring-amber-900/20 transition-all duration-500 ease-out dark:bg-white/35 dark:ring-white/50"
+                style={{
+                  left: `${coreStartPct}%`,
+                  width: `${coreWidthPct}%`,
+                }}
+              />
+            )}
             <div
               className="absolute top-0 h-full w-0.5 bg-stone-900 transition-all duration-500 ease-out dark:bg-white"
               style={{ left: `${nowMarkerPct}%` }}
             />
           </div>
+        </div>
+
+        {/* 1-Line Price Position Note + Optional Core Summary */}
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 dark:text-zinc-300">
+          <p data-testid="price-position-note">{positionNote}</p>
+          {hasCoreBand && (
+            <span className="font-mono-num text-[11px] font-medium text-stone-500 dark:text-zinc-400">
+              Most Likely Core: {formatInr(band.core_low!)} – {formatInr(band.core_high!)}
+            </span>
+          )}
         </div>
 
         {/* Boundary Rupee Labels */}
@@ -351,6 +483,73 @@ export function HeroPredictionCard({
             </p>
           </div>
         </div>
+
+        {/* Pure-SVG 24h Intraday Pulse Sparkline */}
+        {sparkSvg && (
+          <div className="mt-4 rounded-lg border border-stone-200/70 bg-white/75 px-3 py-2.5 dark:border-white/[0.07] dark:bg-white/[0.02]">
+            <div className="mb-1 flex items-center justify-between text-[11px] text-stone-500 dark:text-zinc-400">
+              <span className="font-semibold text-stone-700 dark:text-zinc-200">
+                24h Gold Rate Pulse ({purity} · {unit})
+              </span>
+              {sparkSvg.ibjaRef !== null && (
+                <span className="font-mono-num">
+                  IBJA Ref: {formatInr(sparkSvg.ibjaRef)}
+                </span>
+              )}
+            </div>
+            <svg
+              data-testid="intraday-sparkline-svg"
+              viewBox="0 0 320 56"
+              role="img"
+              aria-label="24-hour gold rate pulse chart"
+              className="h-14 w-full overflow-visible"
+              preserveAspectRatio="none"
+            >
+              {sparkSvg.ibjaY !== null && (
+                <line
+                  x1="4"
+                  x2="316"
+                  y1={sparkSvg.ibjaY.toFixed(1)}
+                  y2={sparkSvg.ibjaY.toFixed(1)}
+                  stroke="currentColor"
+                  strokeDasharray="3 3"
+                  className="text-stone-400/70 dark:text-zinc-500/70"
+                  strokeWidth="1"
+                />
+              )}
+              <path
+                d={sparkSvg.areaPath}
+                className={
+                  sparkSvg.up
+                    ? "fill-emerald-500/12 dark:fill-emerald-400/12"
+                    : "fill-amber-500/12 dark:fill-[#E5B84B]/12"
+                }
+              />
+              <path
+                d={sparkSvg.linePath}
+                fill="none"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={
+                  sparkSvg.up
+                    ? "stroke-emerald-600 dark:stroke-emerald-400"
+                    : "stroke-amber-600 dark:stroke-[#E5B84B]"
+                }
+              />
+              <circle
+                cx={sparkSvg.lastX.toFixed(1)}
+                cy={sparkSvg.lastY.toFixed(1)}
+                r="2.6"
+                className={
+                  sparkSvg.up
+                    ? "fill-emerald-600 dark:fill-emerald-400"
+                    : "fill-amber-600 dark:fill-[#E5B84B]"
+                }
+              />
+            </svg>
+          </div>
+        )}
 
         {/* Real-data SVG charts: 7-day cone + distribution cluster curve */}
         <ForecastCharts
@@ -445,5 +644,6 @@ export function HeroPredictionCard({
         {takeaway}
       </p>
     </section>
+    </>
   );
 }

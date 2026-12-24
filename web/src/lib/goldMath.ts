@@ -8,6 +8,7 @@ import type {
   Purity,
   RateTable,
   TaxMode,
+  WeekendPulse,
   WeightUnit,
 } from "../types/gold";
 
@@ -113,6 +114,110 @@ export function formatRelativeTime(isoUtc: string, nowMs = Date.now()): string {
 const PURITIES: Purity[] = ["24K", "22K", "18K"];
 const UNITS: WeightUnit[] = ["10g", "1g"];
 const TAX_MODES: TaxMode[] = ["with_gst", "without_gst"];
+
+const PURITY_FACTORS: Record<Purity, number> = {
+  "24K": 1.0,
+  "22K": 0.916,
+  "18K": 0.75,
+};
+const GRAMS_PER_UNIT: Record<WeightUnit, number> = {
+  "10g": 10.0,
+  "1g": 1.0,
+};
+
+export function scaleBase24kRate(
+  base24k10g: number,
+  purity: Purity,
+  unit: WeightUnit,
+  taxMode: TaxMode
+): number {
+  const scaled =
+    base24k10g *
+    PURITY_FACTORS[purity] *
+    (GRAMS_PER_UNIT[unit] / 10.0) *
+    (taxMode === "with_gst" ? 1.03 : 1.0);
+  return Math.round(scaled * 100) / 100;
+}
+
+export function getNextRateTargetTitle(
+  horizon1d: LatestForecast["horizons"]["1d"],
+  nowDate: Date = new Date()
+): string {
+  const utcHour = nowDate.getUTCHours();
+  const utcMinTotal = utcHour * 60 + nowDate.getUTCMinutes();
+  const fallbackFix =
+    utcMinTotal > 6 * 60 + 20 && utcMinTotal <= 11 * 60 + 30 ? "PM_1700_IST" : "AM_1200_IST";
+  const mapped = horizon1d.next_fix_target_by_utc_hour?.[utcHour];
+  const targetFix = mapped === "PM_1700_IST" || mapped === "AM_1200_IST" ? mapped : fallbackFix;
+
+  if (targetFix === "PM_1700_IST") {
+    return "Next Rate Target · 5:00 PM IST";
+  }
+  const istHour = new Date(nowDate.getTime() + 5.5 * 3_600_000).getUTCHours();
+  return istHour >= 12 ? "Tomorrow 12:00 PM IST" : "Next Rate Target · 12:00 PM IST";
+}
+
+export interface SessionPrecisionBadge {
+  label:
+    | "Weekend · Markets Closed"
+    | "High-Precision Window"
+    | "US Settled · Tighter Range"
+    | "US Session Ahead · Wider Range";
+  tone: "slate" | "emerald" | "sky" | "amber";
+  multiplier: number;
+  isWeekend: boolean;
+}
+
+export function getSessionPrecisionBadge(
+  horizon1d: LatestForecast["horizons"]["1d"],
+  nowDate: Date = new Date()
+): SessionPrecisionBadge {
+  const isWeekend = isUtcWeekendMarketClosed(nowDate);
+  const multiplier = getIntradayVolMultiplier(horizon1d, nowDate);
+  if (isWeekend) {
+    return { label: "Weekend · Markets Closed", tone: "slate", multiplier, isWeekend };
+  }
+  if (multiplier <= 0.45) {
+    return { label: "High-Precision Window", tone: "emerald", multiplier, isWeekend };
+  }
+  if (multiplier <= 0.75) {
+    return { label: "US Settled · Tighter Range", tone: "sky", multiplier, isWeekend };
+  }
+  return { label: "US Session Ahead · Wider Range", tone: "amber", multiplier, isWeekend };
+}
+
+export function getPricePositionNote(currentRate: number, band: PriceBand): string {
+  if (
+    typeof band.core_low === "number" &&
+    typeof band.core_high === "number" &&
+    currentRate >= band.core_low &&
+    currentRate <= band.core_high
+  ) {
+    return "Current rate sits right in the middle of the expected range.";
+  }
+  const spanLikely = Math.max(1e-6, band.likely_high - band.likely_low);
+  const pos = (currentRate - band.likely_low) / spanLikely;
+  if (pos <= 0.3) {
+    return "Current rate is near the lower end of today's Likely Range.";
+  }
+  if (pos >= 0.7) {
+    return "Current rate is near the upper end of today's Likely Range.";
+  }
+  return "Current rate sits right in the middle of the expected range.";
+}
+
+export function getWeekendPulseMessage(pulse?: WeekendPulse | null): string | null {
+  if (!pulse) {
+    return null;
+  }
+  if (pulse.status === "surge") {
+    return `Weekend Global Surge (+${Math.abs(pulse.change_pct_24h).toFixed(1)}%): Monday's opening rate may start higher.`;
+  }
+  if (pulse.status === "drop") {
+    return `Weekend Global Dip (-${Math.abs(pulse.change_pct_24h).toFixed(1)}%): Monday's opening rate may start lower.`;
+  }
+  return "Weekend Global Pulse: Quiet trading while Indian markets are closed.";
+}
 
 export function reanchorPriceBands(rates: RateTable, bandsPct: PriceBand): PriceBandTable {
   const table = {} as PriceBandTable;
@@ -267,6 +372,7 @@ export function mergeLiveRateIntoForecast(
       usd_inr: live.usd_inr,
       fx_source: live.fx_source,
     },
+    weekend_pulse: live.weekend_pulse ?? snapshot.weekend_pulse ?? null,
     rates: live.rates,
     horizons: {
       "1d": {

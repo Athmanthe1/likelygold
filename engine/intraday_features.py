@@ -563,3 +563,63 @@ def load_or_calibrate_next_fix_profile(
 
     fallback = calibrate_next_fix_hourly_multipliers(xau_1h, fx_1h, panel)
     return fallback, xau_1h, fx_1h
+
+
+def build_intraday_sparkline(
+    xau_1h_df: pd.DataFrame,
+    fx_1h_df: pd.DataFrame,
+    max_points: int = 36,
+    lookback_hours: int = 36,
+) -> list[dict[str, Any]]:
+    """Build up to 36 hourly 24K 10g pre-GST INR parity points for the UI intraday sparkline."""
+    if xau_1h_df is None or xau_1h_df.empty or fx_1h_df is None or fx_1h_df.empty:
+        return []
+
+    from engine.pricing import calculate_landed_price
+
+    xau_clean = (
+        xau_1h_df.dropna(subset=["timestamp", "close"])
+        .assign(timestamp=lambda d: pd.to_datetime(d["timestamp"], utc=True))
+        .drop_duplicates(subset=["timestamp"])
+        .sort_values("timestamp")
+    )
+    fx_clean = (
+        fx_1h_df.dropna(subset=["timestamp", "close"])
+        .assign(timestamp=lambda d: pd.to_datetime(d["timestamp"], utc=True))
+        .drop_duplicates(subset=["timestamp"])
+        .sort_values("timestamp")
+    )
+    if xau_clean.empty or fx_clean.empty:
+        return []
+
+    xau_s = xau_clean.set_index("timestamp")["close"].astype(float)
+    fx_s = fx_clean.set_index("timestamp")["close"].astype(float)
+    cutoff = xau_s.index.max() - pd.Timedelta(hours=max(1, int(lookback_hours)))
+    xau_tail = xau_s.loc[xau_s.index >= cutoff].iloc[-max(1, int(max_points)):]
+    if xau_tail.empty:
+        xau_tail = xau_s.iloc[-max(1, int(max_points)):]
+
+    last_fx = float(fx_s.iloc[-1])
+    out: list[dict[str, Any]] = []
+    for ts, xau_val in xau_tail.items():
+        xv = float(xau_val)
+        if not math.isfinite(xv) or xv <= 0:
+            continue
+        fv = _lookup_series_at_time(fx_s, pd.Timestamp(ts), max_gap_hours=24.0)
+        fx_use = float(fv) if fv is not None and math.isfinite(fv) and fv > 0 else last_fx
+        if fx_use <= 0:
+            continue
+        rate_base = calculate_landed_price(
+            xau_usd=xv,
+            usd_inr=fx_use,
+            purity="24K",
+            unit="10g",
+            with_gst=False,
+        )
+        out.append(
+            {
+                "ts_utc": pd.Timestamp(ts).isoformat(),
+                "rate_24k_10g_base": round(float(rate_base), 2),
+            }
+        )
+    return out[-max(1, int(max_points)):]
