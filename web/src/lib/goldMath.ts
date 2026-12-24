@@ -125,7 +125,13 @@ export function reanchorPriceBands(rates: RateTable, bandsPct: PriceBand): Price
         table[tax][purity][unit] = {
           safe_low: Math.round(anchor * (1 + bandsPct.safe_low) * 100) / 100,
           likely_low: Math.round(anchor * (1 + bandsPct.likely_low) * 100) / 100,
+          ...(typeof bandsPct.core_low === "number"
+            ? { core_low: Math.round(anchor * (1 + bandsPct.core_low) * 100) / 100 }
+            : {}),
           median: Math.round(anchor * (1 + bandsPct.median) * 100) / 100,
+          ...(typeof bandsPct.core_high === "number"
+            ? { core_high: Math.round(anchor * (1 + bandsPct.core_high) * 100) / 100 }
+            : {}),
           likely_high: Math.round(anchor * (1 + bandsPct.likely_high) * 100) / 100,
           safe_high: Math.round(anchor * (1 + bandsPct.safe_high) * 100) / 100,
         };
@@ -157,11 +163,22 @@ export function getIntradayVolMultiplier(
     return typeof wk === "number" && Number.isFinite(wk) ? wk : 1.0;
   }
   const utcHour = nowDate.getUTCHours();
-  const raw = Number(mults[utcHour]);
-  if (!Number.isFinite(raw)) {
+  const utcMinute = nowDate.getUTCMinutes();
+  const curRaw = Number(mults[utcHour]);
+  if (!Number.isFinite(curRaw)) {
     return 1.0;
   }
-  return Math.max(0.4, Math.min(1.0, raw));
+  // Skip linear interpolation across the 06:20 UTC (AM fix) and 11:20 UTC (PM fix) reset boundaries
+  const crossesFixBoundary = utcHour === 6 || utcHour === 11;
+  let interp = curRaw;
+  if (!crossesFixBoundary) {
+    const nextRaw = Number(mults[(utcHour + 1) % 24]);
+    if (Number.isFinite(nextRaw)) {
+      const frac = utcMinute / 60;
+      interp = curRaw * (1 - frac) + nextRaw * frac;
+    }
+  }
+  return Math.max(0.22, Math.min(1.0, interp));
 }
 
 export function scaleBandsPctAroundMedian(bandsPct: PriceBand, multiplier: number): PriceBand {
@@ -173,7 +190,13 @@ export function scaleBandsPctAroundMedian(bandsPct: PriceBand, multiplier: numbe
   return {
     safe_low: round6(med + (bandsPct.safe_low - med) * multiplier),
     likely_low: round6(med + (bandsPct.likely_low - med) * multiplier),
+    ...(typeof bandsPct.core_low === "number"
+      ? { core_low: round6(med + (bandsPct.core_low - med) * multiplier) }
+      : {}),
     median: med,
+    ...(typeof bandsPct.core_high === "number"
+      ? { core_high: round6(med + (bandsPct.core_high - med) * multiplier) }
+      : {}),
     likely_high: round6(med + (bandsPct.likely_high - med) * multiplier),
     safe_high: round6(med + (bandsPct.safe_high - med) * multiplier),
   };

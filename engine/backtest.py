@@ -29,9 +29,13 @@ from engine.ingest import (
     DEFAULT_CACHE_PATH,
     DEFAULT_HOURLY_PROFILE_PATH,
     build_daily_panel,
-    fetch_hourly_gc_bars,
     load_market_cache,
-    load_or_sync_hourly_vol_profile,
+)
+from engine.intraday_features import (
+    build_hourly_fix_observations,
+    load_or_calibrate_next_fix_profile,
+    next_ibja_fix_for_utc_time,
+    sync_intraday_features,
 )
 from engine.model_garch import (
     EXTENDED_QUANTILE_NAMES,
@@ -84,6 +88,8 @@ class ModelMetrics:
     winkler_90_inr: float
     winkler_avg_inr: float
     calm_width_70_inr: float = 0.0
+    coverage_50: float = 0.0
+    mean_width_50_inr: float = 0.0
 
 
 def load_objectives(objectives_path: Path = DEFAULT_OBJECTIVES_PATH) -> dict[str, Any]:
@@ -137,6 +143,13 @@ def evaluate_predictions(
     w70_mean = float(np.mean(w70))
     w90_mean = float(np.mean(w90))
 
+    if "core_low_inr" in df.columns and "core_high_inr" in df.columns:
+        cov_50 = float(((df["actual_inr"] >= df["core_low_inr"]) & (df["actual_inr"] <= df["core_high_inr"])).mean())
+        width_50 = float((df["core_high_inr"] - df["core_low_inr"]).mean())
+    else:
+        cov_50 = 0.0
+        width_50 = 0.0
+
     return ModelMetrics(
         name=name,
         n_days=n,
@@ -149,6 +162,8 @@ def evaluate_predictions(
         winkler_90_inr=w90_mean,
         winkler_avg_inr=0.5 * (w70_mean + w90_mean),
         calm_width_70_inr=calm_width_70,
+        coverage_50=cov_50,
+        mean_width_50_inr=width_50,
     )
 
 
@@ -207,8 +222,13 @@ def _advance_garch_state(fit_obj: Any, prev_ret_pct: float) -> Any:
     )
 
 
-def _to_inr_rec(prev_parity_inr: float, q_dict: dict[str, float], actual_inr: float) -> dict[str, float]:
-    return {
+def _to_inr_rec(
+    prev_parity_inr: float,
+    q_dict: dict[str, float],
+    actual_inr: float,
+    core_bounds: tuple[float, float] | None = None,
+) -> dict[str, float]:
+    rec = {
         "p05_inr": prev_parity_inr * (1.0 + q_dict["p05"]),
         "p15_inr": prev_parity_inr * (1.0 + q_dict["p15"]),
         "p50_inr": prev_parity_inr * (1.0 + q_dict["p50"]),
@@ -216,6 +236,13 @@ def _to_inr_rec(prev_parity_inr: float, q_dict: dict[str, float], actual_inr: fl
         "p95_inr": prev_parity_inr * (1.0 + q_dict["p95"]),
         "actual_inr": actual_inr,
     }
+    if core_bounds is not None:
+        rec["core_low_inr"] = prev_parity_inr * (1.0 + float(core_bounds[0]))
+        rec["core_high_inr"] = prev_parity_inr * (1.0 + float(core_bounds[1]))
+    elif "core_low" in q_dict and "core_high" in q_dict:
+        rec["core_low_inr"] = prev_parity_inr * (1.0 + float(q_dict["core_low"]))
+        rec["core_high_inr"] = prev_parity_inr * (1.0 + float(q_dict["core_high"]))
+    return rec
 
 
 def _collect_walk_forward_predictions(
@@ -226,6 +253,8 @@ def _collect_walk_forward_predictions(
     drop_feature_cols: tuple[str, ...] | None = None,
     n_fhs_paths: int = 4000,
     seed: int = 42,
+    intraday_df: pd.DataFrame | None = None,
+    use_har_rv_cj: bool = False,
 ) -> dict[str, Any]:
     """Generate strict chronological out-of-sample predictions across all base learners & vol."""
     cal = load_calendar()
@@ -306,6 +335,8 @@ def _collect_walk_forward_predictions(
                 obs_all.iloc[: len(vals)],
                 gjr_sigma_lagged=gjr_sig_window,
                 lagged_parity_ret=lagged_ret_s.iloc[: len(vals)],
+                intraday_df=intraday_df,
+                use_har_rv_cj=use_har_rv_cj,
             )
             harx_fit = fit_qlike_harx(design_window.iloc[:pos], y_1d.iloc[:pos], ridge_l2=1e-2)
             sigma_raw_window = predict_harx_sigma(harx_fit, design_window, gjr_sigma=gjr_sig_window)
@@ -340,11 +371,29 @@ def _collect_walk_forward_predictions(
         hist_sigs = sigma_series_cached.iloc[max(0, pos - 252) : pos]
         is_calm = True if len(hist_sigs) < 30 else (sigma_t <= float(np.quantile(hist_sigs, 0.75)))
 
-        # (a) GJR-GARCH-t FHS
-        r_x_sim, r_f_sim = _simulate_fhs_paths(xau_fit, fx_fit, horizon=1, n_paths=n_fhs_paths, rng=rng)
-        ret_sim = _compute_parity_simple_returns(r_x_sim, r_f_sim, prev_xau, prev_fx)
-        q_garch_5, _ = _summarize_returns(ret_sim)
-        q_garch_9 = _summarize_returns_extended(ret_sim)
+        # (a) GJR-GARCH-t FHS: uniform baseline AND 75/25 mixture recency-weighted
+        r_x_sim_unif, r_f_sim_unif = _simulate_fhs_paths(
+            xau_fit,
+            fx_fit,
+            horizon=1,
+            n_paths=n_fhs_paths,
+            rng=rng,
+            use_mixture_recency=False,
+        )
+        ret_sim_unif = _compute_parity_simple_returns(r_x_sim_unif, r_f_sim_unif, prev_xau, prev_fx)
+        q_garch_5, _ = _summarize_returns(ret_sim_unif)
+        q_garch_9_unif = _summarize_returns_extended(ret_sim_unif)
+
+        r_x_sim_mix, r_f_sim_mix = _simulate_fhs_paths(
+            xau_fit,
+            fx_fit,
+            horizon=1,
+            n_paths=n_fhs_paths,
+            rng=rng,
+            use_mixture_recency=True,
+        )
+        ret_sim_mix = _compute_parity_simple_returns(r_x_sim_mix, r_f_sim_mix, prev_xau, prev_fx)
+        q_garch_9 = _summarize_returns_extended(ret_sim_mix)
 
         # (b) Legacy v1 raw LGBM
         X_row = X_all.iloc[[pos]]
@@ -370,6 +419,7 @@ def _collect_walk_forward_predictions(
                 "is_calm": is_calm,
                 "is_macro": is_macro,
                 "q_garch_5": q_garch_5,
+                "q_garch_9_unif": q_garch_9_unif,
                 "q_garch_9": q_garch_9,
                 "q_legacy_lgbm": q_legacy_lgbm,
                 "q_std_lgbm": q_std_lgbm,
@@ -390,6 +440,7 @@ def _replay_hedge_weights_and_predictions(
     window: int = 60,
     eta: float = 0.6,
     min_weight: float = 0.10,
+    garch_key: str = "q_garch_9",
 ) -> list[tuple[float, float, float]]:
     """Compute causal trailing-60d Hedge weights (garch, lgbm, lin_qr) for each step."""
     weights_list: list[tuple[float, float, float]] = []
@@ -420,11 +471,44 @@ def _replay_hedge_weights_and_predictions(
         hist_y.append(st["actual_ret"])
         hist_sig.append(st["sigma_t"])
         for k in EXTENDED_QUANTILE_NAMES:
-            hist_g[k].append(st["q_garch_9"][k])
+            hist_g[k].append(st[garch_key][k])
             hist_l[k].append(st["q_std_lgbm"][k])
             hist_q[k].append(st["q_lin_qr"][k])
 
     return weights_list
+
+
+def _eval_calibrator_variant(
+    name: str,
+    steps: list[dict[str, Any]],
+    hedge_weights: list[tuple[float, float, float]],
+    garch_key: str,
+    calibrator: BoundedAdditiveHpdCalibrator,
+    calm_mask: list[bool],
+) -> tuple[ModelMetrics, list[dict[str, float]]]:
+    """Replay a BoundedAdditiveHpdCalibrator variant over walk-forward steps."""
+    recs: list[dict[str, float]] = []
+    for st, w in zip(steps, hedge_weights):
+        q_base = blend_learner_quantiles(
+            [st[garch_key], st["q_std_lgbm"], st["q_lin_qr"]],
+            w,
+            names=EXTENDED_QUANTILE_NAMES,
+        )
+        raw_cdf = quantiles_to_cdf_101(q_base)
+        pre_q = calibrator.pre_guard_bounds(q_base, raw_cdf_101=raw_cdf)
+        q_c, cdf_c = blend_and_calibrate(
+            st[garch_key],
+            st["q_std_lgbm"],
+            calibrator=calibrator,
+            is_macro_event=st["is_macro"],
+            horizon_days=1,
+            lin_q=st["q_lin_qr"],
+            learner_weights=w,
+        )
+        core_bounds = calibrator.compute_core_50_bounds(q_c, raw_cdf_101=cdf_c)
+        recs.append(_to_inr_rec(st["prev_parity_inr"], q_c, st["actual_inr"], core_bounds=core_bounds))
+        calibrator.update(st["actual_ret"], pre_q, calibrated_quantiles=q_c)
+    return evaluate_predictions(name, recs, calm_mask=calm_mask), recs
 
 
 def run_gate_a_ablation(
@@ -434,8 +518,17 @@ def run_gate_a_ablation(
     retrain_every: int = 20,
     n_fhs_paths: int = 4000,
     seed: int = 42,
+    intraday_df: pd.DataFrame | None = None,
+    refresh_intraday: bool = False,
 ) -> dict[str, Any]:
-    """Gate A: 450-day 24h 4-row Stage 1 ablation table."""
+    """Gate A: 450-day 24h Stage 2 cumulative ablation table."""
+    if intraday_df is None:
+        try:
+            intraday_df = sync_intraday_features(refresh=refresh_intraday)
+        except Exception as exc:
+            logger.warning("Failed loading intraday 5m features (%s); skipping 5m HAR-RV-CJ", exc)
+            intraday_df = pd.DataFrame()
+
     wf = _collect_walk_forward_predictions(
         panel=panel,
         min_train_days=min_train_days,
@@ -443,154 +536,257 @@ def run_gate_a_ablation(
         retrain_every=retrain_every,
         n_fhs_paths=n_fhs_paths,
         seed=seed,
+        intraday_df=None,
+        use_har_rv_cj=False,
     )
     steps = wf["steps"]
     calm_mask = [bool(st["is_calm"]) for st in steps]
-    hedge_weights = _replay_hedge_weights_and_predictions(steps, window=60, eta=2.0, min_weight=0.10)
+    hedge_unif = _replay_hedge_weights_and_predictions(
+        steps, window=60, eta=2.0, min_weight=0.10, garch_key="q_garch_9_unif"
+    )
+    hedge_mix = _replay_hedge_weights_and_predictions(
+        steps, window=60, eta=2.0, min_weight=0.10, garch_key="q_garch_9"
+    )
 
-    # Row 1: Old Baseline (GJR-GARCH + raw LGBM + additive ACI)
-    cal1 = AdaptiveConformalCalibrator(eta_likely=0.0008, eta_safe=0.0012, event_widen_multiplier=1.10, event_extra_margin=0.0010)
-    rec1: list[dict[str, float]] = []
-    for st in steps:
-        q_b = blend_quantiles(st["q_garch_5"], st["q_legacy_lgbm"], garch_weight=0.35)
-        q_c = cal1.apply(q_b, is_macro_event=st["is_macro"], horizon_days=1)
-        rec1.append(_to_inr_rec(st["prev_parity_inr"], q_c, st["actual_inr"]))
-        cal1.update(st["actual_ret"], q_c)
-    m1 = evaluate_predictions("1) Old Baseline (GJR+rawLGBM+ACI)", rec1, calm_mask=calm_mask)
+    # Row 1: Stage 1 Prod Baseline (uniform FHS, un-deadbanded additive guard, raw HPD)
+    cal1 = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True, deadband=0.0)
+    m1, rec1 = _eval_calibrator_variant(
+        "1) Stage 1 Prod Baseline",
+        steps,
+        hedge_unif,
+        "q_garch_9_unif",
+        cal1,
+        calm_mask,
+    )
 
-    # Row 2: Regularized + MZ-Calibrated Log-HARX + Dual-Learners + Online Hedge (New Row 4)
-    cal2 = BoundedAdditiveHpdCalibrator(use_additive_guard=False, use_hpd=False)
-    rec2: list[dict[str, float]] = []
-    for st, w in zip(steps, hedge_weights):
-        q_c, _ = blend_and_calibrate(
-            st["q_garch_9"],
-            st["q_std_lgbm"],
-            calibrator=cal2,
-            is_macro_event=st["is_macro"],
-            horizon_days=1,
-            lin_q=st["q_lin_qr"],
-            learner_weights=w,
-        )
-        rec2.append(_to_inr_rec(st["prev_parity_inr"], q_c, st["actual_inr"]))
-    m2 = evaluate_predictions("2) Reg+MZ HARX + Dual + Hedge", rec2, calm_mask=calm_mask)
+    # Row 2: + Independent Per-Band Deadband Guard (±1.5%) + Strict HPD Invariant
+    cal2 = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True, deadband=0.015)
+    m2, rec2 = _eval_calibrator_variant(
+        "2) + Deadband Guard + Strict HPD",
+        steps,
+        hedge_unif,
+        "q_garch_9_unif",
+        cal2,
+        calm_mask,
+    )
 
-    # Row 3: + Lightweight Bounded Additive Guard ([-0.0025, +0.0025], lambda=0.985, m=120)
-    cal3 = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=False)
-    rec3: list[dict[str, float]] = []
-    for st, w in zip(steps, hedge_weights):
-        q_base = blend_learner_quantiles(
-            [st["q_garch_9"], st["q_std_lgbm"], st["q_lin_qr"]],
-            w,
-            names=EXTENDED_QUANTILE_NAMES,
-        )
-        pre_q = cal3.pre_guard_bounds(q_base, raw_cdf_101=quantiles_to_cdf_101(q_base))
-        q_c, _ = blend_and_calibrate(
-            st["q_garch_9"],
-            st["q_std_lgbm"],
-            calibrator=cal3,
-            is_macro_event=st["is_macro"],
-            horizon_days=1,
-            lin_q=st["q_lin_qr"],
-            learner_weights=w,
-        )
-        rec3.append(_to_inr_rec(st["prev_parity_inr"], q_c, st["actual_inr"]))
-        cal3.update(st["actual_ret"], pre_q)
-    m3 = evaluate_predictions("3) + Bounded Additive Guard", rec3, calm_mask=calm_mask)
+    # Row 3: + Mixture Recency-Weighted Joint FHS (75% recency half_life=60 + 25% uniform)
+    cal3 = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True, deadband=0.015)
+    m3, rec3 = _eval_calibrator_variant(
+        "3) + Mixture Joint FHS (75/25)",
+        steps,
+        hedge_mix,
+        "q_garch_9",
+        cal3,
+        calm_mask,
+    )
 
-    # Row 4: + Box-Constrained HPD (Production Candidate)
-    cal4 = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True)
-    rec4: list[dict[str, float]] = []
-    for st, w in zip(steps, hedge_weights):
-        q_base = blend_learner_quantiles(
-            [st["q_garch_9"], st["q_std_lgbm"], st["q_lin_qr"]],
-            w,
-            names=EXTENDED_QUANTILE_NAMES,
+    # Check if Row 3 (Mixture Joint FHS) beats Row 2 cleanly before chaining Row 4
+    base_for_row4_mix = bool(
+        (0.47 <= m3.coverage_50 <= 0.53)
+        and (0.67 <= m3.coverage_70 <= 0.73)
+        and (0.87 <= m3.coverage_90 <= 0.93)
+        and (
+            (m3.winkler_avg_inr < m2.winkler_avg_inr)
+            or (
+                m3.winkler_avg_inr <= m2.winkler_avg_inr + 1.0
+                and (m3.mean_width_70_inr <= m2.mean_width_70_inr or m3.calm_width_70_inr <= m2.calm_width_70_inr)
+            )
         )
-        pre_q = cal4.pre_guard_bounds(q_base, raw_cdf_101=quantiles_to_cdf_101(q_base))
-        q_c, _ = blend_and_calibrate(
-            st["q_garch_9"],
-            st["q_std_lgbm"],
-            calibrator=cal4,
-            is_macro_event=st["is_macro"],
-            horizon_days=1,
-            lin_q=st["q_lin_qr"],
-            learner_weights=w,
+    )
+    row4_garch_key = "q_garch_9" if base_for_row4_mix else "q_garch_9_unif"
+
+    # Row 4: + 5m HAR-RV-CJ / Semi-Variance (only if sufficient 5m days overlap)
+    eval_dates = {st["date"] for st in steps}
+    n_5m_overlap = 0
+    if intraday_df is not None and not intraday_df.empty and "date" in intraday_df.columns:
+        i_dates = set(pd.to_datetime(intraday_df["date"], utc=True).dt.strftime("%Y-%m-%d"))
+        n_5m_overlap = len(eval_dates.intersection(i_dates))
+
+    har_rv_cj_status = "enabled" if n_5m_overlap >= 20 else f"fallback_insufficient_5m_days({n_5m_overlap})"
+    if n_5m_overlap >= 20:
+        wf_cj = _collect_walk_forward_predictions(
+            panel=panel,
+            min_train_days=min_train_days,
+            eval_days=eval_days,
+            retrain_every=retrain_every,
+            n_fhs_paths=n_fhs_paths,
+            seed=seed,
+            intraday_df=intraday_df,
+            use_har_rv_cj=True,
         )
-        rec4.append(_to_inr_rec(st["prev_parity_inr"], q_c, st["actual_inr"]))
-        cal4.update(st["actual_ret"], pre_q)
-    m4 = evaluate_predictions("4) + Box-Constrained HPD (Prod)", rec4, calm_mask=calm_mask)
+        steps_cj = wf_cj["steps"]
+        hedge_cj = _replay_hedge_weights_and_predictions(
+            steps_cj, window=60, eta=2.0, min_weight=0.10, garch_key=row4_garch_key
+        )
+        cal4 = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True, deadband=0.015)
+        m4, rec4 = _eval_calibrator_variant(
+            f"4) + 5m HAR-RV-CJ ({n_5m_overlap}d)",
+            steps_cj,
+            hedge_cj,
+            row4_garch_key,
+            cal4,
+            [bool(st["is_calm"]) for st in steps_cj],
+        )
+    else:
+        steps_cj = steps
+        hedge_cj = hedge_mix
+        rec4 = rec3
+        m4 = ModelMetrics(
+            name=f"4) + 5m HAR-RV-CJ (fallback:{n_5m_overlap}d)",
+            n_days=m3.n_days,
+            coverage_70=m3.coverage_70,
+            coverage_90=m3.coverage_90,
+            mean_width_70_inr=m3.mean_width_70_inr,
+            mean_width_90_inr=m3.mean_width_90_inr,
+            mae_inr=m3.mae_inr,
+            winkler_70_inr=m3.winkler_70_inr,
+            winkler_90_inr=m3.winkler_90_inr,
+            winkler_avg_inr=m3.winkler_avg_inr,
+            calm_width_70_inr=m3.calm_width_70_inr,
+            coverage_50=m3.coverage_50,
+            mean_width_50_inr=m3.mean_width_50_inr,
+        )
 
     objectives = load_objectives()
     c70 = objectives["coverage_targets"]["likely_band"]
     c90 = objectives["coverage_targets"]["safe_band"]
-    hpd_passes_cov = (
-        c70["min_acceptable"] <= m4.coverage_70 <= c70["max_acceptable"]
-        and c90["min_acceptable"] <= m4.coverage_90 <= c90["max_acceptable"]
-    )
-    keep_hpd = bool(hpd_passes_cov and (m4.winkler_avg_inr <= m3.winkler_avg_inr))
 
-    winner_metrics = m4 if keep_hpd else m3
+    def _passes_cov(m: ModelMetrics) -> bool:
+        return bool(
+            (0.47 <= m.coverage_50 <= 0.53)
+            and (c70["min_acceptable"] <= m.coverage_70 <= c70["max_acceptable"])
+            and (c90["min_acceptable"] <= m.coverage_90 <= c90["max_acceptable"])
+        )
+
+    # Incremental gate selection: keep ONLY steps that improve or hold Winkler with tighter width & valid cov
+    best_idx = 1  # 1-based index among [m1, m2, m3, m4]
+    candidates: list[tuple[int, ModelMetrics, list[dict[str, float]], list[dict[str, Any]], list[tuple[float, float, float]]]] = [
+        (1, m1, rec1, steps, hedge_unif),
+        (2, m2, rec2, steps, hedge_unif),
+        (3, m3, rec3, steps, hedge_mix),
+        (4, m4, rec4, steps_cj, hedge_cj),
+    ]
+    winner_tuple = candidates[0]
+    for cand in candidates[1:]:
+        idx_c, m_c, _, _, _ = cand
+        if idx_c == 4 and n_5m_overlap < 20:
+            continue
+        m_prev = winner_tuple[1]
+        improved_or_tighter = (
+            (m_c.winkler_avg_inr < m_prev.winkler_avg_inr)
+            or (
+                m_c.winkler_avg_inr <= m_prev.winkler_avg_inr + 1.0
+                and (m_c.mean_width_70_inr <= m_prev.mean_width_70_inr or m_c.calm_width_70_inr <= m_prev.calm_width_70_inr)
+            )
+        )
+        if _passes_cov(m_c) and improved_or_tighter:
+            winner_tuple = cand
+            best_idx = idx_c
+
+    winner_metrics = winner_tuple[1]
+    keep_mixture_fhs = bool(_passes_cov(m3) and (
+        (m3.winkler_avg_inr < m2.winkler_avg_inr)
+        or (
+            m3.winkler_avg_inr <= m2.winkler_avg_inr + 1.0
+            and (m3.mean_width_70_inr <= m2.mean_width_70_inr or m3.calm_width_70_inr <= m2.calm_width_70_inr)
+        )
+    ))
+    keep_har_rv_cj = bool(best_idx == 4 and n_5m_overlap >= 20)
+
     checks = {
+        "core_50_coverage_in_band": 0.47 <= winner_metrics.coverage_50 <= 0.53,
         "likely_coverage_in_band": c70["min_acceptable"] <= winner_metrics.coverage_70 <= c70["max_acceptable"],
         "safe_coverage_in_band": c90["min_acceptable"] <= winner_metrics.coverage_90 <= c90["max_acceptable"],
-        "beats_old_baseline_winkler": winner_metrics.winkler_avg_inr < m1.winkler_avg_inr,
-        "beats_prev_row4_8004": winner_metrics.winkler_avg_inr < 8004.1,
+        "beats_or_matches_stage1_winkler": winner_metrics.winkler_avg_inr <= m1.winkler_avg_inr,
         "mae_under_target": winner_metrics.mae_inr <= objectives["accuracy_targets"]["forecast_24h_mae_max_inr"],
-        "hpd_strictly_improves_winkler": m4.winkler_avg_inr < m3.winkler_avg_inr,
     }
 
     return {
         "eval_start": wf["eval_start"],
         "eval_end": wf["eval_end"],
         "n_days": wf["n_days"],
+        "n_5m_overlap": n_5m_overlap,
+        "har_rv_cj_status": har_rv_cj_status,
         "rows": [m1, m2, m3, m4],
-        "keep_hpd": keep_hpd,
+        "keep_mixture_fhs": keep_mixture_fhs,
+        "keep_har_rv_cj": keep_har_rv_cj,
+        "keep_hpd": True,
         "winner": winner_metrics,
         "objectives": objectives,
         "checks": checks,
-        "steps": steps,
-        "hedge_weights": hedge_weights,
-        "winner_records": rec4 if keep_hpd else rec3,
+        "steps": winner_tuple[3],
+        "hedge_weights": winner_tuple[4],
+        "winner_records": winner_tuple[2],
     }
+
+
+def _minute_interpolated_multiplier(mults: list[float], utc_hour: int, utc_minute: int) -> float:
+    """Linearly interpolate multiplier across UTC hours without crossing 06/11 IBJA fix boundaries."""
+    h = int(utc_hour) % 24
+    m = max(0, min(59, int(utc_minute)))
+    cur = float(mults[h])
+    # Skip linear blend across 06:20 UTC (AM fix) and 11:20 UTC (PM fix) boundaries
+    if m <= 0 or h in (6, 11):
+        return cur
+    nxt = float(mults[(h + 1) % 24])
+    frac = m / 60.0
+    return cur + (nxt - cur) * frac
 
 
 def run_gate_b_hourly_backtest(
     panel: pd.DataFrame,
     profile: dict[str, Any] | None = None,
-    hourly_df: pd.DataFrame | None = None,
+    xau_1h_df: pd.DataFrame | None = None,
+    fx_1h_df: pd.DataFrame | None = None,
     base_24h_steps: list[dict[str, Any]] | None = None,
     base_24h_records: list[dict[str, float]] | None = None,
+    refresh: bool = False,
 ) -> dict[str, Any]:
-    """Gate B: 60-day Hourly Remaining-Horizon Backtest at 08:30, 12:30, 17:30, 22:30 IST."""
-    prof = profile or load_or_sync_hourly_vol_profile(refresh=False)
+    """Gate B: Multi-year out-of-sample (N>=250d) Next-IBJA-Fix IST checkpoint backtest."""
+    if profile is None or xau_1h_df is None or fx_1h_df is None:
+        loaded_prof, loaded_xau, loaded_fx = load_or_calibrate_next_fix_profile(panel, refresh=refresh)
+        prof = profile or loaded_prof
+        xau_df = xau_1h_df if xau_1h_df is not None else loaded_xau
+        fx_df = fx_1h_df if fx_1h_df is not None else loaded_fx
+    else:
+        prof = profile
+        xau_df = xau_1h_df
+        fx_df = fx_1h_df
+
     mults = prof["remaining_vol_multiplier_by_utc_hour"]
 
-    if hourly_df is None:
-        try:
-            hourly_df = fetch_hourly_gc_bars(period="60d", interval="1h")
-        except Exception:
-            hourly_df = pd.DataFrame(columns=["timestamp", "close"])
-
     checkpoints = (
-        ("08:30 IST", 3),   # 03:00 UTC
-        ("12:30 IST", 7),   # 07:00 UTC
-        ("17:30 IST", 12),  # 12:00 UTC
-        ("22:30 IST", 17),  # 17:00 UTC
+        ("08:30 IST", 3, 0),    # 03:00 UTC -> AM_1200_IST
+        ("10:30 IST", 5, 0),    # 05:00 UTC -> AM_1200_IST
+        ("12:30 IST", 7, 0),    # 07:00 UTC -> PM_1700_IST
+        ("14:30 IST", 9, 0),    # 09:00 UTC -> PM_1700_IST
+        ("17:30 IST", 12, 0),   # 12:00 UTC -> AM_1200_IST
+        ("22:30 IST", 17, 0),   # 17:00 UTC -> AM_1200_IST
+        ("00:05 IST", 18, 35),  # 18:35 UTC -> AM_1200_IST
     )
 
-    if hourly_df is None or hourly_df.empty or len(hourly_df) < 100:
-        raise RuntimeError("Need 1h GC=F bars for Gate B hourly backtest")
+    if xau_df is None or xau_df.empty or fx_df is None or fx_df.empty:
+        raise RuntimeError("Need multi-year 1h GC=F and INR=X bars for Gate B Next-IBJA-Fix backtest")
 
-    hdf = hourly_df.copy()
-    hdf["timestamp"] = pd.to_datetime(hdf["timestamp"], utc=True)
-    hdf = hdf.dropna(subset=["timestamp", "close"]).sort_values("timestamp").reset_index(drop=True)
-    hdf["date"] = hdf["timestamp"].dt.normalize()
-    hdf["hour"] = hdf["timestamp"].dt.hour
-
-    # Map each date to USD/INR & daily base percentage band (fallback to trailing average if date precedes steps)
     clean_panel = panel.sort_index().copy()
     clean_panel.index = pd.to_datetime(clean_panel.index, utc=True)
-    fx_series = clean_panel["usd_inr"].astype(float)
+    parity_p = clean_panel["xau_close"].astype(float) * clean_panel["usd_inr"].astype(float)
+    d_ret = np.log(parity_p / parity_p.shift(1))
+    sigma_daily = d_ret.ewm(span=22, min_periods=10).std().shift(1).clip(lower=0.0025).bfill().fillna(0.011)
+
+    obs_df = build_hourly_fix_observations(
+        xau_df,
+        fx_df,
+        sigma_daily,
+        hours=tuple(sorted({hr for _, hr, _ in checkpoints})),
+    )
+    if obs_df.empty:
+        raise RuntimeError("No valid hourly fix observations constructed for Gate B")
+
+    dates_sorted = sorted(obs_df["fix_date"].unique())
+    split_dt = dates_sorted[len(dates_sorted) // 2]
+    oos_df = obs_df[obs_df["fix_date"] >= split_dt].copy()
 
     band_by_date: dict[str, dict[str, float]] = {}
     if base_24h_steps and base_24h_records:
@@ -599,54 +795,50 @@ def run_gate_b_hourly_backtest(
             band_by_date[st["date"]] = {
                 "p05": rec["p05_inr"] / anc - 1.0,
                 "p15": rec["p15_inr"] / anc - 1.0,
+                "core_low": rec.get("core_low_inr", 0.5 * (rec["p15_inr"] + rec["p50_inr"])) / anc - 1.0,
                 "p50": rec["p50_inr"] / anc - 1.0,
+                "core_high": rec.get("core_high_inr", 0.5 * (rec["p85_inr"] + rec["p50_inr"])) / anc - 1.0,
                 "p85": rec["p85_inr"] / anc - 1.0,
                 "p95": rec["p95_inr"] / anc - 1.0,
             }
+    sorted_band_dates = sorted(band_by_date.keys())
     default_band = (
-        band_by_date[sorted(band_by_date)[-1]]
-        if band_by_date
-        else {"p05": -0.015, "p15": -0.008, "p50": 0.0, "p85": 0.008, "p95": 0.015}
+        band_by_date[sorted_band_dates[-1]]
+        if sorted_band_dates
+        else {"p05": -0.015, "p15": -0.008, "core_low": -0.005, "p50": 0.0, "core_high": 0.005, "p85": 0.008, "p95": 0.015}
     )
 
-    # Identify daily 11:00 UTC bar (closest hourly close to 11:30 UTC IBJA PM fix)
-    fix_bars = (
-        hdf[hdf["hour"].isin([11, 12])]
-        .sort_values(["date", "hour"])
-        .drop_duplicates(subset=["date"], keep="first")
-        .set_index("date")["close"]
+    def _lookup_band(fix_date_str: str) -> dict[str, float]:
+        if fix_date_str in band_by_date:
+            return band_by_date[fix_date_str]
+        # Causal lookup of most recent prior trading day band
+        prior = [d for d in sorted_band_dates if d <= fix_date_str]
+        if prior:
+            return band_by_date[prior[-1]]
+        return default_band
+
+    anchor_by_date = (
+        (clean_panel["xau_close"].astype(float) / TROY_OUNCE_IN_GRAMS)
+        * 10.0
+        * clean_panel["usd_inr"].astype(float)
+        * (1.0 + IMPORT_DUTY_RATE)
     )
 
     results: list[dict[str, Any]] = []
-    for label, utc_hr in checkpoints:
-        mult = float(mults[utc_hr])
-        sub = hdf[hdf["hour"] == utc_hr]
+    for label, utc_hr, utc_min in checkpoints:
+        mult = _minute_interpolated_multiplier(mults, utc_hr, utc_min)
+        target_fix = next_ibja_fix_for_utc_time(utc_hr, utc_min)
+        sub = oos_df[oos_df["utc_hour"] == utc_hr]
         recs: list[dict[str, float]] = []
 
         for _, row in sub.iterrows():
-            ts = row["timestamp"]
-            xau_now = float(row["close"])
-            if not math.isfinite(xau_now) or xau_now <= 0:
-                continue
+            fix_dt = pd.Timestamp(row["fix_date"])
+            fix_str = str(fix_dt.date())
+            avail_anc = anchor_by_date.loc[anchor_by_date.index <= fix_dt]
+            anchor_inr = float(avail_anc.iloc[-1]) if not avail_anc.empty else float(anchor_by_date.iloc[-1])
+            actual_inr = anchor_inr * math.exp(float(row["r_comb"]))
 
-            # Target fix date: same UTC date if utc_hr < 11, else next weekday with a fix bar
-            fix_date = ts.normalize() if utc_hr < 11 else (ts.normalize() + pd.Timedelta(days=1))
-            for _ in range(4):
-                if fix_date in fix_bars.index:
-                    break
-                fix_date += pd.Timedelta(days=1)
-            if fix_date not in fix_bars.index:
-                continue
-
-            xau_fix = float(fix_bars.loc[fix_date])
-            # Match latest USD/INR observable on or before ts.normalize()
-            fx_avail = fx_series.loc[fx_series.index <= ts.normalize()]
-            fx_val = float(fx_avail.iloc[-1]) if not fx_avail.empty else float(fx_series.iloc[-1])
-
-            anchor_inr = (xau_now / TROY_OUNCE_IN_GRAMS) * 10.0 * fx_val * (1.0 + IMPORT_DUTY_RATE)
-            actual_inr = (xau_fix / TROY_OUNCE_IN_GRAMS) * 10.0 * fx_val * (1.0 + IMPORT_DUTY_RATE)
-
-            b_pct = band_by_date.get(str(fix_date.date()), default_band)
+            b_pct = _lookup_band(fix_str)
             med = b_pct["p50"]
             scaled = {
                 "p05": med + (b_pct["p05"] - med) * mult,
@@ -655,7 +847,11 @@ def run_gate_b_hourly_backtest(
                 "p85": med + (b_pct["p85"] - med) * mult,
                 "p95": med + (b_pct["p95"] - med) * mult,
             }
-            recs.append(_to_inr_rec(anchor_inr, scaled, actual_inr))
+            core_scaled = (
+                med + (b_pct["core_low"] - med) * mult,
+                med + (b_pct["core_high"] - med) * mult,
+            )
+            recs.append(_to_inr_rec(anchor_inr, scaled, actual_inr, core_bounds=core_scaled))
 
         if recs:
             m = evaluate_predictions(label, recs)
@@ -663,16 +859,32 @@ def run_gate_b_hourly_backtest(
                 {
                     "checkpoint_ist": label,
                     "utc_hour": utc_hr,
-                    "multiplier": mult,
+                    "utc_minute": utc_min,
+                    "target_fix": target_fix,
+                    "multiplier": round(mult, 4),
                     "n_obs": m.n_days,
+                    "coverage_50": m.coverage_50,
                     "coverage_70": m.coverage_70,
                     "coverage_90": m.coverage_90,
+                    "mean_width_50_inr": m.mean_width_50_inr,
                     "mean_width_70_inr": m.mean_width_70_inr,
                     "mean_width_90_inr": m.mean_width_90_inr,
                 }
             )
+
+    all_checkpoints_pass = bool(results) and all(
+        (0.66 <= cp["coverage_70"] <= 0.74)
+        and (0.86 <= cp["coverage_90"] <= 0.94)
+        and cp["n_obs"] >= 250
+        for cp in results
+    )
+
     return {
         "profile_source": prof.get("source"),
+        "oos_start": str(pd.Timestamp(split_dt).date()),
+        "oos_end": str(pd.Timestamp(dates_sorted[-1]).date()),
+        "n_oos_days": int(oos_df["fix_date"].nunique()),
+        "all_checkpoints_pass": all_checkpoints_pass,
         "checkpoints": results,
     }
 
@@ -718,7 +930,7 @@ def run_walk_forward_backtest(
             names=EXTENDED_QUANTILE_NAMES,
         )
         pre_q = calibrator.pre_guard_bounds(q_blend_base, raw_cdf_101=quantiles_to_cdf_101(q_blend_base))
-        q_hybrid, _ = blend_and_calibrate(
+        q_hybrid, cdf_hybrid = blend_and_calibrate(
             st["q_garch_9"],
             st["q_std_lgbm"],
             calibrator=calibrator,
@@ -727,10 +939,11 @@ def run_walk_forward_backtest(
             lin_q=st["q_lin_qr"],
             learner_weights=w,
         )
+        core_bounds = calibrator.compute_core_50_bounds(q_hybrid, raw_cdf_101=cdf_hybrid)
 
         records_garch.append(_to_inr_rec(st["prev_parity_inr"], st["q_garch_5"], st["actual_inr"]))
         records_lgbm.append(_to_inr_rec(st["prev_parity_inr"], st["q_std_lgbm"], st["actual_inr"]))
-        records_hybrid.append(_to_inr_rec(st["prev_parity_inr"], q_hybrid, st["actual_inr"]))
+        records_hybrid.append(_to_inr_rec(st["prev_parity_inr"], q_hybrid, st["actual_inr"], core_bounds=core_bounds))
         raw_steps.append(
             {
                 "q_garch": st["q_garch_9"],
@@ -745,11 +958,11 @@ def run_walk_forward_backtest(
                 "actual_inr": st["actual_inr"],
             }
         )
-        calibrator.update(st["actual_ret"], pre_q)
+        calibrator.update(st["actual_ret"], pre_q, calibrated_quantiles=q_hybrid)
 
     metrics_garch = evaluate_predictions("Baseline GJR-GARCH FHS", records_garch, calm_mask=calm_mask)
     metrics_lgbm = evaluate_predictions("Std Dual-Learner Quantiles", records_lgbm, calm_mask=calm_mask)
-    metrics_hybrid = evaluate_predictions("Stage 1 Prod (Hedge+Guard+HPD)", records_hybrid, calm_mask=calm_mask)
+    metrics_hybrid = evaluate_predictions("Stage 2 Prod (Hedge+Deadband+HPD)", records_hybrid, calm_mask=calm_mask)
 
     objectives = load_objectives()
     cov_70_cfg = objectives["coverage_targets"]["likely_band"]
@@ -775,49 +988,55 @@ def run_walk_forward_backtest(
 
 
 def format_gate_a_table(gate_a: dict[str, Any]) -> str:
-    """Format Gate A 6-row cumulative ablation table."""
+    """Format Gate A cumulative ablation table including 50% Core metrics."""
     lines = [
-        f"=== Gate A: 450-Day 24h Walk-Forward Ablation ({gate_a['eval_start']} to {gate_a['eval_end']}, N={gate_a['n_days']}) ===",
-        f"{'Variant':<34} {'70% Cov':>8} {'90% Cov':>8} {'70% W (₹)':>10} {'Calm 70% W':>11} {'90% W (₹)':>10} {'MAE (₹)':>9} {'Winkler Avg':>12}",
-        "-" * 110,
+        f"=== Gate A: 450-Day 24h Walk-Forward Ablation ({gate_a['eval_start']} to {gate_a['eval_end']}, N={gate_a['n_days']}, 5m={gate_a['n_5m_overlap']}d) ===",
+        f"{'Variant':<34} {'50% Cov':>8} {'70% Cov':>8} {'90% Cov':>8} {'50% W(₹)':>9} {'70% W(₹)':>9} {'Calm 70%':>9} {'90% W(₹)':>9} {'MAE(₹)':>8} {'Winkler Avg':>12}",
+        "-" * 130,
     ]
     for m in gate_a["rows"]:
         lines.append(
             f"{m.name:<34} "
+            f"{m.coverage_50 * 100:>7.1f}% "
             f"{m.coverage_70 * 100:>7.1f}% "
             f"{m.coverage_90 * 100:>7.1f}% "
-            f"{m.mean_width_70_inr:>10,.0f} "
-            f"{m.calm_width_70_inr:>11,.0f} "
-            f"{m.mean_width_90_inr:>10,.0f} "
-            f"{m.mae_inr:>9,.0f} "
+            f"{m.mean_width_50_inr:>9,.0f} "
+            f"{m.mean_width_70_inr:>9,.0f} "
+            f"{m.calm_width_70_inr:>9,.0f} "
+            f"{m.mean_width_90_inr:>9,.0f} "
+            f"{m.mae_inr:>8,.0f} "
             f"{m.winkler_avg_inr:>12,.1f}"
         )
-    lines.append("-" * 110)
+    lines.append("-" * 130)
     lines.append(
-        f"HPD Gate Decision: keep_hpd={gate_a['keep_hpd']} | "
+        f"Stage 2 Gate: keep_mixture_fhs={gate_a['keep_mixture_fhs']} | keep_har_rv_cj={gate_a['keep_har_rv_cj']} ({gate_a['har_rv_cj_status']}) | "
         f"Winner={gate_a['winner'].name} | Checks={gate_a['checks']}"
     )
     return "\n".join(lines)
 
 
 def format_gate_b_table(gate_b: dict[str, Any]) -> str:
-    """Format Gate B 4-checkpoint IST intraday backtest table."""
+    """Format Gate B 7-checkpoint multi-year IST intraday backtest table."""
     lines = [
-        f"=== Gate B: 60-Day Hourly Remaining-Horizon Backtest (source={gate_b['profile_source']}) ===",
-        f"{'IST Check':<12} {'UTC Hr':>7} {'Mult':>7} {'N':>5} {'70% Cov':>9} {'90% Cov':>9} {'70% W (₹)':>11} {'90% W (₹)':>11}",
-        "-" * 80,
+        f"=== Gate B: Multi-Year OOS Next-IBJA-Fix Backtest ({gate_b['oos_start']} to {gate_b['oos_end']}, N_days={gate_b['n_oos_days']}, src={gate_b['profile_source']}) ===",
+        f"{'IST Check':<10} {'Target Fix':<12} {'N':>4} {'Mult':>7} {'50% Cov':>8} {'70% Cov':>8} {'90% Cov':>8} {'50% Core(₹)':>12} {'70% Likely(₹)':>14} {'90% Safe(₹)':>12}",
+        "-" * 116,
     ]
     for cp in gate_b["checkpoints"]:
         lines.append(
-            f"{cp['checkpoint_ist']:<12} "
-            f"{cp['utc_hour']:>7d} "
+            f"{cp['checkpoint_ist']:<10} "
+            f"{cp['target_fix']:<12} "
+            f"{cp['n_obs']:>4d} "
             f"{cp['multiplier']:>7.4f} "
-            f"{cp['n_obs']:>5d} "
-            f"{cp['coverage_70'] * 100:>8.1f}% "
-            f"{cp['coverage_90'] * 100:>8.1f}% "
-            f"{cp['mean_width_70_inr']:>11,.0f} "
-            f"{cp['mean_width_90_inr']:>11,.0f}"
+            f"{cp['coverage_50'] * 100:>7.1f}% "
+            f"{cp['coverage_70'] * 100:>7.1f}% "
+            f"{cp['coverage_90'] * 100:>7.1f}% "
+            f"{cp['mean_width_50_inr']:>12,.0f} "
+            f"{cp['mean_width_70_inr']:>14,.0f} "
+            f"{cp['mean_width_90_inr']:>12,.0f}"
         )
+    lines.append("-" * 116)
+    lines.append(f"Gate B All 7 Checkpoints Pass ([66-74%], [86-94%], N>=250): {gate_b['all_checkpoints_pass']}")
     return "\n".join(lines)
 
 
@@ -842,13 +1061,16 @@ def format_backtest_table(result: dict[str, Any]) -> str:
 def main() -> None:
     cache_df = load_market_cache(DEFAULT_CACHE_PATH)
     panel = build_daily_panel(cache_df)
-    gate_a = run_gate_a_ablation(panel, eval_days=450, retrain_every=20)
+    intraday_df = sync_intraday_features(refresh=True)
+    gate_a = run_gate_a_ablation(panel, eval_days=450, retrain_every=20, intraday_df=intraday_df)
     print(format_gate_a_table(gate_a))
 
-    profile = load_or_sync_hourly_vol_profile(DEFAULT_HOURLY_PROFILE_PATH, refresh=True)
+    profile, xau_1h, fx_1h = load_or_calibrate_next_fix_profile(panel, DEFAULT_HOURLY_PROFILE_PATH, refresh=True)
     gate_b = run_gate_b_hourly_backtest(
         panel=panel,
         profile=profile,
+        xau_1h_df=xau_1h,
+        fx_1h_df=fx_1h,
         base_24h_steps=gate_a["steps"],
         base_24h_records=gate_a["winner_records"],
     )

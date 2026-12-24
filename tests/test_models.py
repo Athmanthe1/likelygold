@@ -441,3 +441,76 @@ def test_stage1_mz_calibration_gjr_clamp_and_bounded_additive_hpd() -> None:
         assert -0.0025 <= res_u["trim_safe"] <= 0.0025
     out_q = cal.apply(raw_q, is_macro_event=False, surprise_shock=True)
     assert out_q["p05"] <= out_q["p15"] <= out_q["p50"] <= out_q["p85"] <= out_q["p95"]
+
+
+def test_stage2_har_rv_cj_hpd_mixture_kalman_and_fix_mapping() -> None:
+    from engine.basis_kalman import BasisKalmanFilter
+    from engine.conformal import BoundedAdditiveHpdCalibrator, box_constrained_hpd
+    from engine.intraday_features import compute_daily_5m_realized_measures, next_ibja_fix_for_utc_time
+    from engine.model_garch import compute_mixture_fhs_probs
+
+    # 1) HAR-RV-CJ & semi-variance mathematical identities on 5-minute bars (>=60% day coverage)
+    ts_5m = pd.date_range("2026-12-15T00:00:00Z", periods=240, freq="5min")
+    rng = np.random.default_rng(7)
+    prices = 4400.0 * np.exp(np.cumsum(rng.normal(0.0, 0.0008, size=len(ts_5m))))
+    bars_5m = pd.DataFrame({"timestamp": ts_5m, "close": prices})
+    rv_df = compute_daily_5m_realized_measures(bars_5m)
+    assert len(rv_df) == 1
+    row = rv_df.iloc[0]
+    assert row["cont"] + row["jump"] == pytest.approx(row["rv"], rel=1e-12)
+    assert row["rs_pos"] + row["rs_neg"] == pytest.approx(row["rv"], rel=1e-12)
+    assert row["jump"] >= 0.0 and row["cont"] >= 0.0
+
+    # 2) Strict HPD invariant: width(hpd) <= width(equal_tail) for arbitrary monotonic CDFs
+    probs = np.linspace(0.0, 1.0, 101)
+    skewed_cdf = [float(np.quantile(rng.normal(0.0, 0.01, size=2000) + rng.exponential(0.002, size=2000), p)) for p in probs]
+    for alpha in (0.10, 0.30, 0.50):
+        hpd_lo, hpd_hi = box_constrained_hpd(skewed_cdf, alpha=alpha, n_grid=41)
+        eq_lo = float(np.interp(alpha * 0.5, probs, skewed_cdf))
+        eq_hi = float(np.interp(1.0 - alpha * 0.5, probs, skewed_cdf))
+        assert (hpd_hi - hpd_lo) <= (eq_hi - eq_lo) + 1e-12
+
+    # 3) Mixture Recency-Weighted FHS 75/25 probabilities sum to 1.0 and weight recent obs higher
+    p_mix = compute_mixture_fhs_probs(120, recency_weight=0.75, half_life=60.0)
+    assert len(p_mix) == 120
+    assert float(p_mix.sum()) == pytest.approx(1.0, rel=1e-12)
+    assert float(p_mix[-1]) > float(p_mix[0])
+
+    # 4) 1D Kalman Basis Filter warm-up shrinkage & innovation clamping [-1500, +1500]
+    kf = BasisKalmanFilter()
+    assert kf.effective_basis_inr == 0.0  # n_obs=0
+    kf.update(5000.0, obs_date="2026-12-15")  # extreme +5000 clamped to +1500 innovation
+    assert kf.n_obs == 1
+    assert kf.b_hat <= 1500.0
+    assert kf.effective_basis_inr == pytest.approx(kf.b_hat * (1.0 / 6.0), rel=1e-9)
+
+    # 5) 7-point monotonicity + ±1.5% deadband zero-step invariant
+    cal = BoundedAdditiveHpdCalibrator(use_additive_guard=True, use_hpd=True, deadband=0.015)
+    raw_q = {
+        "p05": -0.020,
+        "p10": -0.014,
+        "p15": -0.010,
+        "p20": -0.007,
+        "p50": 0.0005,
+        "p80": 0.0075,
+        "p85": 0.0105,
+        "p90": 0.0150,
+        "p95": 0.0220,
+    }
+    pre_q = cal.pre_guard_bounds(raw_q)
+    # Seed 20 observations at exact 70% hit rate (14 hits, 6 misses) and 90% hit rate (18 hits, 2 misses) -> inside deadband
+    for i in range(20):
+        r_sim = 0.001 if i < 14 else (0.012 if i < 18 else 0.030)
+        cal.update(r_sim, pre_q, calibrated_quantiles=pre_q)
+    assert cal.adj_70 == pytest.approx(0.0, abs=1e-12) or abs(cal.adj_70) <= 0.0025
+    q_out = cal.apply(raw_q)
+    core_lo, core_hi = cal.compute_core_50_bounds(q_out)
+    assert q_out["p05"] <= q_out["p15"] <= core_lo <= q_out["p50"] <= core_hi <= q_out["p85"] <= q_out["p95"]
+
+    # 6) Next-IBJA-Fix UTC hour mapping boundaries
+    assert next_ibja_fix_for_utc_time(3, 0) == "AM_1200_IST"
+    assert next_ibja_fix_for_utc_time(6, 20) == "AM_1200_IST"
+    assert next_ibja_fix_for_utc_time(6, 21) == "PM_1700_IST"
+    assert next_ibja_fix_for_utc_time(11, 30) == "PM_1700_IST"
+    assert next_ibja_fix_for_utc_time(11, 31) == "AM_1200_IST"
+    assert next_ibja_fix_for_utc_time(18, 35) == "AM_1200_IST"

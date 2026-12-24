@@ -212,11 +212,21 @@ def test_cross_source_spot_divergence_check() -> None:
 
 def test_live_spot_and_fx_multi_source_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("TWELVE_DATA_API_KEY", raising=False)
-    # Gold-API fails -> should fall back to yfinance GC=F
+    # Pyth, Gold-API, and Swissquote fail -> should fall back to yfinance GC=F
+    monkeypatch.setattr(
+        ingest,
+        "fetch_pyth_quotes",
+        lambda **kwargs: (_ for _ in ()).throw(requests.Timeout("pyth timeout")),
+    )
     monkeypatch.setattr(
         ingest,
         "fetch_gold_api_spot",
         lambda **kwargs: (_ for _ in ()).throw(requests.Timeout("gold-api timeout")),
+    )
+    monkeypatch.setattr(
+        ingest,
+        "fetch_swissquote_xau_spot",
+        lambda **kwargs: (_ for _ in ()).throw(requests.Timeout("swissquote timeout")),
     )
     monkeypatch.setattr(
         ingest,
@@ -237,6 +247,80 @@ def test_live_spot_and_fx_multi_source_fallback(monkeypatch: pytest.MonkeyPatch)
     assert res["usd_inr"].source == "frankfurter"
     assert res["usd_inr"].price == 90.5
     assert res["fx_divergence"]["diverged"] is False
+
+
+def test_pyth_hermes_and_swissquote_bbo_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _FakeResp:
+        def __init__(self, status_code: int, payload: object):
+            self.status_code = status_code
+            self._payload = payload
+
+        def raise_for_status(self) -> None:
+            if self.status_code >= 400:
+                raise requests.HTTPError(f"HTTP {self.status_code}")
+
+        def json(self) -> object:
+            return self._payload
+
+    now_epoch = int(datetime.now(timezone.utc).timestamp())
+    pyth_payload = {
+        "parsed": [
+            {
+                "id": ingest.PYTH_XAU_FEED_ID.replace("0x", ""),
+                "price": {"price": "445025000000", "expo": -8, "publish_time": now_epoch},
+            },
+            {
+                "id": ingest.PYTH_USD_INR_FEED_ID.replace("0x", ""),
+                "price": {"price": "9125000000", "expo": -8, "publish_time": now_epoch},
+            },
+        ]
+    }
+    swissquote_payload = [
+        {
+            "spreadProfilePrices": [
+                {"spreadProfile": "standard", "bid": 4449.5, "ask": 4450.5},
+                {"spreadProfile": "prime", "bid": 4450.0, "ask": 4450.6},
+            ]
+        }
+    ]
+
+    monkeypatch.setattr(ingest.requests, "get", lambda *a, **k: _FakeResp(200, pyth_payload))
+    pyth_res = ingest.fetch_pyth_quotes()
+    assert pyth_res["XAU/USD"].source == "pyth"
+    assert pyth_res["XAU/USD"].price == pytest.approx(4450.25)
+    assert pyth_res["USD/INR"].source == "pyth"
+    assert pyth_res["USD/INR"].price == pytest.approx(91.25)
+
+    monkeypatch.setattr(ingest.requests, "get", lambda *a, **k: _FakeResp(200, swissquote_payload))
+    sq = ingest.fetch_swissquote_xau_spot()
+    assert sq.source == "swissquote"
+    assert sq.price == pytest.approx(4450.0)
+
+    # Pyth & gold-api fail -> fallback to Swissquote before yfinance
+    monkeypatch.setattr(
+        ingest,
+        "fetch_pyth_quotes",
+        lambda **kwargs: (_ for _ in ()).throw(requests.HTTPError("401")),
+    )
+    monkeypatch.setattr(
+        ingest,
+        "fetch_gold_api_spot",
+        lambda **kwargs: (_ for _ in ()).throw(requests.Timeout("timeout")),
+    )
+    monkeypatch.setattr(ingest, "fetch_swissquote_xau_spot", lambda **kwargs: sq)
+    monkeypatch.setattr(
+        ingest,
+        "fetch_frankfurter_usd_inr",
+        lambda **kwargs: ingest.SpotQuote("USD/INR", 91.2, "frankfurter", datetime.now(timezone.utc)),
+    )
+    monkeypatch.setattr(
+        ingest,
+        "fetch_yfinance_spot",
+        lambda symbol, **k: ingest.SpotQuote(symbol, 4450.0 if symbol == "GC=F" else 91.2, "yfinance", datetime.now(timezone.utc)),
+    )
+    res = ingest.get_live_spot_and_fx()
+    assert res["xau_usd"].source == "swissquote"
+    assert res["xau_usd"].price == pytest.approx(4450.0)
 
 
 def test_incremental_parquet_cache(tmp_path: Path) -> None:

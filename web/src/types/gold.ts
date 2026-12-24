@@ -8,7 +8,9 @@ export type SignalDirection = "Bullish" | "Neutral" | "Bearish";
 export interface PriceBand {
   safe_low: number;
   likely_low: number;
+  core_low?: number;
   median: number;
+  core_high?: number;
   likely_high: number;
   safe_high: number;
 }
@@ -31,10 +33,13 @@ export interface HorizonPayload {
   daily_path?: DailyHorizonStep[];
   remaining_vol_multiplier_by_utc_hour?: number[];
   weekend_multiplier?: number;
+  next_fix_target_by_utc_hour?: string[];
   active_session_preview?: {
     utc_hour: number;
     multiplier: number;
     is_weekend: boolean;
+    next_fix?: string;
+    core_width_24k_10g_gst?: number;
     likely_width_24k_10g_gst: number;
     safe_width_24k_10g_gst: number;
   };
@@ -103,6 +108,8 @@ export interface LatestForecast {
     ibja_reference_24k_10g: number | null;
     ibja_source: string | null;
     spot_divergence_warning: string | null;
+    kalman_basis_inr?: number;
+    kalman_basis_n_obs?: number;
   };
   rates: RateTable;
   market_mood: "Calm Market" | "Big Swings Expected" | string;

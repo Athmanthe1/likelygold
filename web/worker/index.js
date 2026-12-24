@@ -89,8 +89,23 @@ export function getIntradayVolMultiplier(horizon1d, nowDate = new Date()) {
     const wk = horizon1d?.weekend_multiplier;
     return typeof wk === "number" && Number.isFinite(wk) ? wk : 1.0;
   }
-  const raw = Number(mults[nowDate.getUTCHours()]);
-  return Number.isFinite(raw) ? Math.max(0.4, Math.min(1.0, raw)) : 1.0;
+  const utcHour = nowDate.getUTCHours();
+  const utcMinute = nowDate.getUTCMinutes();
+  const curRaw = Number(mults[utcHour]);
+  if (!Number.isFinite(curRaw)) {
+    return 1.0;
+  }
+  // Skip linear interpolation across the 06:20 UTC (AM fix) and 11:20 UTC (PM fix) reset boundaries
+  const crossesFixBoundary = utcHour === 6 || utcHour === 11;
+  let interp = curRaw;
+  if (!crossesFixBoundary) {
+    const nextRaw = Number(mults[(utcHour + 1) % 24]);
+    if (Number.isFinite(nextRaw)) {
+      const frac = utcMinute / 60;
+      interp = curRaw * (1 - frac) + nextRaw * frac;
+    }
+  }
+  return Math.max(0.22, Math.min(1.0, interp));
 }
 
 export function reanchorHorizon1dForLiveRate(horizon1d, rates, nowDate = new Date()) {
@@ -104,7 +119,13 @@ export function reanchorHorizon1dForLiveRate(horizon1d, rates, nowDate = new Dat
       : {
           safe_low: round6(med + (bp.safe_low - med) * mult),
           likely_low: round6(med + (bp.likely_low - med) * mult),
+          ...(typeof bp.core_low === "number"
+            ? { core_low: round6(med + (bp.core_low - med) * mult) }
+            : {}),
           median: med,
+          ...(typeof bp.core_high === "number"
+            ? { core_high: round6(med + (bp.core_high - med) * mult) }
+            : {}),
           likely_high: round6(med + (bp.likely_high - med) * mult),
           safe_high: round6(med + (bp.safe_high - med) * mult),
         };
@@ -126,7 +147,13 @@ export function reanchorHorizon1dForLiveRate(horizon1d, rates, nowDate = new Dat
         priceBands[tax][purity][unit] = {
           safe_low: round2(anchor * (1 + scaledBandsPct.safe_low)),
           likely_low: round2(anchor * (1 + scaledBandsPct.likely_low)),
+          ...(typeof scaledBandsPct.core_low === "number"
+            ? { core_low: round2(anchor * (1 + scaledBandsPct.core_low)) }
+            : {}),
           median: round2(anchor * (1 + scaledBandsPct.median)),
+          ...(typeof scaledBandsPct.core_high === "number"
+            ? { core_high: round2(anchor * (1 + scaledBandsPct.core_high)) }
+            : {}),
           likely_high: round2(anchor * (1 + scaledBandsPct.likely_high)),
           safe_high: round2(anchor * (1 + scaledBandsPct.safe_high)),
         };
@@ -409,12 +436,62 @@ async function maybeTriggerStaleGithubDispatch(env, cache, ctx) {
   return true;
 }
 
-async function fetchSpotGold(env) {
+const PYTH_XAU_ID = "765d2ba906dbc32ca17cc11f5310a89e9ee1f6420508c63861f2f8ba4ee34bb2";
+const PYTH_USD_INR_ID = "0ac0f9a2886fc2dd708bc66cc2cea359052ce89d324f45d95fadbc6c4fcf1809";
+const PYTH_HERMES_URL = `https://hermes.pyth.network/v2/updates/price/latest?ids[]=0x${PYTH_XAU_ID}&ids[]=0x${PYTH_USD_INR_ID}`;
+const SWISSQUOTE_XAU_URL = "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD";
+
+async function fetchPythQuotes() {
+  const out = { xau: null, fx: null };
   try {
-    const data = await fetchJsonWithTimeout("https://api.gold-api.com/price/XAU");
+    const data = await fetchJsonWithTimeout(PYTH_HERMES_URL, 3000);
+    const parsed = Array.isArray(data?.parsed) ? data.parsed : [];
+    const nowSec = Math.floor(Date.now() / 1000);
+    for (const item of parsed) {
+      const id = String(item?.id || "").toLowerCase().replace(/^0x/, "");
+      const rawP = Number(item?.price?.price);
+      const expo = Number(item?.price?.expo);
+      const pubTime = Number(item?.price?.publish_time || 0);
+      if (!Number.isFinite(rawP) || !Number.isFinite(expo)) continue;
+      if (pubTime > 0 && nowSec - pubTime > 86400 * 3) continue;
+      const val = rawP * 10 ** expo;
+      if (!Number.isFinite(val) || val <= 0) continue;
+      if (id === PYTH_XAU_ID) out.xau = val;
+      if (id === PYTH_USD_INR_ID) out.fx = val;
+    }
+  } catch {
+    // Ignore Pyth error/401 and fall through cleanly
+  }
+  return out;
+}
+
+async function fetchSpotGold(env, pythXau = null) {
+  if (Number.isFinite(pythXau) && pythXau > 0) {
+    return { price: pythXau, source: "pyth" };
+  }
+
+  try {
+    const data = await fetchJsonWithTimeout("https://api.gold-api.com/price/XAU", 4000);
     const price = Number(data?.price);
     if (Number.isFinite(price) && price > 0) {
       return { price, source: "gold-api" };
+    }
+  } catch {
+    // Fall through to Swissquote
+  }
+
+  try {
+    const sq = await fetchJsonWithTimeout(SWISSQUOTE_XAU_URL, 4000);
+    const profiles = Array.isArray(sq) && sq[0]?.spreadProfilePrices ? sq[0].spreadProfilePrices : [];
+    const chosen =
+      profiles.find((p) => String(p?.spreadProfile || "").toLowerCase() === "standard") ||
+      profiles.find((p) => String(p?.spreadProfile || "").toLowerCase() === "prime") ||
+      profiles[0];
+    if (chosen) {
+      const mid = 0.5 * (Number(chosen.bid) + Number(chosen.ask));
+      if (Number.isFinite(mid) && mid > 0) {
+        return { price: mid, source: "swissquote" };
+      }
     }
   } catch {
     // Fall through to Twelve Data
@@ -432,7 +509,11 @@ async function fetchSpotGold(env) {
   throw new Error("Unable to fetch live XAU/USD");
 }
 
-async function fetchUsdInr(env) {
+async function fetchUsdInr(env, pythFx = null) {
+  if (Number.isFinite(pythFx) && pythFx > 0) {
+    return { rate: pythFx, source: "pyth" };
+  }
+
   if (env?.TWELVE_DATA_API_KEY) {
     try {
       const url = `https://api.twelvedata.com/price?symbol=USD/INR&apikey=${encodeURIComponent(env.TWELVE_DATA_API_KEY)}`;
@@ -478,7 +559,11 @@ export default {
       }
 
       try {
-        const [spot, fx] = await Promise.all([fetchSpotGold(env), fetchUsdInr(env)]);
+        const pyth = await fetchPythQuotes();
+        const [spot, fx] = await Promise.all([
+          fetchSpotGold(env, pyth.xau),
+          fetchUsdInr(env, pyth.fx),
+        ]);
         const nowDate = new Date();
         const payload = {
           xau_usd: round2(spot.price),

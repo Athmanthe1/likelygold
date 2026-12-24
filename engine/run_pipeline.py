@@ -16,6 +16,11 @@ if __package__ in (None, ""):
 
 import pandas as pd
 
+from engine.basis_kalman import (
+    DEFAULT_BASIS_STATE_PATH,
+    load_or_bootstrap_basis_filter,
+    save_basis_state,
+)
 from engine.config.constants import (
     DEFAULT_LOCAL_SPREAD_INR_PER_10G,
     GRAMS_PER_UNIT,
@@ -35,8 +40,12 @@ from engine.ingest import (
     fetch_ibja_rates,
     get_live_spot_and_fx,
     load_market_cache,
-    load_or_sync_hourly_vol_profile,
     sync_historical_cache,
+)
+from engine.intraday_features import (
+    MIN_INTRADAY_MULTIPLIER,
+    load_or_calibrate_next_fix_profile,
+    sync_intraday_features,
 )
 from engine.model_garch import forecast_garch_fhs
 from engine.model_lgbm import (
@@ -123,6 +132,9 @@ def validate_latest_schema(payload: dict[str, Any]) -> None:
             <= bands["safe_high"]
         ):
             raise ValueError(f"Invalid band ordering in horizon {h_key}: {bands}")
+        if "core_low" in bands and "core_high" in bands:
+            if not (bands["likely_low"] <= bands["core_low"] <= bands["median"] <= bands["core_high"] <= bands["likely_high"]):
+                raise ValueError(f"Invalid 50% core band ordering in horizon {h_key}: {bands}")
 
         cdf = h["cdf_101"]
         if not isinstance(cdf, list) or len(cdf) != 101:
@@ -142,6 +154,9 @@ def validate_latest_schema(payload: dict[str, Any]) -> None:
                         <= r_b["safe_high"]
                     ):
                         raise ValueError(f"Invalid INR band order for {h_key}.{gst_key}.{purity}.{unit}")
+                    if "core_low" in r_b and "core_high" in r_b:
+                        if not (r_b["likely_low"] <= r_b["core_low"] <= r_b["median"] <= r_b["core_high"] <= r_b["likely_high"]):
+                            raise ValueError(f"Invalid 50% core INR band order for {h_key}.{gst_key}.{purity}.{unit}")
 
     daily_path = payload["horizons"].get("7d", {}).get("daily_path", [])
     for step in daily_path:
@@ -149,15 +164,14 @@ def validate_latest_schema(payload: dict[str, Any]) -> None:
         if not (b["safe_low"] <= b["likely_low"] <= b["median"] <= b["likely_high"] <= b["safe_high"]):
             raise ValueError(f"Invalid daily_path band order for day {step.get('day')}: {b}")
 
-    # Check UI text fields specifically for jargon
     # Validate optional additive intraday hourly multiplier curve when present
     h1d = payload["horizons"]["1d"]
     if "remaining_vol_multiplier_by_utc_hour" in h1d:
         mults = h1d["remaining_vol_multiplier_by_utc_hour"]
         if not isinstance(mults, list) or len(mults) != 24:
             raise ValueError("remaining_vol_multiplier_by_utc_hour must be a 24-element list")
-        if not all(0.40 <= float(m) <= 1.00 for m in mults):
-            raise ValueError("remaining_vol_multiplier_by_utc_hour values must lie in [0.40, 1.00]")
+        if not all(MIN_INTRADAY_MULTIPLIER <= float(m) <= 1.00 for m in mults):
+            raise ValueError(f"remaining_vol_multiplier_by_utc_hour values must lie in [{MIN_INTRADAY_MULTIPLIER}, 1.00]")
 
     _assert_no_ui_jargon(
         {
@@ -233,16 +247,24 @@ def backfill_ledger(
         if entry.get("resolved"):
             if isinstance(calibrator, BoundedAdditiveHpdCalibrator):
                 actual_ret = entry.get("actual_return_1d")
-                bands_pct = entry.get("base_bands_pct_1d") or entry.get("bands_pct_1d")
-                if actual_ret is not None and isinstance(bands_pct, dict):
+                eval_pct = entry.get("bands_pct_1d")
+                base_pct = entry.get("base_bands_pct_1d") or eval_pct
+                if actual_ret is not None and isinstance(base_pct, dict) and isinstance(eval_pct, dict):
                     pre_q = {
-                        "p05": float(bands_pct["safe_low"]),
-                        "p15": float(bands_pct["likely_low"]),
-                        "p50": float(bands_pct["median"]),
-                        "p85": float(bands_pct["likely_high"]),
-                        "p95": float(bands_pct["safe_high"]),
+                        "p05": float(base_pct["safe_low"]),
+                        "p15": float(base_pct["likely_low"]),
+                        "p50": float(base_pct["median"]),
+                        "p85": float(base_pct["likely_high"]),
+                        "p95": float(base_pct["safe_high"]),
                     }
-                    calibrator.update(float(actual_ret), pre_q)
+                    eval_q = {
+                        "p05": float(eval_pct["safe_low"]),
+                        "p15": float(eval_pct["likely_low"]),
+                        "p50": float(eval_pct["median"]),
+                        "p85": float(eval_pct["likely_high"]),
+                        "p95": float(eval_pct["safe_high"]),
+                    }
+                    calibrator.update(float(actual_ret), pre_q, calibrated_quantiles=eval_q)
             elif isinstance(calibrator, CqrRwcCalibrator):
                 actual_ret = entry.get("actual_return_1d")
                 bands_pct = entry.get("bands_pct_1d")
@@ -295,7 +317,7 @@ def backfill_ledger(
                     "p85": float(base_pct["likely_high"]),
                     "p95": float(base_pct["safe_high"]),
                 }
-                conf_res = calibrator.update(actual_ret, pre_q)
+                conf_res = calibrator.update(actual_ret, pre_q, calibrated_quantiles=q_dict)
                 state_after = {
                     "trim_likely": round(conf_res["trim_likely"], 6),
                     "trim_safe": round(conf_res["trim_safe"], 6),
@@ -573,8 +595,10 @@ def _compute_oof_hedge_and_warmstart(
                 k: float(w[0] * garch_oof[k][i] + w[1] * lgbm_dict[k][i] + w[2] * lin_dict[k][i])
                 for k in EXTENDED_QUANTILE_NAMES
             }
-            pre_q = calibrator.pre_guard_bounds(q_base, raw_cdf_101=quantiles_to_cdf_101(q_base))
-            calibrator.update(float(y_tail[i]), pre_q)
+            raw_cdf = quantiles_to_cdf_101(q_base)
+            pre_q = calibrator.pre_guard_bounds(q_base, raw_cdf_101=raw_cdf)
+            q_cal = calibrator.apply(q_base, raw_cdf_101=raw_cdf)
+            calibrator.update(float(y_tail[i]), pre_q, calibrated_quantiles=q_cal)
 
     return weights
 
@@ -602,7 +626,13 @@ def run_pipeline(
     if panel.empty:
         raise RuntimeError("Daily market panel is empty; run ingest --sync-cache first")
 
-    hourly_profile = load_or_sync_hourly_vol_profile(refresh=refresh_cache)
+    if refresh_cache:
+        try:
+            sync_intraday_features(refresh=True)
+        except Exception as exc:
+            logger.warning("Intraday 5m feature sync failed (%s); continuing with cache/fallback", exc)
+
+    hourly_profile, _, _ = load_or_calibrate_next_fix_profile(panel, refresh=refresh_cache)
 
     if use_live_quotes:
         live = get_live_spot_and_fx(
@@ -631,13 +661,14 @@ def run_pipeline(
     ledger_entries = _load_ledger(ledger_path)
     ledger_entries = backfill_ledger(ledger_entries, panel, calibrator)
 
-    # Fit Stage 1 Quant Core (base 24h forecast; live & snapshot session scaling happens in UI/Worker)
+    # Fit Stage 2 Quant Core (Gate A winner: Reg+MZ HARX + Dual + Hedge + Deadband + Strict HPD)
     garch_fc = forecast_garch_fhs(
         xau_series=panel["xau_close"],
         fx_series=panel["usd_inr"],
         n_paths=10_000,
         current_utc_hour=None,
         apply_clock_lag=False,
+        use_mixture_recency=False,
     )
     lgbm_fc = forecast_lgbm_quantiles(panel)
     hedge_weights = _compute_oof_hedge_and_warmstart(panel, calibrator, garch_fc, window=60)
@@ -653,6 +684,7 @@ def run_pipeline(
         lin_q=lgbm_fc.quantiles_1d_lin,
         learner_weights=hedge_weights,
     )
+    core_lo_1d, core_hi_1d = calibrator.compute_core_50_bounds(q_1d, raw_cdf_101=cdf_1d)
     q_7d, cdf_7d = blend_and_calibrate(
         garch_fc.quantiles_7d,
         lgbm_fc.quantiles_7d,
@@ -666,7 +698,9 @@ def run_pipeline(
     bands_pct_1d = {
         "safe_low": round(q_1d["p05"], 6),
         "likely_low": round(q_1d["p15"], 6),
+        "core_low": round(core_lo_1d, 6),
         "median": round(q_1d["p50"], 6),
+        "core_high": round(core_hi_1d, 6),
         "likely_high": round(q_1d["p85"], 6),
         "safe_high": round(q_1d["p95"], 6),
     }
@@ -679,6 +713,17 @@ def run_pipeline(
     }
 
     rates_now = calculate_rate_table(xau_usd=xau_quote.price, usd_inr=fx_quote.price)
+    basis_state_path = (
+        DEFAULT_BASIS_STATE_PATH
+        if ledger_path == DEFAULT_LEDGER_PATH
+        else ledger_path.parent / "basis_state.json"
+    )
+    basis_kf = load_or_bootstrap_basis_filter(ledger_entries, state_path=basis_state_path)
+    if ibja and ibja.get("source") == "ibja" and isinstance(ibja.get("24K"), dict) and ibja["24K"].get("latest"):
+        obs_basis_inr = float(ibja["24K"]["latest"]) - float(rates_now["without_gst"]["24K"]["10g"])
+        basis_kf.update(obs_basis_inr, obs_date=str(now_utc.date()))
+    save_basis_state(basis_kf, state_path=basis_state_path)
+
     prev_xau = float(panel["xau_close"].iloc[-2]) if len(panel) >= 2 else xau_quote.price
     overnight_xau_pct = round(((xau_quote.price / prev_xau) - 1.0) * 100.0, 2)
 
@@ -690,14 +735,30 @@ def run_pipeline(
     anchor_24k_10g_gst = rates_now["with_gst"]["24K"]["10g"]
 
     utc_hour_int = int(now_utc.hour)
+    utc_minute_int = int(now_utc.minute)
     utc_weekday = int(now_utc.weekday())  # Mon=0 .. Fri=4, Sat=5, Sun=6
     is_weekend_closed = (utc_weekday == 4 and utc_hour_int >= 21) or (utc_weekday == 5) or (utc_weekday == 6 and utc_hour_int < 22)
     hourly_mults = hourly_profile["remaining_vol_multiplier_by_utc_hour"]
-    active_mult = 1.0 if is_weekend_closed else float(hourly_mults[utc_hour_int])
+    if is_weekend_closed:
+        active_mult = 1.0
+    elif utc_minute_int <= 0 or utc_hour_int in (6, 11):
+        active_mult = float(hourly_mults[utc_hour_int])
+    else:
+        cur_m = float(hourly_mults[utc_hour_int])
+        nxt_m = float(hourly_mults[(utc_hour_int + 1) % 24])
+        active_mult = cur_m + (nxt_m - cur_m) * (utc_minute_int / 60.0)
+
+    next_fix_by_hour = hourly_profile.get("next_fix_target_by_utc_hour") or ["AM_1200_IST"] * 24
     active_session_preview = {
         "utc_hour": utc_hour_int,
+        "utc_minute": utc_minute_int,
+        "next_fix": next_fix_by_hour[utc_hour_int],
         "multiplier": round(active_mult, 4),
         "is_weekend": bool(is_weekend_closed),
+        "core_width_24k_10g_gst": round(
+            anchor_24k_10g_gst * (bands_pct_1d["core_high"] - bands_pct_1d["core_low"]) * active_mult,
+            2,
+        ),
         "likely_width_24k_10g_gst": round(
             anchor_24k_10g_gst * (bands_pct_1d["likely_high"] - bands_pct_1d["likely_low"]) * active_mult,
             2,
@@ -725,6 +786,8 @@ def run_pipeline(
             "ibja_reference_24k_10g": ibja["24K"]["latest"] if ibja else None,
             "ibja_source": ibja["source"] if ibja else None,
             "spot_divergence_warning": divergence_warning,
+            "kalman_basis_inr": round(basis_kf.effective_basis_inr, 2),
+            "kalman_basis_n_obs": int(basis_kf.n_obs),
         },
         "rates": rates_now,
         "market_mood": mood_label,
@@ -742,6 +805,7 @@ def run_pipeline(
                 "cdf_101": cdf_1d,
                 "price_bands": _build_inr_bands(xau_quote.price, fx_quote.price, bands_pct_1d),
                 "remaining_vol_multiplier_by_utc_hour": hourly_profile["remaining_vol_multiplier_by_utc_hour"],
+                "next_fix_target_by_utc_hour": next_fix_by_hour,
                 "weekend_multiplier": 1.0,
                 "active_session_preview": active_session_preview,
             },

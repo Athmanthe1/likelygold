@@ -82,19 +82,23 @@ def hpd_interval_from_cdf(
 ) -> tuple[float, float, float]:
     """Box-constrained Highest Predictive Density (shortest interval) search on cdf_101.
 
-    Searches beta in [beta_low_frac * alpha, beta_high_frac * alpha] for the shortest
-    [F^{-1}(beta), F^{-1}(1 - alpha + beta)] interval.
-    Returns (lower, upper, best_beta).
+    Searches continuously across beta in [beta_low_frac * alpha, beta_high_frac * alpha]
+    using linear interpolation on cdf_101 (>= 41 grid steps) and enforces the strict
+    mathematical invariant: hpd_width <= eq_width (never wider than equal-tailed).
     """
     arr = np.asarray(cdf_101, dtype=float)
     probs = np.linspace(0.0, 1.0, len(arr))
+    eq_lo = float(np.interp(alpha / 2.0, probs, arr))
+    eq_hi = float(np.interp(1.0 - alpha / 2.0, probs, arr))
+    eq_width = eq_hi - eq_lo
+
     b_lo = max(0.005, beta_low_frac * alpha)
     b_hi = min(alpha - 0.005, beta_high_frac * alpha)
-    betas = np.linspace(b_lo, b_hi, n_grid)
+    betas = np.linspace(b_lo, b_hi, max(41, int(n_grid)))
 
-    best_width = float("inf")
-    best_lo = float(np.interp(alpha / 2.0, probs, arr))
-    best_hi = float(np.interp(1.0 - alpha / 2.0, probs, arr))
+    best_width = eq_width
+    best_lo = eq_lo
+    best_hi = eq_hi
     best_beta = alpha / 2.0
 
     for b in betas:
@@ -107,7 +111,28 @@ def hpd_interval_from_cdf(
             best_hi = hi
             best_beta = float(b)
 
+    # Strict mathematical invariant: HPD can NEVER increase width
+    if best_width >= eq_width:
+        return eq_lo, eq_hi, alpha / 2.0
     return best_lo, best_hi, best_beta
+
+
+def box_constrained_hpd(
+    cdf_101: list[float] | np.ndarray,
+    alpha: float,
+    beta_low_frac: float = 0.30,
+    beta_high_frac: float = 0.70,
+    n_grid: int = 41,
+) -> tuple[float, float]:
+    """Convenience wrapper returning (lo, hi) obeying strict width <= equal_tail invariant."""
+    lo, hi, _ = hpd_interval_from_cdf(
+        cdf_101,
+        alpha=alpha,
+        beta_low_frac=beta_low_frac,
+        beta_high_frac=beta_high_frac,
+        n_grid=n_grid,
+    )
+    return lo, hi
 
 
 @dataclass
@@ -370,42 +395,40 @@ class AdaptiveConformalCalibrator:
 
 @dataclass
 class BoundedAdditiveHpdCalibrator:
-    """Online Hedge + Box-Constrained HPD + Lightweight Bounded Additive Residual Guard.
+    """Online Hedge + Box-Constrained HPD + Independent Per-Band Deadband Guard.
 
-    Avoids double volatility scaling by replacing CQR-r with an exponentially weighted
-    (lambda=0.985, trailing 120d) additive trim strictly clamped to [-0.0025, +0.0025]
-    in return space, stacked with box-constrained HPD search on the Hedge CDF.
+    Maintains independent adjustments (adj_70, adj_90) clamped strictly in [-0.0025, +0.0025]
+    with a ±1.5% coverage deadband around nominal targets (70% -> [68.5%, 71.5%],
+    90% -> [88.5%, 91.5%]) so well-calibrated bands are never bloated.
     """
 
     alpha_likely: float = 0.30
     alpha_safe: float = 0.10
+    alpha_core: float = 0.50
     window_m: int = 120
     ew_lambda: float = 0.985
     trim_bound: float = 0.0025
+    deadband: float = 0.015
+    step_gain: float = 0.0015
     use_additive_guard: bool = True
     use_hpd: bool = True
     event_widen_multiplier: float = 1.10
     event_extra_margin: float = 0.0010
 
+    adj_70: float = 0.0
+    adj_90: float = 0.0
+    miss_70_hist: list[float] = field(default_factory=list)
+    miss_90_hist: list[float] = field(default_factory=list)
     residuals_likely: list[float] = field(default_factory=list)
     residuals_safe: list[float] = field(default_factory=list)
     last_trim_likely: float = 0.0
     last_trim_safe: float = 0.0
 
     def _compute_bounded_trims(self) -> tuple[float, float]:
-        if not self.use_additive_guard or len(self.residuals_likely) < 15:
+        if not self.use_additive_guard:
             return 0.0, 0.0
-
-        r_l = np.asarray(self.residuals_likely[-self.window_m :], dtype=float)
-        r_s = np.asarray(self.residuals_safe[-self.window_m :], dtype=float)
-        ages = np.arange(len(r_l), 0, -1, dtype=float)
-        weights = self.ew_lambda ** ages
-
-        raw_l = _weighted_quantile(r_l, weights, 1.0 - self.alpha_likely)
-        raw_s = _weighted_quantile(r_s, weights, 1.0 - self.alpha_safe)
-
-        trim_l = float(np.clip(raw_l, -self.trim_bound, self.trim_bound))
-        trim_s = float(np.clip(raw_s, -self.trim_bound, self.trim_bound))
+        trim_l = float(np.clip(self.adj_70, -self.trim_bound, self.trim_bound))
+        trim_s = float(np.clip(self.adj_90, -self.trim_bound, self.trim_bound))
         return trim_l, trim_s
 
     def pre_guard_bounds(
@@ -413,7 +436,7 @@ class BoundedAdditiveHpdCalibrator:
         raw_quantiles: dict[str, float],
         raw_cdf_101: list[float] | None = None,
     ) -> dict[str, float]:
-        """Compute HPD-adjusted (or equal-tailed) base bounds prior to additive residual guard."""
+        """Compute HPD-adjusted (or equal-tailed) base bounds prior to additive deadband guard."""
         ordered_keys = tuple(k for k in EXTENDED_QUANTILE_NAMES if k in raw_quantiles) or QUANTILE_NAMES
         q = enforce_quantile_order(raw_quantiles, keys=ordered_keys)
         med = q["p50"]
@@ -422,8 +445,8 @@ class BoundedAdditiveHpdCalibrator:
 
         if self.use_hpd:
             cdf_src = raw_cdf_101 if raw_cdf_101 is not None else quantiles_to_cdf_101(q)
-            likely_lo, likely_hi, _ = hpd_interval_from_cdf(cdf_src, self.alpha_likely)
-            safe_lo, safe_hi, _ = hpd_interval_from_cdf(cdf_src, self.alpha_safe)
+            likely_lo, likely_hi = box_constrained_hpd(cdf_src, self.alpha_likely)
+            safe_lo, safe_hi = box_constrained_hpd(cdf_src, self.alpha_safe)
 
         return enforce_quantile_order(
             {
@@ -436,6 +459,25 @@ class BoundedAdditiveHpdCalibrator:
             keys=QUANTILE_NAMES,
         )
 
+    def compute_core_50_bounds(
+        self,
+        calibrated_5pt: dict[str, float],
+        raw_cdf_101: list[float] | None = None,
+    ) -> tuple[float, float]:
+        """Compute 50% Core Target [core_low, core_high] bounded monotonically inside Likely Range."""
+        cdf_src = raw_cdf_101 if raw_cdf_101 is not None else quantiles_to_cdf_101(calibrated_5pt)
+        c_lo, c_hi = box_constrained_hpd(cdf_src, self.alpha_core)
+        med = float(calibrated_5pt["p50"])
+        l_lo = float(calibrated_5pt["p15"])
+        l_hi = float(calibrated_5pt["p85"])
+        core_lo = max(l_lo, min(med, c_lo))
+        core_hi = min(l_hi, max(med, c_hi))
+        if core_lo > med:
+            core_lo = med
+        if core_hi < med:
+            core_hi = med
+        return float(core_lo), float(core_hi)
+
     def apply(
         self,
         raw_quantiles: dict[str, float],
@@ -444,7 +486,7 @@ class BoundedAdditiveHpdCalibrator:
         horizon_days: int = 1,
         raw_cdf_101: list[float] | None = None,
     ) -> dict[str, float]:
-        """Apply optional HPD + bounded additive trim + macro/shock widening."""
+        """Apply strict HPD + independent per-band deadband guard + macro/shock widening."""
         base = self.pre_guard_bounds(raw_quantiles, raw_cdf_101=raw_cdf_101)
         scale = (horizon_days ** 0.5) if horizon_days > 1 else 1.0
         trim_l, trim_s = self._compute_bounded_trims()
@@ -481,13 +523,33 @@ class BoundedAdditiveHpdCalibrator:
             keys=QUANTILE_NAMES,
         )
 
+    def _ew_coverage(self, miss_hist: list[float]) -> float | None:
+        if len(miss_hist) < 15:
+            return None
+        arr = np.asarray(miss_hist[-self.window_m :], dtype=float)
+        ages = np.arange(len(arr), 0, -1, dtype=float)
+        w = self.ew_lambda ** ages
+        miss_rate = float(np.sum(w * arr) / np.sum(w))
+        return 1.0 - miss_rate
+
     def update(
         self,
         realized_return: float,
         pre_guard_quantiles: dict[str, float],
+        calibrated_quantiles: dict[str, float] | None = None,
     ) -> dict[str, float]:
-        """Record symmetric signed conformal residuals over trailing 120d buffer."""
+        """Update independent adj_70 / adj_90 with ±1.5% coverage deadband."""
         r = float(realized_return)
+        q_eval = calibrated_quantiles or pre_guard_quantiles
+
+        miss_70 = 1.0 if (r < q_eval["p15"] or r > q_eval["p85"]) else 0.0
+        miss_90 = 1.0 if (r < q_eval["p05"] or r > q_eval["p95"]) else 0.0
+        self.miss_70_hist.append(miss_70)
+        self.miss_90_hist.append(miss_90)
+        if len(self.miss_70_hist) > self.window_m:
+            self.miss_70_hist = self.miss_70_hist[-self.window_m :]
+            self.miss_90_hist = self.miss_90_hist[-self.window_m :]
+
         res_l = max(float(pre_guard_quantiles["p15"]) - r, r - float(pre_guard_quantiles["p85"]))
         res_s = max(float(pre_guard_quantiles["p05"]) - r, r - float(pre_guard_quantiles["p95"]))
         self.residuals_likely.append(res_l)
@@ -495,12 +557,39 @@ class BoundedAdditiveHpdCalibrator:
         if len(self.residuals_likely) > self.window_m:
             self.residuals_likely = self.residuals_likely[-self.window_m :]
             self.residuals_safe = self.residuals_safe[-self.window_m :]
+
+        cov_70 = self._ew_coverage(self.miss_70_hist)
+        cov_90 = self._ew_coverage(self.miss_90_hist)
+        target_70 = 1.0 - self.alpha_likely
+        target_90 = 1.0 - self.alpha_safe
+
+        if self.use_additive_guard:
+            # Deadband ±1.5%: step is strictly 0 while trailing 120d EW coverage sits inside deadband
+            if cov_70 is not None and abs(cov_70 - target_70) > self.deadband:
+                self.adj_70 = float(
+                    np.clip(
+                        self.adj_70 + self.step_gain * (target_70 - cov_70),
+                        -self.trim_bound,
+                        self.trim_bound,
+                    )
+                )
+            if cov_90 is not None and abs(cov_90 - target_90) > self.deadband:
+                self.adj_90 = float(
+                    np.clip(
+                        self.adj_90 + self.step_gain * (target_90 - cov_90),
+                        -self.trim_bound,
+                        self.trim_bound,
+                    )
+                )
+
         trim_l, trim_s = self._compute_bounded_trims()
         return {
             "residual_likely": res_l,
             "residual_safe": res_s,
             "trim_likely": trim_l,
             "trim_safe": trim_s,
+            "cov_70_ew": cov_70 if cov_70 is not None else target_70,
+            "cov_90_ew": cov_90 if cov_90 is not None else target_90,
         }
 
 

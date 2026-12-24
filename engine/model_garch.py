@@ -170,12 +170,34 @@ def fit_gjr_garch(log_returns_pct: pd.Series) -> GarchFitResult:
         )
 
 
+def compute_mixture_fhs_probs(
+    pool_size: int,
+    half_life: float = 60.0,
+    recency_weight: float = 0.75,
+) -> np.ndarray:
+    """75% exponential recency (half_life=60d) + 25% uniform full-history sampling weights."""
+    if pool_size <= 0:
+        return np.array([], dtype=float)
+    if pool_size == 1:
+        return np.array([1.0], dtype=float)
+    ages = np.arange(pool_size - 1, -1, -1, dtype=float)
+    exp_w = 0.5 ** (ages / max(1.0, float(half_life)))
+    exp_p = exp_w / float(np.sum(exp_w))
+    unif_p = np.full(pool_size, 1.0 / pool_size, dtype=float)
+    w_rec = float(max(0.0, min(1.0, recency_weight)))
+    probs = w_rec * exp_p + (1.0 - w_rec) * unif_p
+    return probs / float(np.sum(probs))
+
+
 def _simulate_fhs_paths(
     xau_fit: GarchFitResult,
     fx_fit: GarchFitResult,
     horizon: int,
     n_paths: int,
     rng: np.random.Generator,
+    use_mixture_recency: bool = True,
+    half_life: float = 60.0,
+    recency_weight: float = 0.75,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Run joint Filtered Historical Simulation preserving Gold-INR correlation."""
     common_idx = xau_fit.std_resid.index.intersection(fx_fit.std_resid.index)
@@ -190,6 +212,11 @@ def _simulate_fhs_paths(
         z_fx_pool = fx_fit.std_resid.loc[common_idx].to_numpy(dtype=float)
 
     pool_size = len(z_xau_pool)
+    probs = (
+        compute_mixture_fhs_probs(pool_size, half_life=half_life, recency_weight=recency_weight)
+        if use_mixture_recency and pool_size >= 30
+        else None
+    )
     h_xau = np.full(n_paths, xau_fit.last_var, dtype=float)
     h_fx = np.full(n_paths, fx_fit.last_var, dtype=float)
     e_xau = np.full(n_paths, xau_fit.last_resid, dtype=float)
@@ -212,7 +239,10 @@ def _simulate_fhs_paths(
         h_xau = np.clip(h_xau, 1e-6, None)
         h_fx = np.clip(h_fx, 1e-6, None)
 
-        draw_idx = rng.integers(0, pool_size, size=n_paths)
+        if probs is not None:
+            draw_idx = rng.choice(pool_size, size=n_paths, replace=True, p=probs)
+        else:
+            draw_idx = rng.integers(0, pool_size, size=n_paths)
         e_xau = np.sqrt(h_xau) * z_xau_pool[draw_idx]
         e_fx = np.sqrt(h_fx) * z_fx_pool[draw_idx]
 
@@ -228,6 +258,9 @@ def _simulate_fhs_daily_trajectory(
     horizon: int,
     n_paths: int,
     rng: np.random.Generator,
+    use_mixture_recency: bool = True,
+    half_life: float = 60.0,
+    recency_weight: float = 0.75,
 ) -> list[tuple[np.ndarray, np.ndarray]]:
     """Run joint FHS and return cumulative log-returns at each step 1..horizon."""
     common_idx = xau_fit.std_resid.index.intersection(fx_fit.std_resid.index)
@@ -242,6 +275,11 @@ def _simulate_fhs_daily_trajectory(
         z_fx_pool = fx_fit.std_resid.loc[common_idx].to_numpy(dtype=float)
 
     pool_size = len(z_xau_pool)
+    probs = (
+        compute_mixture_fhs_probs(pool_size, half_life=half_life, recency_weight=recency_weight)
+        if use_mixture_recency and pool_size >= 30
+        else None
+    )
     h_xau = np.full(n_paths, xau_fit.last_var, dtype=float)
     h_fx = np.full(n_paths, fx_fit.last_var, dtype=float)
     e_xau = np.full(n_paths, xau_fit.last_resid, dtype=float)
@@ -265,7 +303,10 @@ def _simulate_fhs_daily_trajectory(
         h_xau = np.clip(h_xau, 1e-6, None)
         h_fx = np.clip(h_fx, 1e-6, None)
 
-        draw_idx = rng.integers(0, pool_size, size=n_paths)
+        if probs is not None:
+            draw_idx = rng.choice(pool_size, size=n_paths, replace=True, p=probs)
+        else:
+            draw_idx = rng.integers(0, pool_size, size=n_paths)
         e_xau = np.sqrt(h_xau) * z_xau_pool[draw_idx]
         e_fx = np.sqrt(h_fx) * z_fx_pool[draw_idx]
 
@@ -333,6 +374,7 @@ def forecast_garch_fhs(
     apply_clock_lag: bool = True,
     local_spread: float = DEFAULT_LOCAL_SPREAD_INR_PER_10G,
     seed: int = 42,
+    use_mixture_recency: bool = True,
 ) -> GarchForecast:
     """Fit rolling GJR-GARCH(1,1) on XAU/USD & USD/INR and simulate 1d + 7d joint FHS."""
     df = pd.DataFrame({"xau": xau_series, "fx": fx_series}).dropna().sort_index()
@@ -349,7 +391,9 @@ def forecast_garch_fhs(
     current_xau = float(df["xau"].iloc[-1])
     current_fx = float(df["fx"].iloc[-1])
 
-    r_xau_1d, r_fx_1d = _simulate_fhs_paths(xau_fit, fx_fit, horizon=1, n_paths=n_paths, rng=rng)
+    r_xau_1d, r_fx_1d = _simulate_fhs_paths(
+        xau_fit, fx_fit, horizon=1, n_paths=n_paths, rng=rng, use_mixture_recency=use_mixture_recency
+    )
     ret_1d = _compute_parity_simple_returns(r_xau_1d, r_fx_1d, current_xau, current_fx, local_spread)
 
     clock_scale = 1.0
@@ -358,7 +402,9 @@ def forecast_garch_fhs(
         med_1d = float(np.median(ret_1d))
         ret_1d = med_1d + (ret_1d - med_1d) * clock_scale
 
-    traj_7d = _simulate_fhs_daily_trajectory(xau_fit, fx_fit, horizon=7, n_paths=n_paths, rng=rng)
+    traj_7d = _simulate_fhs_daily_trajectory(
+        xau_fit, fx_fit, horizon=7, n_paths=n_paths, rng=rng, use_mixture_recency=use_mixture_recency
+    )
     daily_q_list: list[dict[str, float]] = []
     ret_7d = np.zeros(n_paths, dtype=float)
     for step_idx, (r_xau_step, r_fx_step) in enumerate(traj_7d):

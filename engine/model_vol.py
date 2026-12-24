@@ -155,12 +155,10 @@ def build_harx_vol_design(
     obs_panel: pd.DataFrame,
     gjr_sigma_lagged: pd.Series,
     lagged_parity_ret: pd.Series,
+    intraday_df: pd.DataFrame | None = None,
+    use_har_rv_cj: bool = False,
 ) -> pd.DataFrame:
-    """Assemble strictly t-1 lagged Log-HARX volatility covariates.
-
-    All columns in `obs_panel` and `gjr_sigma_lagged` / `lagged_parity_ret` must already
-    be shifted so row T only uses observables available strictly before target date T.
-    """
+    """Assemble strictly t-1 lagged Log-HARX volatility covariates (+ optional 5m HAR-RV-CJ)."""
     yz = compute_yang_zhang_volatility(
         open_s=obs_panel.get("xau_open"),
         high_s=obs_panel.get("xau_high"),
@@ -178,18 +176,45 @@ def build_harx_vol_design(
     gjr_clean = gjr_sigma_lagged.reindex(obs_panel.index).ffill().fillna(yz["yz_22d"]).clip(lower=MIN_SIGMA_FLOOR)
     r_prev = lagged_parity_ret.reindex(obs_panel.index).fillna(0.0).astype(float)
 
-    design = pd.DataFrame(
-        {
-            "log_yz_1d": np.log(yz["yz_1d"]),
-            "log_yz_5d": np.log(yz["yz_5d"]),
-            "log_yz_22d": np.log(yz["yz_22d"]),
-            "log_gvz_daily": np.log(gvz_daily),
-            "log_gjr_sigma": np.log(gjr_clean),
-            "pos_shock_lag1": np.where(r_prev > 0.0, np.abs(r_prev), 0.0),
-            "neg_shock_lag1": np.where(r_prev < 0.0, np.abs(r_prev), 0.0),
-        },
-        index=obs_panel.index,
-    )
+    data: dict[str, Any] = {
+        "log_yz_1d": np.log(yz["yz_1d"]),
+        "log_yz_5d": np.log(yz["yz_5d"]),
+        "log_yz_22d": np.log(yz["yz_22d"]),
+        "log_gvz_daily": np.log(gvz_daily),
+        "log_gjr_sigma": np.log(gjr_clean),
+        "pos_shock_lag1": np.where(r_prev > 0.0, np.abs(r_prev), 0.0),
+        "neg_shock_lag1": np.where(r_prev < 0.0, np.abs(r_prev), 0.0),
+    }
+
+    if use_har_rv_cj and intraday_df is not None and not intraday_df.empty and {"date", "rv", "cont", "jump", "rs_pos", "rs_neg"}.issubset(intraday_df.columns):
+        idf = intraday_df.copy()
+        idf["date"] = pd.to_datetime(idf["date"], utc=True).dt.normalize()
+        idf = idf.drop_duplicates(subset=["date"], keep="last").set_index("date").sort_index()
+        # Shift by 1 day relative to target date T (strictly t-1 lagged, zero look-ahead)
+        obs_dates = pd.to_datetime(obs_panel.index, utc=True).normalize()
+        lag_dates = obs_dates - pd.Timedelta(days=1)
+        # Reindex with causal forward-fill up to 3 days (weekends) and fallback to yz_1d
+        aligned_i = idf.reindex(obs_dates.union(idf.index)).sort_index().ffill(limit=3).shift(1).reindex(obs_dates)
+        rv_s = pd.Series(aligned_i["rv"].to_numpy(dtype=float), index=obs_panel.index)
+        cont_s = pd.Series(aligned_i["cont"].to_numpy(dtype=float), index=obs_panel.index)
+        jump_s = pd.Series(aligned_i["jump"].to_numpy(dtype=float), index=obs_panel.index)
+        rsp_s = pd.Series(aligned_i["rs_pos"].to_numpy(dtype=float), index=obs_panel.index)
+        rsn_s = pd.Series(aligned_i["rs_neg"].to_numpy(dtype=float), index=obs_panel.index)
+
+        yz_var = (yz["yz_1d"] ** 2).astype(float)
+        cont_clean = cont_s.fillna(yz_var).clip(lower=MIN_SIGMA_FLOOR ** 2)
+        rsp_clean = rsp_s.fillna(0.5 * yz_var).clip(lower=(MIN_SIGMA_FLOOR ** 2) * 0.5)
+        rsn_clean = rsn_s.fillna(0.5 * yz_var).clip(lower=(MIN_SIGMA_FLOOR ** 2) * 0.5)
+        rv_clean = rv_s.fillna(yz_var).clip(lower=0.0)
+        jump_clean = jump_s.fillna(0.0).clip(lower=0.0)
+
+        data["log_cont_5m"] = np.log(np.sqrt(cont_clean))
+        data["log_rs_pos_5m"] = np.log(np.sqrt(rsp_clean))
+        data["log_rs_neg_5m"] = np.log(np.sqrt(rsn_clean))
+        data["jump_ratio_5m"] = (jump_clean / (rv_clean + 1e-12)).clip(0.0, 1.0)
+        _ = lag_dates
+
+    design = pd.DataFrame(data, index=obs_panel.index)
     return design.replace([np.inf, -np.inf], np.nan).ffill().fillna(math.log(0.008))
 
 
@@ -203,12 +228,15 @@ def fit_qlike_harx(
     X_df = design_train.loc[valid]
     r = realized_ret_train.loc[valid].to_numpy(dtype=float)
 
+    n_cols = X_df.shape[1]
+    has_cj = n_cols == 11
     if len(X_df) < 40:
-        w0 = np.array([0.0, 0.20, 0.35, 0.15, 0.15, 0.15, 0.0, 0.0], dtype=float)
-        return HarxVolFit(weights=w0)
+        base_w = [0.0, 0.20, 0.35, 0.15, 0.15, 0.15, 0.0, 0.0]
+        if has_cj:
+            base_w += [0.0, 0.0, 0.0, 0.0]
+        return HarxVolFit(weights=np.array(base_w, dtype=float), feature_names=("intercept",) + tuple(design_train.columns))
 
     X_mat = np.column_stack([np.ones(len(X_df), dtype=float), X_df.to_numpy(dtype=float)])
-    # Realized variance proxy floored gently to avoid degenerate log(0) terms
     v = np.maximum(r ** 2, 1e-7)
 
     def _qlike_obj_and_grad(w: np.ndarray) -> tuple[float, np.ndarray]:
@@ -224,9 +252,14 @@ def fit_qlike_harx(
         grad[1:] += 2.0 * ridge_l2 * slopes
         return loss, grad
 
-    w_init = np.array([0.0, 0.15, 0.35, 0.15, 0.15, 0.20, 0.0, 0.0], dtype=float)
-    # Tighter, economically sound bounds prevent single-day shock blow-ups in exp(log_sig)
+    w_init_list = [0.0, 0.15, 0.35, 0.15, 0.15, 0.20, 0.0, 0.0]
     bounds = [(-2.5, 2.5)] + [(0.0, 0.8)] * 5 + [(-2.0, 5.0), (-2.0, 5.0)]
+    if has_cj:
+        # 5m HAR-RV-CJ: log_cont, log_rs_pos, log_rs_neg, jump_ratio (damping <= 0)
+        w_init_list += [0.0, 0.0, 0.0, 0.0]
+        bounds += [(0.0, 0.5), (0.0, 0.4), (0.0, 0.4), (-1.5, 0.2)]
+
+    w_init = np.array(w_init_list, dtype=float)
     res = minimize(
         _qlike_obj_and_grad,
         w_init,
@@ -236,7 +269,7 @@ def fit_qlike_harx(
         options={"maxiter": 200, "ftol": 1e-9},
     )
     weights = res.x if np.all(np.isfinite(res.x)) else w_init
-    return HarxVolFit(weights=np.asarray(weights, dtype=float))
+    return HarxVolFit(weights=np.asarray(weights, dtype=float), feature_names=("intercept",) + tuple(design_train.columns))
 
 
 def predict_harx_sigma(
@@ -291,6 +324,8 @@ def estimate_causal_vol_backbone(
     obs_panel: pd.DataFrame,
     parity_ret: pd.Series,
     train_end_pos: int | None = None,
+    intraday_df: pd.DataFrame | None = None,
+    use_har_rv_cj: bool = False,
 ) -> tuple[pd.Series, HarxVolFit, pd.DataFrame]:
     """Fit GJR-GARCH(1,1)-t + QLIKE Log-HARX strictly on [0:train_end_pos] and predict across all rows.
 
@@ -342,7 +377,13 @@ def estimate_causal_vol_backbone(
     else:
         gjr_sigma = lagged_ret.rolling(22, min_periods=5).std().clip(lower=MIN_SIGMA_FLOOR).ffill().fillna(0.008)
 
-    design = build_harx_vol_design(obs_panel, gjr_sigma_lagged=gjr_sigma, lagged_parity_ret=lagged_ret)
+    design = build_harx_vol_design(
+        obs_panel,
+        gjr_sigma_lagged=gjr_sigma,
+        lagged_parity_ret=lagged_ret,
+        intraday_df=intraday_df,
+        use_har_rv_cj=use_har_rv_cj,
+    )
     harx_fit = fit_qlike_harx(design.iloc[:end_pos], parity_ret.iloc[:end_pos], ridge_l2=1e-2)
     sigma_raw = predict_harx_sigma(harx_fit, design, gjr_sigma=gjr_sigma)
     # Causal MZ scaling uses strictly past realized returns up to train_end_pos - 1 (and shift(1) at every step)

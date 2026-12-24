@@ -45,6 +45,13 @@ SMOOTH_LONDON_NY_PRIOR: tuple[float, ...] = (
 )
 
 GOLD_API_XAU_URL = "https://api.gold-api.com/price/XAU"
+PYTH_XAU_FEED_ID = "765d2ba906dbc32ca17cc11f5310a89e9ee1f6420508c63861f2f8ba4ee34bb2"
+PYTH_USD_INR_FEED_ID = "0ac0f9a2886fc2dd708bc66cc2cea359052ce89d324f45d95fadbc6c4fcf1809"
+PYTH_HERMES_LATEST_URL = (
+    "https://hermes.pyth.network/v2/updates/price/latest"
+    f"?ids[]=0x{PYTH_XAU_FEED_ID}&ids[]=0x{PYTH_USD_INR_FEED_ID}"
+)
+SWISSQUOTE_XAU_BBO_URL = "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD"
 TWELVE_DATA_BASE_URL = "https://api.twelvedata.com"
 FRED_CSV_URL_TEMPLATE = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
 FRANKFURTER_V2_USD_INR_URL = "https://api.frankfurter.dev/v2/rate/usd/inr"
@@ -283,6 +290,85 @@ def fetch_gold_api_spot(
         else _utc_now()
     )
     return SpotQuote(symbol="XAU/USD", price=price, source="gold-api", timestamp=ts)
+
+
+def fetch_pyth_quotes(
+    timeout: float = DEFAULT_HTTP_TIMEOUT_SEC,
+    session: requests.Session | None = None,
+    max_age_sec: int = 86400 * 3,
+) -> dict[str, SpotQuote]:
+    """Fetch keyless XAU/USD and USD/INR quotes from Pyth Network Hermes v2."""
+    client = session or requests
+    resp = client.get(
+        PYTH_HERMES_LATEST_URL,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; GoldForecastBot/1.0)"},
+        timeout=min(timeout, 5.0),
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    parsed_items = payload.get("parsed") or []
+    now_ts = _utc_now()
+    out: dict[str, SpotQuote] = {}
+
+    for item in parsed_items:
+        feed_id = str(item.get("id", "")).lower().removeprefix("0x")
+        price_obj = item.get("price") or {}
+        raw_p = int(price_obj["price"])
+        expo = int(price_obj["expo"])
+        pub_time = int(price_obj.get("publish_time", 0) or 0)
+        val = float(raw_p) * (10.0 ** expo)
+        if not math.isfinite(val) or val <= 0:
+            continue
+        ts = datetime.fromtimestamp(pub_time, tz=timezone.utc) if pub_time > 0 else now_ts
+        if pub_time > 0 and (now_ts.timestamp() - pub_time) > max_age_sec:
+            continue
+        if feed_id == PYTH_XAU_FEED_ID:
+            out["XAU/USD"] = SpotQuote(symbol="XAU/USD", price=val, source="pyth", timestamp=ts)
+        elif feed_id == PYTH_USD_INR_FEED_ID:
+            out["USD/INR"] = SpotQuote(symbol="USD/INR", price=val, source="pyth", timestamp=ts)
+
+    if not out:
+        raise ValueError(f"No fresh Pyth quotes in payload: {payload!r}")
+    return out
+
+
+def fetch_swissquote_xau_spot(
+    timeout: float = DEFAULT_HTTP_TIMEOUT_SEC,
+    session: requests.Session | None = None,
+) -> SpotQuote:
+    """Fetch public XAU/USD BBO midpoint from Swissquote."""
+    client = session or requests
+    resp = client.get(
+        SWISSQUOTE_XAU_BBO_URL,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; GoldForecastBot/1.0)"},
+        timeout=timeout,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    if not isinstance(data, list) or not data:
+        raise ValueError(f"Unexpected Swissquote response: {data!r}")
+
+    profiles = data[0].get("spreadProfilePrices") or []
+    preferred = ("standard", "prime", "premium", "elite")
+    chosen = None
+    for target_prof in preferred:
+        for entry in profiles:
+            if str(entry.get("spreadProfile", "")).lower() == target_prof:
+                chosen = entry
+                break
+        if chosen is not None:
+            break
+    if chosen is None and profiles:
+        chosen = profiles[0]
+    if chosen is None:
+        raise ValueError(f"No spreadProfilePrices in Swissquote response: {data[0]!r}")
+
+    bid = float(chosen["bid"])
+    ask = float(chosen["ask"])
+    mid = 0.5 * (bid + ask)
+    if not math.isfinite(mid) or mid <= 0:
+        raise ValueError(f"Invalid Swissquote midpoint: {chosen!r}")
+    return SpotQuote(symbol="XAU/USD", price=mid, source="swissquote", timestamp=_utc_now())
 
 
 def _get_twelve_data_api_key(api_key: str | None = None) -> str | None:
@@ -696,10 +782,24 @@ def get_live_spot_and_fx(
     xau_history: Sequence[float] | pd.Series | None = None,
     fx_history: Sequence[float] | pd.Series | None = None,
 ) -> dict[str, Any]:
-    """Fetch live XAU/USD and USD/INR with automatic fallback and >2% spot check."""
+    """Fetch live XAU/USD and USD/INR with Pyth/Swissquote/gold-api/TwelveData/Frankfurter fallbacks."""
+    pyth_cache: dict[str, SpotQuote] = {}
+    try:
+        pyth_cache = fetch_pyth_quotes(timeout=timeout, session=session)
+    except Exception as exc:
+        logger.info("Pyth Hermes skipped/unavailable (%s); using secondary providers", exc)
+
+    def _pyth_xau() -> SpotQuote | None:
+        return pyth_cache.get("XAU/USD")
+
+    def _pyth_fx() -> SpotQuote | None:
+        return pyth_cache.get("USD/INR")
+
     xau_quote, xau_sources = _fetch_with_fallback(
         providers=[
+            ("pyth", _pyth_xau),
             ("gold-api", lambda: fetch_gold_api_spot(timeout=timeout, session=session)),
+            ("swissquote", lambda: fetch_swissquote_xau_spot(timeout=timeout, session=session)),
             (
                 "twelvedata",
                 lambda: fetch_twelvedata_price("XAU/USD", timeout=timeout, session=session),
@@ -711,6 +811,7 @@ def get_live_spot_and_fx(
 
     fx_quote, fx_sources = _fetch_with_fallback(
         providers=[
+            ("pyth", _pyth_fx),
             (
                 "twelvedata",
                 lambda: fetch_twelvedata_price("USD/INR", timeout=timeout, session=session),

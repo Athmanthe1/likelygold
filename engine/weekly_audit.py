@@ -82,7 +82,7 @@ def _replay_hybrid_from_raw(
             names=EXTENDED_QUANTILE_NAMES,
         )
         pre_q = calibrator.pre_guard_bounds(q_base, raw_cdf_101=quantiles_to_cdf_101(q_base))
-        q_hybrid, _ = blend_and_calibrate(
+        q_hybrid, cdf_hybrid = blend_and_calibrate(
             step["q_garch"],
             step["q_lgbm"],
             calibrator=calibrator,
@@ -91,19 +91,22 @@ def _replay_hybrid_from_raw(
             lin_q=step["q_lin"],
             learner_weights=w,
         )
+        core_lo, core_hi = calibrator.compute_core_50_bounds(q_hybrid, raw_cdf_101=cdf_hybrid)
         prev_inr = step["prev_parity_inr"]
         records.append(
             {
                 "p05_inr": prev_inr * (1.0 + q_hybrid["p05"]),
                 "p15_inr": prev_inr * (1.0 + q_hybrid["p15"]),
+                "core_low_inr": prev_inr * (1.0 + core_lo),
                 "p50_inr": prev_inr * (1.0 + q_hybrid["p50"]),
+                "core_high_inr": prev_inr * (1.0 + core_hi),
                 "p85_inr": prev_inr * (1.0 + q_hybrid["p85"]),
                 "p95_inr": prev_inr * (1.0 + q_hybrid["p95"]),
                 "actual_inr": step["actual_inr"],
             }
         )
         calm_mask.append(bool(step.get("is_calm", True)))
-        calibrator.update(step["actual_ret"], pre_q)
+        calibrator.update(step["actual_ret"], pre_q, calibrated_quantiles=q_hybrid)
     return evaluate_predictions(label, records, calm_mask=calm_mask)
 
 

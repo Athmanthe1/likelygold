@@ -23,6 +23,9 @@ node_modules/
 web/dist/
 .wrangler/
 
+# Raw high-frequency tick downloads (never commit)
+data/raw_dukascopy/
+
 # OS & editor junk
 .DS_Store
 Thumbs.db

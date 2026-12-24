@@ -608,13 +608,13 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     };
     const liveRates = calculateRateTable(3700, 92.5);
 
-    // Weekday 07:00 UTC (12:30 IST) -> multiplier 0.45
+    // Weekday 07:00 UTC (12:30 IST) -> exact multiplier 0.45
     const weekdayLive = {
       xau_usd: 3700,
       xau_source: "gold-api",
       usd_inr: 92.5,
       fx_source: "twelvedata",
-      updated_at_utc: "2026-12-16T07:15:00Z",
+      updated_at_utc: "2026-12-16T07:00:00Z",
       rates: liveRates,
     };
     const mergedWeekday = mergeLiveRateIntoForecast(snapshotWithHourly, weekdayLive);
@@ -633,7 +633,7 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     const workerScaled = reanchorHorizon1dForLiveRate(
       snapshotWithHourly.horizons["1d"],
       liveRates,
-      new Date("2026-12-16T07:15:00Z")
+      new Date("2026-12-16T07:00:00Z")
     );
     expect(workerScaled.bands_pct.likely_low).toBeCloseTo(mergedWeekday.horizons["1d"].bands_pct.likely_low, 5);
     expect(workerScaled.cdf_101[15]).toBeCloseTo(mergedWeekday.horizons["1d"].cdf_101[15], 5);
@@ -641,7 +641,7 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     // Snapshot-mode session scaling matches live-mode session scaling
     const snapshotScaled = applySessionMultiplierToForecast(
       snapshotWithHourly,
-      new Date("2026-12-16T07:15:00Z")
+      new Date("2026-12-16T07:00:00Z")
     );
     expect(snapshotScaled.horizons["1d"].bands_pct.likely_low).toBeCloseTo(expectedLikelyLo, 5);
     expect(snapshotScaled.horizons["1d"].cdf_101[15]).toBeCloseTo(expectedCdf15, 5);
@@ -707,5 +707,74 @@ describe("App integration, 7-day charts, simulated odds, theme toggle, and jargo
     await waitFor(() => {
       expect(screen.getByText(expectedScaledLikelyLo)).toBeInTheDocument();
     });
+  });
+
+  it("supports 0.22 floor minute-interpolation, fix-boundary skips, and 50% core scaling parity", () => {
+    const curve = Array.from({ length: 24 }, (_, h) => {
+      if (h === 5) return 0.22;
+      if (h === 6) return 0.24;
+      if (h === 7) return 0.38;
+      if (h === 8) return 0.58;
+      if (h === 11) return 0.26;
+      if (h === 12) return 0.96;
+      return 0.70;
+    });
+    const base1d = SAMPLE_LATEST.horizons["1d"];
+    const withCoreSnapshot: LatestForecast = {
+      ...SAMPLE_LATEST,
+      horizons: {
+        ...SAMPLE_LATEST.horizons,
+        "1d": {
+          ...base1d,
+          bands_pct: {
+            ...base1d.bands_pct,
+            core_low: -0.004,
+            core_high: 0.005,
+          },
+          remaining_vol_multiplier_by_utc_hour: curve,
+          weekend_multiplier: 1.0,
+        },
+      },
+    };
+    const h1d = withCoreSnapshot.horizons["1d"];
+
+    // Weekday 05:00 UTC hits 0.22 floor cleanly
+    expect(getIntradayVolMultiplier(h1d, new Date("2026-12-16T05:00:00Z"))).toBeCloseTo(0.22, 6);
+    // Weekday 07:30 UTC linearly interpolates between hour 7 (0.38) and hour 8 (0.58) -> 0.48
+    expect(getIntradayVolMultiplier(h1d, new Date("2026-12-16T07:30:00Z"))).toBeCloseTo(0.48, 6);
+    // Fix reset boundary skip at hour 6 (06:20 UTC AM fix) and hour 11 (11:20 UTC PM fix)
+    expect(getIntradayVolMultiplier(h1d, new Date("2026-12-16T06:30:00Z"))).toBeCloseTo(0.24, 6);
+    expect(getIntradayVolMultiplier(h1d, new Date("2026-12-16T11:30:00Z"))).toBeCloseTo(0.26, 6);
+    // Weekend guard forces 1.0
+    expect(getIntradayVolMultiplier(h1d, new Date("2026-12-19T07:30:00Z"))).toBe(1.0);
+
+    // 50% core bounds scale identically across live merge, snapshot scaling, and Worker helper
+    const liveRates = calculateRateTable(3700, 92.5);
+    const ts = "2026-12-16T07:30:00Z";
+    const merged = mergeLiveRateIntoForecast(withCoreSnapshot, {
+      xau_usd: 3700,
+      xau_source: "swissquote",
+      usd_inr: 92.5,
+      fx_source: "frankfurter",
+      updated_at_utc: ts,
+      rates: liveRates,
+    });
+    const workerRes = reanchorHorizon1dForLiveRate(h1d, liveRates, new Date(ts));
+    const snapRes = applySessionMultiplierToForecast(withCoreSnapshot, new Date(ts));
+    const med = h1d.bands_pct.median;
+    const expectedCoreLo = Math.round((med + (-0.004 - med) * 0.48) * 1_000_000) / 1_000_000;
+    const expectedCoreHi = Math.round((med + (0.005 - med) * 0.48) * 1_000_000) / 1_000_000;
+
+    expect(merged.horizons["1d"].bands_pct.core_low).toBeCloseTo(expectedCoreLo, 5);
+    expect(merged.horizons["1d"].bands_pct.core_high).toBeCloseTo(expectedCoreHi, 5);
+    expect(workerRes.bands_pct.core_low).toBeCloseTo(expectedCoreLo, 5);
+    expect(snapRes.horizons["1d"].bands_pct.core_high).toBeCloseTo(expectedCoreHi, 5);
+    const pb = workerRes.price_bands.with_gst["24K"]["10g"];
+    expect(pb.safe_low).toBeLessThanOrEqual(pb.likely_low);
+    expect(pb.likely_low).toBeLessThanOrEqual(pb.core_low!);
+    expect(pb.core_low!).toBeLessThanOrEqual(pb.median);
+    expect(pb.median).toBeLessThanOrEqual(pb.core_high!);
+    expect(pb.core_high!).toBeLessThanOrEqual(pb.likely_high);
+    expect(pb.likely_high).toBeLessThanOrEqual(pb.safe_high);
   });
 });
