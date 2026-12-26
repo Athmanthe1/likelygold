@@ -1,66 +1,74 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-26T07:15:19.927564+00:00",
+  "generated_at_utc": "2026-12-26T15:41:07.826816+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Global gold prices face mild downward pressure from currency strength, while local Indian markets hold steady at high retail price points.",
+  "daily_news_takeaway": "Global gold markets face year-end downward pressure while Indian borrowers navigate margin calls and steady local prices.",
   "india": [
+    {
+      "headline": "Extra time to repay gold loans? Lenders approach RBI for 2-year extension as falling prices trigger margin calls",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxNWXg4dG52TW1sYnpWVTlhNFlDcW5QZUROQmdnNko2djk0MDVETWozT0FDU2dPaXFFaVJwVVExaWVyZkxaem1aVkpwSmFoQ3h3OFNhU2JDMkZ0emQxQVNUSWZRZkE5NUtHR1ZGald5dmNlMWhUS3hEUjRQd0d4SVd1dWQ5U0RxRFFLQzllOEV0RTk3dXY2UUNQR2V3T0pUOEYxdXg2QkZTUFRoREt4OFJRMGZkdDFES0RjdjN5RDNKYVFyalJsRl81Y3hXVHBfVzBab2daWU9jQ3JKX21JclFvaVNfRjdaZ180ck83NDIzbkJUa0tj0gH6AUFVX3lxTFBOclVSam5PMVAwNzNPMHBvN2xoaWx0NVNUbzVDbHlIeWFkX2d4SEZjY1dBczdCb2lQQjU5WUI4enNqeTZUbnJlcERKM3NYUDVnd1dsRG0xZWNCQW5jZmtLZ1pTcjhhdjNLYnZLRXdnbXFQYnhVZEp2QUwzWkUtR0FyVGZPTW9EbFV0MWR4Q3QyRFNtcEFxaDU2cUJtMk1obzByTlZLWWhZdGlDUjhQWGVZTGdIdl9wNzVRVTdNREgtVUQzQkZUNHFBMHhScnAtamZFRkVROGxqa19IUlJnMm54S3dpMFVuczBXenJQRW01ZVhhbThqeWJMRlE?oc=5",
+      "published_at": "2026-12-26T15:17:01+00:00",
+      "impact_summary": "Lenders seek extra time from the RBI to repay gold loans as falling prices trigger margin calls.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold vs Silver in 2027: Which precious metal could outperform as interest rates stay high and growth slows?",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPNjJqeTFRdWxRUHctNWhKSHVRdTQwaDJfRWExUlIxY3Vkei16T1VyVmItd3RVRjd0QmZucTF2UmpMekFFbFF0MUpUclJDSFpNVjV1WmVfTmhTRVpydVhHNlhSVWpqOHJpQXRIMGRlQjd0Z21Ob0xIQnItN2tETU42TGJGN3lFa1loTzdoR3BEejBXSGh6ZEJmMHJnMGNpVy1VRF9jSnlEcjd1dGJMUnBCVFJNc09EekNYX01XbjNLN193Wmx1a21LN2c4SndKUmdQeVhCbGhveHpYdXRLSUhodHZmc0Y3ZndrdnlkRnA0ZEVYWFBnUG54dWN0N0Q4QdIBgwJBVV95cUxQaU5OUkpuNk1mbGEzQ2pDQkowRzRFRXgwSjdGVXF4VFBBRjEyNDgtUjVYb29UeVVEU1JibHFSUWlIWlIxSUlpWXoydTBDUU8yZC1RY2xheVVhdVF5c2VlMkdiMmlETlJ0T3BOdXhKSms0NXpUTlU3WEMwQTN4eFhBNzRpbk53bXZDcFAyei04SllxQ0lYVVJQdzBXZ2NmamF5N2t4WTc0X2hNcWFVMi03ajMzOFNucHNJeml5bURUZ2M0QXJmZ3dWN1ZhRW8xalBLbTc4TkxySUdBYXo0Q2lJLUEyNHlYcEF5Q3NmNFFRR0UzMXJBdmkzdE5wanBzUUlXeDlB?oc=5",
+      "published_at": "2026-12-26T13:58:50+00:00",
+      "impact_summary": "Analysts debate whether gold or silver will outperform as interest rates stay high and growth slows.",
+      "sentiment_label": "Neutral"
+    },
     {
       "headline": "Gold Rate Today, December 26: 24K Gold At \u20b91.25 Lakh Across India",
       "source": "https://ascendants.in/",
       "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPY3h5Z0ViU1UxNDlPRThQdmswUXdvdTQ1R3FjNFJTUVZBVU9Rd0tFdFJrRFR2YVJqcU8tSkhKUkRaamRFVTdGMEtTVzFvLS15LUNHNHAwQzJHSEtROEtCZkxDZl95ODhyVl95MnVUY1F4UG8td09EWW1lY2c1Z2NaVWRkVjllM3BFd0JmX2pSWlNQNTdmSV92bzd3LWFQSmowUjBXSlA0VQ?oc=5",
       "published_at": "2026-12-26T07:01:38+00:00",
-      "impact_summary": "Retail buyers across India are seeing 24K gold trading steadily around the high level of \u20b91.25 lakh.",
+      "impact_summary": "Retail gold prices hover around 1.25 lakh rupees per 10 grams for 24K across India.",
       "sentiment_label": "Neutral"
     },
     {
-      "headline": "What will influence gold prices the most in 2027? The biggest factor to watch",
-      "source": "The Financial Express",
-      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNNGZQUEJYNTZwa0ZTQWxMbWZFSWh2dzJDcTBGWWFqMWNuSHNaYmVuYV93dmVTRDRNZkNsNWVJZmxYVnJFVDNBU1dNVVlPcUFMN0JGQVJPWENVeXpUSTE2SnJiaVlTZ3ljLVFRNnhhV1ZtUkpDYndkdHJkU2hsbkRTV2dQYkN2bUxEWkhhSUc4MUV0bHpXQVloRXMtdkVfT1J0S1JEOW5UNDIxTmtpVFUwZWlWbmhaZ3VjOGlWVFJzb29DUzZETng4TUoteS1UUDgtMHfSAdgBQVVfeXFMT29YVENZQjJRYS00WXprUHBXbTBZRi1pbDllWkNVYmNXdy1Ea05GbGhlZlBQM01ISTVvMEZJNktOVmg5cUViWWRKRmtsYzd6ZXJlNDV4TFBPM3g3dDdpRmdsZnlWanRENjZCaXVDM1NiWGt0OGt0VGU5Q1YzdTE4V1VBWDhORmlCMVN0ZHB1U25pWnRvMGtfVFdrdUE2WFJUQ3VQWGR2R1JiZl9xNjRvOUVONHp1MDVjWEtsMlMwdVEweGhsbWctVjRHbnZYR25wWXpNMmpETmNm?oc=5",
-      "published_at": "2026-12-26T01:37:00+00:00",
-      "impact_summary": "Investors are looking ahead at upcoming economic factors that will shape gold price trends in the new year.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Mint Explainer | Rhenium in gold and why it\u2019s a purity risk for buyers",
+      "headline": "Gold rate in Bengaluru today, 26 December: Check 24K, 22K and 18K prices per 10 grams, plus weekly trend for gold buyers",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPSnloOEN2U0o1ZER3cTM3bkJZdy1XVzJNM0lmc3E4Q2FqNEdjWmtiYTJqLVRsYmxDS3NFeWZzaDJ1TFVpNlNUdWZIMERoRHRYZGZVZjVESy1SOHNrXzJsS0VwaEc2TWVjSjkxbm5IQ2RveXZFQURuTlBEWHJ3Wk93NkRqcWN5NUpreG5MRnZWeUY3Rk8tbHVkYmhnbzZ5SEoxd2k0R2M5SjZzbDNXU3gtWnlkYVo4ZEpUNDYyc3NOQmhtSGFvdHcwT240c9IB0AFBVV95cUxNX21VRENheVpfU0p6cmFXd1IwWlRraGd2em9IY2tYelhfRXl6eG56SHdwdVpOOUZlZC10YXdGSWkxU19lRkxFRDF6empCSVBGdHpyN0owQW93aTVETl9jTnpnRVFfSjRoVzFuUTFEYlBYbHJCMUtuVWVYX1FfMWYzRmVYc19EenhLM1V6YnU5eklVLUcxZnNweVJ0c2ZZT29MV1hBNTU0bThCSjVNd2xPQ0ltdk5haEtPM3lOR1lBUlJkY1hvRzBSc2UyRG9LVDRC?oc=5",
-      "published_at": "2026-12-26T01:30:00+00:00",
-      "impact_summary": "Buyers should remain cautious about potential purity risks from alternative metals mixed into retail gold ornaments.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "IBJA asks Finance Minister to clarify GST rules on electronic gold receipts, seeks refund on conversion",
-      "source": "The Pioneer",
-      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPVm0tX09IRDNPM1JyX3A4cTVSa1paakNIRXVkd201ZHJGd1V2WHhyUUQ3bGlKZEM0R045WDNaTFpPckRtYUNoUHg4bzFXZXA2eFV1em9PNEFwekZWYmRGZlVTcHpXS1d0OFVKUFNQRkdjTnlDaWJEbC1TTFB1Vzd0RzJsaGdWV0xkYS00VGF1VDhKWXpxeEVLUzFpb1JLMlNyYmM0c3R4WnpGb1FYSmRMSU5ma29mZmprWU9NYmROWGxkaDNuU0l1TEF5V3c0MlptR3fSAd8BQVVfeXFMUFBFZGVFZnRnN1JJdGtJWGI2eGhTZ21uc3BjQTBEUTFockFhdkVfaGVMSERIeHdMWUtfbEc5aDNxbFlHcFZNNm1YR2ZQVmY3ZUtfQlQ2YWhjaHgtQ05BcEZBY00zU0w2MkVVeHVZZnB3V2ttV2VvdTladExmYjVpN2lyYTE3TDVFNElJcFh0N3RyeG1CQ3hkVmJ5UTFZUFdWQVJTUmJHdjhNZmUxX2tqczRCQ2gzcG83NFhWTkRFcGZvZFpQVXRqdjVvN1ZwcDdqODNVWkloRHIta21jTmFwVQ?oc=5",
-      "published_at": "2026-12-25T12:16:52+00:00",
-      "impact_summary": "Industry bodies seeking GST clarity on electronic gold receipts could improve transparency for modern retail investors.",
+      "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxQNHVhOHFXNkM0aldOMHd5UXg5MnZSSlRTdjRzd3RlazhYdkJ4RnRoWGdkeXpLcDJUc2N3eEd1aXdNeF84cTVadzRmdDJYbHdWSmpTYmJlOTRpUGtFZWxVMXdjZXBrLUdlVEplQ2JxenA4eWg2endCWkpaNlg1LUdqalB0WXZQSDZXZS1EdUVmM1p3WkI5MkRGUUVZUFhsb0VSdG85Y3hWaHlmMUZTYlJrcTF5X1UxZ2dRTmtHb0NuOEFsb0YzRHZBZ3F3ZnRfQkJXbWpSdVlOanhiYkxOWjI5amE4NVQybXFUNm1PSVZoMWNSVnNRTFFMT05zempseWlfcWNDOFdxbk9QalNQZS0zUXd30gGXAkFVX3lxTE9YZkxmbERDSGxzNTloQmFTbFA0TTJacWdSZE9SWUQtdTJ5MmhhaF9DUUpxMVlRXzZBYlh1aUhvRWhMMmlTY3pGR2RfWnVFVmRLR2JkemVSUzNVbmh5bVVoamVaUkZsd0FPV04tWF9aSkpEOTlyZ2RiMjh0cUl4a2hnZUl0eXExeUNPdmVtZ1pLOUVPbUF5WEZwRmRMa1VvNGNZeWJYX21fa0dUWTB5RTRvRkJFLW11WTV4Ul9vMEc0UGFhRFhUYnJTb0FIQmNjZVVjRXZpOEJVZTktUUV3REJuWTJQN0dpX2lmMWV4M2t3RmRpX0JaVVVpN1FMSkNRY3QyUzNBMjdIcXE4X2lDdGw5d2ZNa0Iwbw?oc=5",
+      "published_at": "2026-12-26T05:01:36+00:00",
+      "impact_summary": "Local city prices show steady retail demand trends for everyday buyers across Bengaluru.",
       "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold Price Today $3,639: Four Sessions Left in a Down Year",
-      "source": "FinanceFeeds",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNbnVKY0F3NlJuSEhaLXZwdHM3cWlxdkFhd0k4UzJ6Zzg1V05BSW5fYjU3UFJsYTFKMHNaWWc4UE15WkdsQUtESVJBVERRdXFJcE9yU0FFWWcxam5JcmZ1Qm9US2tXTlFvSmZWWjJtamRablZQMUtkT0xxTmdXZjctOFdvTkVJeWpPRjF2cnpuRGFKZmtKOW8zdXgwbGVuWllaYldzSkVZTnFxR2JaemR6YUJyRFNwOEdqblkw?oc=5",
-      "published_at": "2026-12-26T06:57:43+00:00",
-      "impact_summary": "International gold prices are heading toward the end of the year showing slight downward pressure.",
+      "headline": "Gold Price May Rebound in 2027, Say Goldman Sachs, BoFA, UBS, and Deutsche Bank",
+      "source": "Benzinga",
+      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPaU9KSGFleWFudDg1N0xXbWtPUVdscUVwWGVrckd1Q0UxZnhObF9kdjRDOWRUMkg4ZDBkNkd1c2J0Z3ZJZTV3QmhfTjN2d0Q3SmpFS1VkUjBmUEwwaDMxOHZjNzE4X1V4ZlFweXZGeVJVczRydWNGekpaU3Q2QVAzd09NVlNIUGhQemRwUm5aV1YzTHRyUzNUUXRtN3hNSFhYakltV21PdmJ4SXF3c0I2ZUZndlA3TE5FMkhVbXlxXzYwQkN4dHB1SXFFdFpYZFZ0?oc=5",
+      "published_at": "2026-12-26T15:30:06+00:00",
+      "impact_summary": "Major international banks forecast that gold prices may rebound in the upcoming year.",
+      "sentiment_label": "May Push Up"
+    },
+    {
+      "headline": "Gold price falls by Rs1,000 per tola to Rs386,136 in Pakistan",
+      "source": "The Nation (Pakistan )",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNZFRtSExuUUxnZVVIQ09ibm95TUtQVDVzMnV0TFBZNmJGaDhTNTVaelRqSHNxQmZFNnMtcjVndVZPZHY0dWZLU2VXWHRSQkxzNGxpeXRYdWRFRU9FckE4cmJyeF9BdTFMYURIaUtnVmpHQ0tGVzRicndOeXM1Q3hWZDNxOFdWRnBqNkZTMWpodmVTZElM?oc=5",
+      "published_at": "2026-12-26T12:49:28+00:00",
+      "impact_summary": "Neighboring retail markets experience slight price drops in local currency per tola.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold Forecast: Dollar Strength Challenges XAU/USD Once Again",
-      "source": "stonex.com",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZE1qTTZhdVdyeVQ2aHM1eS1rdVJ1SVdBY1BfTWJRbkl6VnBjc3daMnBYQUhLck9IWWRYWTZ1bkRDTmFqN3ZyNWRTem1JZDluRnhvVnVLRGN0aGo3OU1xTzZaaVZURHF6MjZZbWoySVFsNTBydlVVMGRXaUxzMGtlMEpPQzJHeGdBXzM0Nk9rV2tvU1l0WWJjTVl2LTFLak44Qm9fMi1qV0lyX3c?oc=5",
-      "published_at": "2026-12-26T04:36:39+00:00",
-      "impact_summary": "A stronger global US dollar continues to create resistance for international gold bullion prices.",
+      "headline": "Gold\u2019s Year-End Hangover: XAU/USD Eyes Worst Annual Drop Since 2013",
+      "source": "FXLeaders",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPSVhadVIzclFhWGl0QlZXWUZXX011eDd6cGljTHhoNl85bUx3SGt0TWo5OFVEREJRUjdPMFM2aGhQR3E2SlZBYTY0bDlXcDFHODBzeWx1c0xIa0o2QTRoT3lSN0J2M3draV9tclYwRDhUV3cxY2ZmdmFtVWlmZ3ZaR3RmTUh1WnhOb2JlY0t4ZnpsRWtUdkpNM2VnTk85Rmp4ZWRqU3d5X2hsTkhV?oc=5",
+      "published_at": "2026-12-26T09:39:25+00:00",
+      "impact_summary": "International gold markets face a sharp year-end drop heading into the close of 2026.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Fx reserves dip $1.2bn due to gold price fall",
-      "source": "The Times of India",
-      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPM1VCUVZ0UFp4UzNMc29mckRzbDlwQ1FuZ184OGkzcHBTUEhxb0NRM0tjSFFfUl82NkVyRG1LcktHMVZJY2NtczFCYUNyRm12VHpPWUUwMG52bExDQ2NTdFVLck5uMVk5TTZhXzFmS0ZJQndJajZ2S2ZaNXNCY21YbWJwMlV3bjlHZ3J2dEk5ZjlJLTJPYkhvMi12RnJlWlY4QVhYbV9iaDl1RHlNXzFDWXBYNHZoRm1pMzZvYk93bFFrLXNtakN4S3lR0gHPAUFVX3lxTE5fNXAwaE9wdzlMd0FwSDhqOHVxMnJJdzkxSzBXN2Q3NmhHU0tjZGY5QmJ5Q19haUlzNG5IeHFQTkxpZ0ZNcnJlYVRrREExTTRpbDNOdWpTYWhLS0w4SVBZQnNLYTFEQ1cwVERXRlFVcDVvVl9rYmdLcVVGOWV4RktHRlBPN3d4ZjhGWmpaOGJXRzBweTV4MVRrU2NHeUVkRnM2V3hzcmVXcnpucmlXb21NdzRCU2haSEI0bG92Z1J6SzNnbVpYOHE0ZmNHY091SQ?oc=5",
-      "published_at": "2026-12-26T02:58:00+00:00",
-      "impact_summary": "Recent shifts in foreign exchange reserves highlight how international bullion price drops impact national holdings.",
+      "headline": "Investor Focus: What\u2019s Next For the US Fed, Gold, and Europe\u2019s AI Stocks In 2027",
+      "source": "Morningstar",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPYUl1cG11eHE4ckJLV2l0TnBycnl0Zk1tcFl4LUZiTlFDSGpmU3hiYmFReEhwcGw3TmdGbTFiazl3MGdoX1htT0YzaTVEUzJLdTdNbXNic2NkUGVFZnpfU3pzZDVYRFMtZ3NlNEZTeHpuNmpCVlIwdlFhQVJsWjUzNFBQQko3emJaRkhOM2I0djhLWTliTnhTamxRTFJYZlNZdm1uRy1xbDY?oc=5",
+      "published_at": "2026-12-26T08:05:48+00:00",
+      "impact_summary": "Global investor focus shifts toward central bank decisions and future interest rate paths.",
       "sentiment_label": "Neutral"
     }
   ]
