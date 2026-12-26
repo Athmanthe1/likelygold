@@ -1,74 +1,66 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-26T01:09:00.604981+00:00",
+  "generated_at_utc": "2026-12-26T07:15:19.927564+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Global currency pressures and shifting expert forecasts are shaping a mixed market environment for gold buyers today.",
+  "daily_news_takeaway": "Global gold prices face mild downward pressure from currency strength, while local Indian markets hold steady at high retail price points.",
   "india": [
+    {
+      "headline": "Gold Rate Today, December 26: 24K Gold At \u20b91.25 Lakh Across India",
+      "source": "https://ascendants.in/",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPY3h5Z0ViU1UxNDlPRThQdmswUXdvdTQ1R3FjNFJTUVZBVU9Rd0tFdFJrRFR2YVJqcU8tSkhKUkRaamRFVTdGMEtTVzFvLS15LUNHNHAwQzJHSEtROEtCZkxDZl95ODhyVl95MnVUY1F4UG8td09EWW1lY2c1Z2NaVWRkVjllM3BFd0JmX2pSWlNQNTdmSV92bzd3LWFQSmowUjBXSlA0VQ?oc=5",
+      "published_at": "2026-12-26T07:01:38+00:00",
+      "impact_summary": "Retail buyers across India are seeing 24K gold trading steadily around the high level of \u20b91.25 lakh.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "What will influence gold prices the most in 2027? The biggest factor to watch",
+      "source": "The Financial Express",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNNGZQUEJYNTZwa0ZTQWxMbWZFSWh2dzJDcTBGWWFqMWNuSHNaYmVuYV93dmVTRDRNZkNsNWVJZmxYVnJFVDNBU1dNVVlPcUFMN0JGQVJPWENVeXpUSTE2SnJiaVlTZ3ljLVFRNnhhV1ZtUkpDYndkdHJkU2hsbkRTV2dQYkN2bUxEWkhhSUc4MUV0bHpXQVloRXMtdkVfT1J0S1JEOW5UNDIxTmtpVFUwZWlWbmhaZ3VjOGlWVFJzb29DUzZETng4TUoteS1UUDgtMHfSAdgBQVVfeXFMT29YVENZQjJRYS00WXprUHBXbTBZRi1pbDllWkNVYmNXdy1Ea05GbGhlZlBQM01ISTVvMEZJNktOVmg5cUViWWRKRmtsYzd6ZXJlNDV4TFBPM3g3dDdpRmdsZnlWanRENjZCaXVDM1NiWGt0OGt0VGU5Q1YzdTE4V1VBWDhORmlCMVN0ZHB1U25pWnRvMGtfVFdrdUE2WFJUQ3VQWGR2R1JiZl9xNjRvOUVONHp1MDVjWEtsMlMwdVEweGhsbWctVjRHbnZYR25wWXpNMmpETmNm?oc=5",
+      "published_at": "2026-12-26T01:37:00+00:00",
+      "impact_summary": "Investors are looking ahead at upcoming economic factors that will shape gold price trends in the new year.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "Mint Explainer | Rhenium in gold and why it\u2019s a purity risk for buyers",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPSnloOEN2U0o1ZER3cTM3bkJZdy1XVzJNM0lmc3E4Q2FqNEdjWmtiYTJqLVRsYmxDS3NFeWZzaDJ1TFVpNlNUdWZIMERoRHRYZGZVZjVESy1SOHNrXzJsS0VwaEc2TWVjSjkxbm5IQ2RveXZFQURuTlBEWHJ3Wk93NkRqcWN5NUpreG5MRnZWeUY3Rk8tbHVkYmhnbzZ5SEoxd2k0R2M5SjZzbDNXU3gtWnlkYVo4ZEpUNDYyc3NOQmhtSGFvdHcwT240c9IB0AFBVV95cUxNX21VRENheVpfU0p6cmFXd1IwWlRraGd2em9IY2tYelhfRXl6eG56SHdwdVpOOUZlZC10YXdGSWkxU19lRkxFRDF6empCSVBGdHpyN0owQW93aTVETl9jTnpnRVFfSjRoVzFuUTFEYlBYbHJCMUtuVWVYX1FfMWYzRmVYc19EenhLM1V6YnU5eklVLUcxZnNweVJ0c2ZZT29MV1hBNTU0bThCSjVNd2xPQ0ltdk5haEtPM3lOR1lBUlJkY1hvRzBSc2UyRG9LVDRC?oc=5",
+      "published_at": "2026-12-26T01:30:00+00:00",
+      "impact_summary": "Buyers should remain cautious about potential purity risks from alternative metals mixed into retail gold ornaments.",
+      "sentiment_label": "Neutral"
+    },
     {
       "headline": "IBJA asks Finance Minister to clarify GST rules on electronic gold receipts, seeks refund on conversion",
       "source": "The Pioneer",
       "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPVm0tX09IRDNPM1JyX3A4cTVSa1paakNIRXVkd201ZHJGd1V2WHhyUUQ3bGlKZEM0R045WDNaTFpPckRtYUNoUHg4bzFXZXA2eFV1em9PNEFwekZWYmRGZlVTcHpXS1d0OFVKUFNQRkdjTnlDaWJEbC1TTFB1Vzd0RzJsaGdWV0xkYS00VGF1VDhKWXpxeEVLUzFpb1JLMlNyYmM0c3R4WnpGb1FYSmRMSU5ma29mZmprWU9NYmROWGxkaDNuU0l1TEF5V3c0MlptR3fSAd8BQVVfeXFMUFBFZGVFZnRnN1JJdGtJWGI2eGhTZ21uc3BjQTBEUTFockFhdkVfaGVMSERIeHdMWUtfbEc5aDNxbFlHcFZNNm1YR2ZQVmY3ZUtfQlQ2YWhjaHgtQ05BcEZBY00zU0w2MkVVeHVZZnB3V2ttV2VvdTladExmYjVpN2lyYTE3TDVFNElJcFh0N3RyeG1CQ3hkVmJ5UTFZUFdWQVJTUmJHdjhNZmUxX2tqczRCQ2gzcG83NFhWTkRFcGZvZFpQVXRqdjVvN1ZwcDdqODNVWkloRHIta21jTmFwVQ?oc=5",
       "published_at": "2026-12-25T12:16:52+00:00",
-      "impact_summary": "Industry bodies asking for tax clarifications on electronic gold could make digital gold investments clearer and safer.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold, silver prices | AI bubble burst: Where are MCX gold, silver rates in India headed in 2027? Experts' views, targets",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxQVi0tVDFhMzh5eDZHajNRYlVIci11eDlQWW5vV3pNUGRpSFpqbFJJdjR6UkJwcV8tMHktamNlZnpKX1VTd3BpMHBKc2dCcUNWcnZLTkxod1JBWmNQYURRMjBNOGlBRVVQNm9DcGlxSF96c1lraVozTWE4YmE0UC1OM0MzejhpVkRWTy1LejZxSzZNSm5QOXhzSG9qdkVKYllFVmRiOWtvb2V1OFQtYnRiMzlLYWhfLThqamptZ2Y2MUN2TEQ0bzQ3RUxjcDB1Rm8zT1l5VVdvdlVKMXVMSXREdjJ0RWJWUlc1bGZ5YW5mZHpNOFlndjBidFpObEpqMWN3NDJma3dwNNIBjAJBVV95cUxOWGZVQ0VJeDM5ZjF3c0hWSHgweUJBa18zZEsyeTVES1NnbW12bmpHQmlaZnhNQ0NMRUUwMzRzdE9RZDRFRmpYdnI2Zy1HemNjY01tdllWbndqTkx0WWNONGpvMV9TVjBYNU96VXFjNkN2NExuclVjU0plaGxqTGFITE9XSWhuSnpkVjNGbGdzaVJpNkNlT2FzZUduemtGMTlQcFhWcmMyeGdMR0FMajBzRDRxdC1peGVjZEFMRWRXLWpUejFFaUhxeHZCVkR5ckEtQ2Z4WThXV1NFMHUySXNiTDdsWjM3akl0bmhEQTBUMVpaYWtGeC1EMGpaV0dTdFdINm96SGZxWTZyNzJE?oc=5",
-      "published_at": "2026-12-25T08:26:16+00:00",
-      "impact_summary": "Experts discussing future price directions offer helpful guidance for retail buyers planning their purchases.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold, silver forecast 2027: Government debt, not US Fed rate moves, could become bigger price driver for yellow metal",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxNR29qWFVoTFJ1WUVLN0NHNVZreFBXYXBZZzNVcEdJZWNTbzg0RGE2SE43bXVocnNyRUd5Z29mN1VEaUcxdFdpLTUtMHRvdERzUnRYMlg3bXhyRU9EYzNuRXlTc3IxQ1Z1QV9mN3BhckpLMkZiLTVDTHJpbkZsblE2TmpYVjRfY252cGpxdWczRURmTm0tZlFIeFpwcWNTcDBSajMyNFFxV3lZMGwtc2lONnYyUWcxcXhVd1JRa01neHFDWUwxQ2xsUEVCWjdxLVFKNmlaaVlDX2tQRkNYWEEydlhBYWU0Yl9qdXZlVS11eHFHakxqd1hsR3RhRWxveDNuRG14TUV2U1NjZ1lGNlHSAZMCQVVfeXFMUEhweDVzckdNY1ROcFhPUi1mcU9vZS1XajJLZkNVODNLMTQ3Ujh4M3JaYkVOM1pha29JMnQ1Z1l3NEJaQ2xGaVdjTnZVZFJtXzl1eE5ZYVZZNmhpV0xmRlhaNWJRV1J1QnBlYXBMenpjUGRldmszSkoxdEZ5RS1tXzZGUUJfZmRodVNCbkZIVWFmVkZLUDQ4Q3ZwSDhzSlNwaXhLY2QzbUhldVlYSjhzMklPSEFJWjRHczNiT2RvYjlHSnRtUnpwZWhsemtCZU5naW1Qa3JRbk8tWGlaWno4N0gxd0hJMVJ4bnBkNHVuTDllX3ZXbGoyR2J2TE1vVDYzcEo5cDVOR1VGYzBSLUtRZ0c5Vms?oc=5",
-      "published_at": "2026-12-25T08:19:27+00:00",
-      "impact_summary": "Rising government debt globally could keep supporting bullion prices over the coming year.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "How much ancestral gold jewellery can you legally own? Check income tax rules, LTCG rate in India and documents needed",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNQ2d6NEhoU0JGNm02ZmRXZ0xQU0duNEpnYWswdm05UjBNQVZhLWlqSWNtbFZjR3N5OExHNmJ5ZTkzdUxYUWp1dHhtUzdxQkptQVYtZVpGYTYtZUZYa2tDOFg5a21UbVFSbzRRNEM3dkcyOUJuWDNIUmF0VkZrRzd4RTM4aWR1QldpYmhId1JPQnl0T0FDSW1yT2xST0w2X0xxNG9qNnNXVWpjRld4Nzg1aWpsTzZHQURfUnpNdGJoYzYxMU5zVEhBdHZpSENUNEZURXlPaTF3MF9aUWdmUmtSeGkyUUdJQXJJSmVUMVlQNUl5OWVPbzMza3Rzb9IBgAJBVV95cUxQMFh1akhLekM1dVpULV9RblJENUdseEtRWVZfdk5MSGZXWS1qQXhRZG9ScjgzQ3c2MDBJUnZ1d1Y3U1phZFJ0Y2E2M3BNZnc2THV4NGE5Rlc0SWluVVRhaEo4YjVxNzJpb3JGQUNEXzJoMEFTQVVoVXVZaVlwMFJyQ2hacGtEMFN1bVZsTjhTbzlNMmNUQ2ZxUjl4bmw5Q3lrVGJFWDg3YU9VQ3NmODAwRDk0TVp0dkNjNUhOblRXd3pxMU11eHRHUXV6UnRSMFpzNVpxZlhDU3VhNWxlTnAwMmpCS0t5UUtoQmw2S1V6andvcUpzd19PcVNKejdZZzZU?oc=5",
-      "published_at": "2026-12-25T05:27:44+00:00",
-      "impact_summary": "Knowing the tax rules on ancestral jewellery helps families hold gold securely without compliance worries.",
+      "impact_summary": "Industry bodies seeking GST clarity on electronic gold receipts could improve transparency for modern retail investors.",
       "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold price update morning of December 26th: Continuing the upward trend, experts make surprising forecasts for 2027",
-      "source": "Laodong.vn",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPUUpVRnRmd3NRUlhtcXBJbk5LQm55ZVE1dHU2VF9nckVURUtTdWw3NGVLMnprYk1tYzhNZFVUYTNQU3dHMDhlUVV0V05URWZwb24xTFRjaF9VUmZadW1tQmhyazByUVJiWHg4c3owd2JDUFY5cVQyU2t4Q0xMRl9zMUI3NnN6X3FjaVZYdFFWN1o1Nkg5aGJvcHJPVExmNnB5emNNcW5KMFNPZ3BUV3g3RkVGSU9kWm9GWXRNUUxZanl2MTg?oc=5",
-      "published_at": "2026-12-25T23:16:00+00:00",
-      "impact_summary": "Upward price trends and positive expert outlooks suggest strong global interest in the precious metal.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold Price Forecast 2027: More Downside Risk Before the Next Rally",
-      "source": "FXEmpire",
-      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPcEdLejBDdl94dXhSX2VYenlTQnk4dVMtdUhrRFREV19ia2FIWFNvVnM3X0RnSWNuR3h6R2hMQ05Ha2RlRnQtYnZacHo1WkFlVlBSVUxZUmxLdVJqaWtnSWdoRTVyb1E3a2s0Vng3WEdfMnU2b1ZwQVV4cmxEeUhhRXY0cDJnVjNsa1VJMFc0Yml5LXpMM1hPakJUa0d4Tm82OHNEM0V5U0R0eWFvUkk2c2hLR0ViT0k?oc=5",
-      "published_at": "2026-12-25T22:58:46+00:00",
-      "impact_summary": "Potential short-term downside risks mean buyers might see better entry points in the near future.",
+      "headline": "Gold Price Today $3,639: Four Sessions Left in a Down Year",
+      "source": "FinanceFeeds",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNbnVKY0F3NlJuSEhaLXZwdHM3cWlxdkFhd0k4UzJ6Zzg1V05BSW5fYjU3UFJsYTFKMHNaWWc4UE15WkdsQUtESVJBVERRdXFJcE9yU0FFWWcxam5JcmZ1Qm9US2tXTlFvSmZWWjJtamRablZQMUtkT0xxTmdXZjctOFdvTkVJeWpPRjF2cnpuRGFKZmtKOW8zdXgwbGVuWllaYldzSkVZTnFxR2JaemR6YUJyRFNwOEdqblkw?oc=5",
+      "published_at": "2026-12-26T06:57:43+00:00",
+      "impact_summary": "International gold prices are heading toward the end of the year showing slight downward pressure.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold outlook: XAU/USD stays under pressure as the dollar extends its winning streak",
-      "source": "Forex.com",
-      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOeFZ5bV9SR1RrWWJNUTU0U1dGOEFzbVFBck02VjhUZ3FHck9UdkVwMVp4WUVDYm1vOU50X19Jd09IcWxZa185emk0T2tWd3F5QTZMQXBGdG1ZS29pZDAxcXRzS0h4MTBVWnYtRXItOUMwWEcyWlB6SEppY2ZGYURXNGVDMk5UTGhkWlBxNHRzdFdQVHk4N1h4QjFiUklKdGFSMkZyODdRWVBoQnR2OGVJSmJBVUd5Q1NTTDJXTTZuM1djUHlITFZibA?oc=5",
-      "published_at": "2026-12-25T20:32:46+00:00",
-      "impact_summary": "A stronger US dollar puts pressure on international bullion prices, potentially lowering costs for buyers.",
+      "headline": "Gold Forecast: Dollar Strength Challenges XAU/USD Once Again",
+      "source": "stonex.com",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZE1qTTZhdVdyeVQ2aHM1eS1rdVJ1SVdBY1BfTWJRbkl6VnBjc3daMnBYQUhLck9IWWRYWTZ1bkRDTmFqN3ZyNWRTem1JZDluRnhvVnVLRGN0aGo3OU1xTzZaaVZURHF6MjZZbWoySVFsNTBydlVVMGRXaUxzMGtlMEpPQzJHeGdBXzM0Nk9rV2tvU1l0WWJjTVl2LTFLak44Qm9fMi1qV0lyX3c?oc=5",
+      "published_at": "2026-12-26T04:36:39+00:00",
+      "impact_summary": "A stronger global US dollar continues to create resistance for international gold bullion prices.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold Price Forecast: Could US-China Trade Tensions Deepen Bullion\u2019s Downtrend?",
-      "source": "Investing.com Australia",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOUkNCMGZLamJZNXpFVV9nSkQ5b3luQ1NiVS1QN1kwaWNlX1BFdG1oajVUcm5VRGphNnZmRXNodDhwcXRxLXRZa043NzZhc3loT2Fjdzc4TkR3MlRJdkEwZWZBSVFNWkNGNkg5R0RUS1lWVVhJLWczU2R1N05xWVh0WTdQWDFOeS1nRlNfTXZ2REpJNHgxYTkzT1A5bFF6X2tUNWJGRm1NckxucWZqcm40bUgyUWF0bkI0Ymc?oc=5",
-      "published_at": "2026-12-25T16:30:12+00:00",
-      "impact_summary": "Trade tensions between major economies could influence global price trends and market volatility.",
+      "headline": "Fx reserves dip $1.2bn due to gold price fall",
+      "source": "The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPM1VCUVZ0UFp4UzNMc29mckRzbDlwQ1FuZ184OGkzcHBTUEhxb0NRM0tjSFFfUl82NkVyRG1LcktHMVZJY2NtczFCYUNyRm12VHpPWUUwMG52bExDQ2NTdFVLck5uMVk5TTZhXzFmS0ZJQndJajZ2S2ZaNXNCY21YbWJwMlV3bjlHZ3J2dEk5ZjlJLTJPYkhvMi12RnJlWlY4QVhYbV9iaDl1RHlNXzFDWXBYNHZoRm1pMzZvYk93bFFrLXNtakN4S3lR0gHPAUFVX3lxTE5fNXAwaE9wdzlMd0FwSDhqOHVxMnJJdzkxSzBXN2Q3NmhHU0tjZGY5QmJ5Q19haUlzNG5IeHFQTkxpZ0ZNcnJlYVRrREExTTRpbDNOdWpTYWhLS0w4SVBZQnNLYTFEQ1cwVERXRlFVcDVvVl9rYmdLcVVGOWV4RktHRlBPN3d4ZjhGWmpaOGJXRzBweTV4MVRrU2NHeUVkRnM2V3hzcmVXcnpucmlXb21NdzRCU2haSEI0bG92Z1J6SzNnbVpYOHE0ZmNHY091SQ?oc=5",
+      "published_at": "2026-12-26T02:58:00+00:00",
+      "impact_summary": "Recent shifts in foreign exchange reserves highlight how international bullion price drops impact national holdings.",
       "sentiment_label": "Neutral"
     }
   ]
