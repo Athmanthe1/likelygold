@@ -1,50 +1,50 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-27T16:08:27.767023+00:00",
+  "generated_at_utc": "2026-12-27T21:26:48.928237+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Gold prices face downward pressure globally and domestically as dollar strength and lower sentiment challenge the market.",
+  "daily_news_takeaway": "Global currency strength continues to weigh on gold prices, offering Indian buyers lower entry points amidst year-end market corrections.",
   "india": [
+    {
+      "headline": "Gold falls 16%, silver drops 41% in 2026: What drove the sharp correction in metal prices and what investors should know",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxOVl9ucUl1YW9BY1BPTllrR2RwN3JqNVRuQkFja1ZDcDYxT3ItUUFEV1IzbTZLam9wQ09tckpmWURzd194LW4zYndOSnlaM2p1b0RIcWNzVjdHRUk2QkVRb29sWjJoakZlYlU1WnZjaXRmaXFheVpQdkV2MmN2UlJlRU1JYkN5c1lfbzh0eHh2LTBHdXFQakFwRHNVUEFYVnhxaVlIdXZFamdncll4dGl1OG92dW96NVRQN2FtNThETXVCeTRZWXhFa0RCQ3piWW9kSWlXSEZERU5XWVN6aE5YYjJubTBheENmVVNpbnRYNE05dGVjaXhuYWY3QjkwTGE4Ui1LdVp6X3JTUmdPbkFxaTFR0gGXAkFVX3lxTE9YcGxhZTBtWUhlUV83U1FQbHpwRGh0Nmg0QWhBTldUQy0yb2NtZTNJSUEzWjNucnBxRl9sR1pfdnRSMHViYmVhTHpjVUZxcjdhNmdJWE9fcFZpV1d6YUdkWDRKY0JneGlncVFjMVgyblA4UFBjUmlObVBJamdxNC1zeG9xUldOdDFWUUN2UXk3Z21ubDVNY0hBZG1lVU9qX2F1dEdHZURNbjR0ZGtmUFdUcGxPbVJYaEhOU3EyamhCWVZ2a3NGNHl6eGV5dHNvazNUNDNUZ0h6Qmg2ZTJYMzNsN0hhVUg0QWFqWFV6bmFsMHJoZ3ZzYWJORnZfZWRTWGQxMVJwOUMyNVp1SEZ4QS1oc0hiMHRDQQ?oc=5",
+      "published_at": "2026-12-27T16:52:42+00:00",
+      "impact_summary": "Recent price corrections in domestic markets offer a cheaper entry point for local retail buyers.",
+      "sentiment_label": "May Pull Down"
+    },
     {
       "headline": "Forecast 2027: MCX Gold rates on losing streak for 3rd week; down 31% from 2026 peak - What do technical indicators say?",
       "source": "Livemint",
       "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxNdGMxR0FXeXR3YW9fWWluMjNGcUJJcjVVQ1NmYlpzb3lTWTljeGZveERvNXFuQThzVjZuQmgtU0JtVWtuSDRTWDhEUFQ3ZjBnSkpqTGFnVzE4VkhKZnV6WERFTjJucEota1lmZXh6YzVOQ1pLd044ZWJNZWRVckpTREhRQ29WZTVYbEtVcDZwak9kWEpvUVJEWEU2WmlfdGpHdFBlUUxSTU8wUWRsekFlQ2NtYjNCZkNwdExONERrVXU4LW1SbXFJWDNha0JPU0NTbGJyd0V1WU9yeUdyd0gxWk9ta2s3ejI2bkp1X3B5QkZOMG1Qa3oxTkhEUDBsNHgxQUZDekdtYWZhQdIBjwJBVV95cUxPSGtTRXZqWF9GWjcwZENrNWNqVENJb0lsVElsQXdUT1JyVlBtSlhTMEgxWXhKbHlFR1o4aTV4NmwwZENWaXlWVVNNdk1CUFZtdWMxM2RtYjVTOGFsbUVmNnBDdVJES1JhQ2d3Uk9VS05sMTNyOXJIN3IyVHo5cG1iWHhOYUt1LTBxRUlMQUdDZHh1dFRzZ1kyYWZRdDNEZ0dScjI0R183cWFNY0ZsaTNXZlhYTWwwbko3REV6N01jaVRxWXVramo5M1R6a29YVmRRV3lSbjRVZ0gzSTRWNkJzb2tmYXU4cnZvSDVMbUwwd3pLRWlpdkFYTmh6dDQ3WDhqM0JwZklkaE9uaWp0ZFkw?oc=5",
       "published_at": "2026-12-27T11:48:23+00:00",
-      "impact_summary": "Domestic gold prices are facing a losing streak heading into 2027, which may offer better entry points.",
+      "impact_summary": "Continued downward trends in local futures suggest prices may remain subdued in the near term.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold vs copper in 2027: How should investors navigate commodities as US interest rates threaten precious metal prices?",
+      "headline": "Equity, debt and gold: How should you divide your investment portfolio in 2027? Here's what investors need to know",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMikgJBVV95cUxQOFdoM194dXhkOU5pNjlQcFhkanVrdW1DaGx4Z2xYT3F3ZGJhLTl0eEJ5UzZURV8tVjZuT2M5NVM3TkJIV0lDTThIbk1xbG03LUVVYk9KdFhBVVQteFNJWVhOaUlwcktPVURveDZUX2lRWWx1NFl5MTBfVUlVNldGV285dC1iNkgxbzB5Nmp1aXN4TTFtdm82SkplRUcwWGVUXzJNMzRjTHhkcGJNUGpmYVZLZE1tdW4tWV9YcHlZVU9sX0dNczdEZEZqWGpxZVIwY1JHWEZ1TVNObzVQVl9MV1FFU2VFUXgtMEdsR0FnWjI1RTM1RmpJZzdOalkza0s3dTVYSGJqSUJLOFpYQWdINVFR0gGXAkFVX3lxTE1EcWVuNzhqNWROb2tPMVl6Y0JtaVZjNzZvVWp6TURmOXBYY3BJazhYNFlUbW1LWmNveVgzVk1RVktYZzBFM1VsWkFqOGo3OWVneks5cFRIQzVxdGZVR3RFbXdLdk03ZTZTWF9xdnRpRng0SVU0cGdTTm1EOWtQdFFfQ0Nvd050dWxwVFJOSVFTc1hjUU0yTGxDMFlKYUo4anpTaVc5eXRHLVdsMGJaNDZvTTJuWFBPaERtNW9lRWE0Y1NVeW9jbTN2dlZHdHJ5S0ZCR29sWHNUUy1ZLWE5UkxIZ3NFWmZRV3V4MWNDM09icksxNmlIOHRYN1p1MS1rMlhzeGUzbnFRWGtOMl93UFV5UEdUejI0QQ?oc=5",
-      "published_at": "2026-12-27T15:57:34+00:00",
-      "impact_summary": "Shifting interest rates may put downward pressure on precious metal prices for local investors.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold or silver in 2027? Retail investors pick gold, but Wall Street sees silver prices gaining more next year",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxOTnJ0NHRfUjdXandGUVN4U0dkSFUxSmhZeTZPTmJleGFsbWhFeVZmQ1JfYld5RV90ajRxNV8yT21FdmtPdEtyV0kwX3pMQ3dqZnlPUzcxNFNTTjBvZ0UyMHRhUzhQRWdyRTRnZDFnR1AxcDZVbjljcXpxbFhKNlQ0MVExcjh5WEZpV0hicmVWLW5mUElaWUdmWmxIUVhfX2RFRjlWbTdXS2V4by1ycmxFMkt2aUNCOF9IRWNOc01FOXRYY3ZmdHI5V0k4dHJrdEpySEZ5VHFTcS1yV2U0OGwtMlBJS3Zud0lQdzJPeUluclRlNFRWY1hmUm9XcHFEZEwtcE04OHZB?oc=5",
-      "published_at": "2026-12-27T13:54:44+00:00",
-      "impact_summary": "Retail investors continue to favor gold despite Wall Street suggesting alternative precious metals.",
+      "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQUC1ZUVgzRzNYUTVhLXJLT3FEbHVvREk5WWc1cVhzSmVfdF9MbjJCVHlWYVczaUxEMHR3UFk2al82bFNqSF9SS09lRWtFeVo3UlJIS043Yjd0TF9HZTFpV3o3ZDdETWE5ZWo3LUtfNThPYms3NDdmN241T2VSdWJ0QXhBMThmZXY4X2Y5Ynp6bENnVUQzYVc4NzlUWF9YQVZibkprc1JRdWFXUnQ4RmgtZno0LXFvS1gwbVZQU2h5eVBWODNQSWdOcDB1OExfcjVlQVd6MElEQk5UNklTVXpwYUQ0ZUpzczJmSVdScEc3MXByWUQ1T3VtM0t0NXJGSnhmcDFpeEc2dTVrSFHSAZACQVVfeXFMTjhENnJEUEU5a2VjU3NrN0tUYk9Jelh1YUI3cTRmcWlmODlxU1FROE5TZm1hc1FIN0xBaTBNZVdjNXJxNk5jdHAtVzg5Qk1PVl8xLWxCQVJIZ1ZDSXNaMnpTOWE3SVhncEN5dUV6T0U1TDd2MnRHVjZQY3BraVRoNWxQYzdKZlpBNGMwSk9KaVVFWU1iWFhGZkpPVk96VFZ5TTZQdWxQaUZUd1drVVJIWVpiVkpoOFNiU3JkR3AxTmNwb2hPM2hFa0NQakhiYUM1U1lTUHJRMkRpVzI3TDl0TnVtdUVXSzFZZk5ZdHRvSFg0QW40OHV4WGY2M0dkRzFxeGJIUW5UbFVQUFhwWVFSdWE?oc=5",
+      "published_at": "2026-12-27T17:58:37+00:00",
+      "impact_summary": "Financial planning advice highlights the importance of maintaining gold as a core asset in 2027.",
       "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold Forecast: Dollar Strength Challenges XAU/USD Once Again",
+      "headline": "Gold outlook: XAU/USD stays under pressure as the dollar extends its winning streak",
       "source": "stonex.com",
-      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOZE1qTTZhdVdyeVQ2aHM1eS1rdVJ1SVdBY1BfTWJRbkl6VnBjc3daMnBYQUhLck9IWWRYWTZ1bkRDTmFqN3ZyNWRTem1JZDluRnhvVnVLRGN0aGo3OU1xTzZaaVZURHF6MjZZbWoySVFsNTBydlVVMGRXaUxzMGtlMEpPQzJHeGdBXzM0Nk9rV2tvU1l0WWJjTVl2LTFLak44Qm9fMi1qV0lyX3c?oc=5",
-      "published_at": "2026-12-27T12:53:23+00:00",
-      "impact_summary": "A stronger US dollar is creating continuous headwinds for international gold prices.",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQS1FuSzJtZTIzMXdJM0hKWmdmck9JOXlRM2FkWkUwekpCcVBNZnpNMWszZTVGNVhjdWJyaFJOUW9LZzBOaTJnay00ZmJOMXpxSVZscXpUc2lQckxPbUluT002N29Mb3FtMGtCUTBlalhTTGZZcVpvWU9jMFJxTUZjVlNHeUd2Mm5qaTY4cmg2aWJnTWtZY0c3OFVYM051OW1CTklPc1hyNWFIRndJSzl2UFNVUExTSENqdXJLNUo4ODg2aVd3ek04TW5n?oc=5",
+      "published_at": "2026-12-27T18:17:08+00:00",
+      "impact_summary": "A stronger global US dollar is keeping international bullion prices under persistent pressure.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "World 24h: Gold price plunges 33%, risk of facing new pressure in 2027",
-      "source": "Laodong.vn",
-      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOaHJ2S19lbUJ5RHBpU0tjaGdWenMtMGxGa01sVjg4cUl1VDViVlU4RE9maVRVa051N2N6SUlyWDBORDloYjFFaWZJLU5EVTBIMVl0eFVtRzdNb2tfVHpLZml0Q0EyMnNpay1KRTFEd0xnYWhNNTlDY1ZDZ285QTFQRFhqSFRlR2M1TkNzNHc1X0Itek5BUFdUcUF4R3NnbTFtbHF2V09lejdNN2J6VFBoZ3BBbEFsSHBRZTFlclNQaWVEZEha?oc=5",
-      "published_at": "2026-12-27T12:00:00+00:00",
-      "impact_summary": "Significant drops in world gold prices introduce fresh downward pressure for the upcoming year.",
+      "headline": "Gold forecast: XAU/USD undermined by US dollar strength",
+      "source": "Forex.com",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPRk8yUFhDM0V1Rnd6ck9iYmFSMzMwekNMVkY5Z0Q4dnd0Z3BST0R1UWp5SkN2OWtDYWUtOWpheUQ4ZEU5bW9GWHNjRkhhQTlHYV9DUHVBQ2VIcE9ZUFBQaS1JeUtRZlkzUVd2blR1R2tjN0ZiZEFRa3pETTZtRlU2NEVQdFlMR2oxQWc1MVNGdXZ1eEFDUkRYeGJVQkJFNFJHMjlB?oc=5",
+      "published_at": "2026-12-27T18:00:36+00:00",
+      "impact_summary": "Continued currency strength globally undermines international gold values, influencing domestic pricing trends.",
       "sentiment_label": "May Pull Down"
     },
     {
@@ -52,15 +52,7 @@
       "source": "The Times of India",
       "url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNYWQ3OGlTamtKQWhWTTJfcmFvVWw0MmgzUFZQdnNfaFNjNkZHSjJfWXZFbjdoMkxzbkFGMWthRnRGV0RSZTl4Z3pMaldKU191UHhuQTZZNjdCbG1CdWhZTVFPVDREd3lRRmtObEVqRk5IeUhIRk5qWURybkVFNVFIOFljX0lvRFlienU2bVBBcnF0OG56aXB2b2VnaFdPNzAyclFvN3A2dVpkanFKVTZoQ2VVWk1qRFhyWnVLRkFDdjZ5N0ZkZTFOMGRQQ2Z6eFlHZm04aHh3dUt0UXdjV2VVanNuZVpqM2h2NV9iREFTNzVXMk1MX2V2MFd3?oc=5",
       "published_at": "2026-12-27T12:41:00+00:00",
-      "impact_summary": "Holiday trading creates temporary volatility without a clear directional trend for buyers.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold price prediction: Bullion experts project rates for New Year, 2027",
-      "source": "The Economic Times",
-      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOR3B3b2d4TzJrOEowYnNHdUxhZTF0NHNpQnVENG5fRWtVV1pLM3hwN1o0U2J3Nm81UjZlNk9idkFpRG5Ja0xaU3NyMFgtTXZVWGk3cnhOUHc0cVJMYjBqNnVOeUtXczB1ZUZGcGtJTVBINFdvUG96Zm5OUndUWDZtY0M5X3pUSTNwZDdSX1JaUWxrZTdIUmpmbUl2aDhYd2txNExxcjRCRDViMGpybkZpcHFXbWxBYm92M0FxWVd4OElaQk1NN1hDaDhZSXBTcWhCVzZLcdIB2gFBVV95cUxPOENidWVLX3RyWk9tLUFXZnNQdGl3LW93X3llOWd5aURUZThGOVRVWEl4WkhlQlJJOVl3VFVveXF3UTBaNnhueXpVNk55SzJ6UldDS09jZWhBbFp2VTN1WWljWm1temlQSlBPbG5KWXl0LXdpOXl4WmhveEJuM3lCc2I1bGlXbW9lMnd1ZU5rNlZ4WlVQaVYtbDJFSlpWQk14bGhleHl2MDVTVnRndUlRNkU1MkFxU0thUGpCNVdEXzVLQ016T3o2SkFnWFloMmVpMi16REN1U2JKQQ?oc=5",
-      "published_at": "2026-12-27T14:30:37+00:00",
-      "impact_summary": "Experts are releasing new price predictions to help buyers plan their purchases for the new year.",
+      "impact_summary": "Holiday trading conditions and market uncertainty mean international prices will likely stay volatile.",
       "sentiment_label": "Neutral"
     }
   ]
