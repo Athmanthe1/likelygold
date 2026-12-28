@@ -1,75 +1,67 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-28T08:04:36.939718+00:00",
-  "ai_summarized": false,
+  "generated_at_utc": "2026-12-28T19:59:44.473033+00:00",
+  "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Latest India and global gold headlines are listed below; watch US dollar moves and rupee rates for near-term price direction.",
+  "daily_news_takeaway": "Gold prices are retreating both locally and globally due to rising yields and dollar strength, despite ongoing geopolitical risks.",
   "india": [
     {
-      "headline": "Gold rate today Noida, Greater Noida 28 December: 24 carat, 22 carat, 18 carat per 10 grams",
+      "headline": "MCX Gold and Silver Fall, Crude Oil Gains in Evening Trade",
+      "source": "alivenews.co.in",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQZVg1Z1RVU3E2aW00WEc4MTNpWk5TOUc3OFlYdUZ0SUJxZkpqTF9BMDNFcXVtanB1dHdGaF9Ua0pONU5HMzNDdzJHODg4eEQ2Sk9TR1ZUbVBOOHg3MTVVN0ZLRG1JaTg1MThfcEI3Qml5V0h0b1lzbmFOS0VBeTk3SA?oc=5",
+      "published_at": "2026-12-28T13:18:37+00:00",
+      "impact_summary": "Domestic gold prices on the MCX fell, offering a temporary dip for local retail buyers.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold, Silver prices forecast 2027: Dollar strength, Fed rate hike bets cloud recovery prospects | Experts shares rates",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOZmpwcUZPY2JHQndfS01idDRPRUtQQUdwVG1pcWZDcERkUGk2dVlXdTNYWnpmS1Z5bWNwZUVTWkd4OWNTdTJBRXc3WlN2ZjZRbDExS1VJRmhtM3J3YVBUNWZPbTNGNHl3aEhCWlFqTzJOZEZMX1ZuZ0xGVlV6ZDZQOWtfcFIwVk5XMWdROXBtWU5wLUhZRzV0Zm9zQkg1TExGaTJ0YTRZVC00Y1l6ZW1zOXRnTWxCSzEzT1FVR0RnRURhNDg0U3VZbXh1eW5DN2pmTi1pX1cydnhnOTlsZnlNLUZleGRlc3JJaGQw0gHwAUFVX3lxTE5xNk9PcnRyX1RLVXNKelJ5NDhKa0dnU21NVmJNaXM5NlNDWkl1RHJRNHM5VUhYTFN5a1ZoVURKaGtmaG1Lc1g0SUZCQkp3M0NmWWswcHlwQWJ1T3M3MHczSFFscDF6T0NEZU0yeTJxeXVaTUQzUjdaX0RrTFk1TVZ2M2s3UTdNQWkyb25ZWkI1SGI3WjBNUUExUHNGWkdxZkRhcWEtd3hxT2xvcUNIOTdkUE5CaXNCSC1UaC0wQWthLXEwNU9JaXh0Z2xvUnNmdlJ3empoUWF0TVR4djdPdl9yV1JLbjVnVVpvc090azVGZA?oc=5",
-      "published_at": "2026-12-28T07:47:55+00:00",
-      "impact_summary": "Update from Livemint; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "url": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxNNFJUakxCTE5NQW9kZ2hLcDl0QjNBX0tmdW1GYU9KNkNpMEdxWWVKc1k3MEFCVWFmMzN0Q0NISnRieGRRRDhxNERxdFduWXRiZDZjUEFzQmVfbzFOY2NTSmpzMjRLaU04VDdCZ21WdjZfaUpSc25FN3Z0b0p6UF90Mlk0Z080WmhLcU1NQlgzWnlUdVRrNW0wRWoweXpzT1JheEc5QlFrODlEaTY4VVRBSklqLTRMOUxZT3FSZUhLa1RmZHdzZWxTOFlCbVFKQ3RDZGR0VDBlTTdrYUh5U3NzUGZXUnY4eE1ZSjV6VnBkamc3Z2M3dG5ReNIB_gFBVV95cUxNRHhmaU5zYnQxbkZxdnJRSE1kUkNhWkE5SXd5NzVMSmJ0bk5IZUluN2NuSmN3a3I2WW1aTGY5TGktTTlpUHNtLTBqaXJhOHp0SzFjcU9BMXhfOHZlOGZFTzNaaGF5Nld0M0V3dW1KOUdPWkgwZjZ5TEZQMFQ0MGVnbElic1lDX0szV3VTMk5CY0t6dExZS2dnSkUzZi1ld2ZXdmE0WEhmQ3VLVEo5ZGwwejRJOHFKbzRCQklDOTEybDJqZWdKOWFDWXFzOU15VzlzWlBoWS01S0xTcmlQaVB4M3B1T1J4czhkTGx2c2t1ZVVLRm1WZ01LdnNrTTdYZw?oc=5",
+      "published_at": "2026-12-28T12:29:24+00:00",
+      "impact_summary": "Stronger US dollar and interest rate concerns are expected to weigh on domestic price recovery next year.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "MCX Gold, Silver Prices: Grey metal drops nearly Rs 2,240; right time to enter? Expert shares strategy",
-      "source": "Zee Business",
-      "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQeG9JbUllS0paTGlZTk9Na3F2aV9Wb2pHWXdBeHVHa0dOWVVWUzUwVTRlNFZ4OFBRZ2ZlS19FWTNydVkxR3lwWGtMRnlWY2I2V1FBZ1doRThLSUN5akM2WnY0azZIYk05Yk5jclpNejVXRm1hQkJOV1REN2VXSTdEajl6RXkxSUJJcEZrRUpKVUloVHlPNkxoUGVxQlYtYVhtVG9ydndXUFY2a0RWV2hMaUM0M0RnQTlIYThHNDEwNjg1Z3JScnVzUkNXQmlBUWIya2RCRU11dWpzcXhoUW5ZNmZkY3o2ODhaaGlKNG1MOA?oc=5",
-      "published_at": "2026-12-28T07:41:58+00:00",
-      "impact_summary": "Update from Zee Business; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold, Silver Prices Today, December 28: 24K Gold Falls to \u20b91.23 Lakh, Silver Slips Below \u20b91.48 Lakh",
-      "source": "https://ascendants.in/",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxONG42MW4tM2xicUZNeE42WnFqQU9MTGdrSHhGNmRwRTJtY2ZrM2Y0VTNJb3kwMmhEb0lmd05zU2pkN2N5SFhyZHRJN1NmTVo0SE5CMFN1cEdDelhLUEpYcXJqejY3eGlUaHZzdXduWlNjallaN3B3TEVLQ21TdzhqZWJVMUFub0ExNWZ2LUpXWHR1dy1MUEdHUllsRjJEWWYxZGxF?oc=5",
-      "published_at": "2026-12-28T07:38:33+00:00",
-      "impact_summary": "Update from https://ascendants.in/; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold price prediction 2027: MCX rate 8% down in 2026! \u20b91 lakh or \u20b91.50 lakh? Where will it go next year? Explained",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxOaE43OUhzOHBEdTFaa3RJYW44aFpWRThEd2oyMVBpTG9Lb3B2RGIzd3VSa0ZvblRUUGJONDVyaHBRMWlBUjMyRVkzODVxdDVlck51WjdkX2p6Q3hySzI5WHNjbTh1QVRHaS1PMFBzNk9nRmFQQXZqalRNVTJ2T1lDcFU1WHJ5MkFIbElQcm81YVB1Q1JjUWZQY0c3QXQ4OUctV3JMUk5vMjFkTnctRjRScm1ucjRnUTdTWmc2VGdIa2h1Wkl6aENLWEVCUGJZRDBUVk1kMjJEX3dlWC1FZFE3YU0tTEQycHhRTnFPSm1yWW40NExEVXpNVmFkN0R4Vi04NEpJVVBTLXnSAY4CQVVfeXFMT0FhM2JjSi1EWXdMaUxUYlItRTU2eWRJMzVGM3R0eEF0b19NQno5SzVDb3RMR1ZMUkdDNWswRFliY3dQU2dNRHN5RVRGVlpOQkpORC1wOWZSeDNPaHByRF9NLUZ3U3h2TjhtMFo4REJ1b0hiLTh3TmdUVkdtZDN0R202N0hOT3I0bmNtcEtmSzZhLUNZWUszYy03NGxtbDFTLTdVYkI5UUZFSzR1RWVGeExNb3o5OXJzelg2TkRKU3ZyenQzblV0RGd3VF92WF9zS0tsc0pDaFJlM2NTU3NZYlZsSzg3REp2YlFuWHVPNkdlb29nTDJGOFdUYU9WWHJIQ09ndTBKWEpYMjhkbGV3?oc=5",
-      "published_at": "2026-12-28T07:25:05+00:00",
-      "impact_summary": "Update from Livemint; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold rate today, December 28, 2026: Gold prices decline in Delhi, Mumbai and Bengaluru; check 22K rates",
+      "source": "IBTimes India",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQekZYTGN5V0dBUEFMcEV5ckxQQzlTSWZzYUlFcFhMVmlpWGhIUVhfSUhSallpcmR2ZnBEYmxBRGVPaDlTNWNJdTlEdW90eXA5S29zZUxtUmIxaDI1OUszUm91ZW50dEtSdjFlRmJFZVlwXzRTdnl0Q1gtSGx0WU5kNVJULVJMY1p4SUxxUzZHWHBYLTRoWmRadmVqbEc1QVlGWlI5QXkyeU9hdTZXSDRKZkZ5cFdyZzVxRFY3bFhteVFNZw?oc=5",
+      "published_at": "2026-12-28T11:41:51+00:00",
+      "impact_summary": "Retail gold prices declined across major metro cities, making purchases slightly cheaper today.",
+      "sentiment_label": "May Pull Down"
     }
   ],
   "global": [
     {
-      "headline": "Gold Price Forecast 2027: What Goldman Sachs, UBS, BofA, Standard Chartered Predict",
-      "source": "Invezz",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOcnpHeFhDWVpUQkt3Zm9SNVlvcUhQN04tcnpsS3RQYl9GbkVyMk5Eb1hudnRaODdLZ3FacWhkLTVsVDVxbzNSUTF0YzFsNzUyOWg3WGNqUjh3V3hXdkZQYVY1VzJxVVZZYUVlcDNGeG5YMWIwRUh0VGlyOTRqWmhtaWU0RUdrUFRMbExGMkhqYUQ0N1VyZV85QWZEWGNfTlpibGpSQ0hUTU96bUZRUExLbXliNkUwUFZybUE?oc=5",
-      "published_at": "2026-12-28T08:03:02+00:00",
-      "impact_summary": "Update from Invezz; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold Price Forecast \u2014 XAU/USD ($3,595) $3,850 Upside Target on 5.03% Yields and 85% Fed Hike Odds",
+      "source": "TradingNEWS",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQNV9uMnFmSm5jSEM5dWZNU3BmbldoME96dXFHcWF2YWRETHhGc2s5eXZIUlVrZ2dBRUc2SGlLbnotVFBwRFZFT1Y1WG5JQkpLbElZampGWWo4T21LNTYtT3R1Y1VTV1hGcVFYempFVEswVTNwTTE1MW1kRHhWZC03ejJRY3hrcm5nMDFYTmQzaXlXdjM3MVd6Ums2SHBxVmd6Q2VZSkVNWURKYTVoUFJFTzFrakFEZEk1Z1ZRRUE5cw?oc=5",
+      "published_at": "2026-12-28T17:18:53+00:00",
+      "impact_summary": "Higher bond yields and rate hike expectations are applying strong downward pressure on global bullion prices.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price declines Rs3,600 per tola in Pakistan",
-      "source": "Business Recorder",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOWWpHY0ZsUUdXemktU2NvZlJDOEwtNHBLSHp4dUtON1RieTN3Ukdva3oxaGplZ2NQRFpzVzRKZ0xiOGZaTUE1Wnk2ZzB4VHl0RFo1YUxrTVk0MEdGSHFwaVBsdWQ3U21LZ1FEekstY0hEaFR2UW5TVUJCaDhBSmlZS1J1SlBlVXFEQ2VmWG9sSzLSAVZBVV95cUxPbHBHU2pwNEVLV2R5Nnd5SXI5RXM0cjZBOVNWbXdfcXJsaEVoUEkzRko5VXVDZXEzQklsNzR3RWNYV09tR1BUWXBnTFIwdlhYY1hLSVhxUQ?oc=5",
-      "published_at": "2026-12-28T07:43:12+00:00",
-      "impact_summary": "Update from Business Recorder; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold price declines in line with equities after US strike on Cuba",
+      "source": "Mining.com",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxObnRLbXJKck12dUxhbGkwTUZmbkxZSzZXOGFmQ29sSngyUjJlQ2tmUXV6Z1ZiTUJXNUdCV3g0cUxPNU9CNEI5Slh3RjA2c2xPWmpiVXR3clpMOFVEY2N2Qk1HOUJMX3dEU3NqSVRZMG1jZG04OTBuSGNNY0NJcHdEZEc3bUgtSTJ6ZFNacjVGY3NOMGEyQU5WVQ?oc=5",
+      "published_at": "2026-12-28T17:18:13+00:00",
+      "impact_summary": "Geopolitical tensions failed to lift gold as prices declined alongside broader equity markets following strikes.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price prediction 2027: MCX rate 8% down in 2026! \u20b91 lakh or \u20b91.50 lakh? Where will it go next year? Explained",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxOaE43OUhzOHBEdTFaa3RJYW44aFpWRThEd2oyMVBpTG9Lb3B2RGIzd3VSa0ZvblRUUGJONDVyaHBRMWlBUjMyRVkzODVxdDVlck51WjdkX2p6Q3hySzI5WHNjbTh1QVRHaS1PMFBzNk9nRmFQQXZqalRNVTJ2T1lDcFU1WHJ5MkFIbElQcm81YVB1Q1JjUWZQY0c3QXQ4OUctV3JMUk5vMjFkTnctRjRScm1ucjRnUTdTWmc2VGdIa2h1Wkl6aENLWEVCUGJZRDBUVk1kMjJEX3dlWC1FZFE3YU0tTEQycHhRTnFPSm1yWW40NExEVXpNVmFkN0R4Vi04NEpJVVBTLXnSAY4CQVVfeXFMT0FhM2JjSi1EWXdMaUxUYlItRTU2eWRJMzVGM3R0eEF0b19NQno5SzVDb3RMR1ZMUkdDNWswRFliY3dQU2dNRHN5RVRGVlpOQkpORC1wOWZSeDNPaHByRF9NLUZ3U3h2TjhtMFo4REJ1b0hiLTh3TmdUVkdtZDN0R202N0hOT3I0bmNtcEtmSzZhLUNZWUszYy03NGxtbDFTLTdVYkI5UUZFSzR1RWVGeExNb3o5OXJzelg2TkRKU3ZyenQzblV0RGd3VF92WF9zS0tsc0pDaFJlM2NTU3NZYlZsSzg3REp2YlFuWHVPNkdlb29nTDJGOFdUYU9WWHJIQ09ndTBKWEpYMjhkbGV3?oc=5",
-      "published_at": "2026-12-28T07:25:05+00:00",
-      "impact_summary": "Update from Livemint; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold Price Today Falls Below $3,600 Despite US Strike on Cuba as Metal Heads for Its Worst Year Since 2013",
+      "source": "International Business Times Australia",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE8tSHVCNGg5VkFZTl9CNUo0dU9FcUNnaXZoQktwWWJWQk1YX0lUVGdoT3RaNkJ3SXBaalNmOXhlSE1PN2p2ZmVGS3R2WGxvRV9RR0gxYWRodDM3dkZMRW10VlBkeWs0V2dNY24xbHQ3ZmZ6dnJUSHppODBSZW0xdXM?oc=5",
+      "published_at": "2026-12-28T16:40:30+00:00",
+      "impact_summary": "International gold fell below key psychological levels as the metal heads toward a tough annual finish.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price slump squeezes India's jewellery-backed borrowers",
-      "source": "MiningMX",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxONHlHUGI0TTFOMUFhSDV4Y2Fpa3FERllSZzJaVzRMUnE5anlKcUhMTGtGMFQzSjZKTlkxVkZreDVSWkZ5VWdYMmszYW9GOHVxMURrOU01WVFxWk02bXcxQTRtNS1WREdYT1cyNHlDMGpKZ0lWWVZoQ0tnMjFWaHRJZy1Rc1FLNlFQdmhUMlRmb1VBVlY4cUpTeA?oc=5",
-      "published_at": "2026-12-28T07:08:18+00:00",
-      "impact_summary": "Update from MiningMX; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold forecast: XAU/USD steadies as the dollar loses some momentum",
+      "source": "Forex.com",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxONzh2dHljV2VKZkoxdERvOEVUZDVYZU84WmZqeWtzOHNqT2MzLVhoSlFqT2E3amJ6ZTJHZW0tWTg0RG93R3F0WmE1OGZvMTRHZnpaU1dXMk53anVWQ0U2SmE3TzZmbUdRaXVnNl81SlFMRXF0NzM5RjlreVJuQjg3MXhySHpiT1R5andQMlhLVjFrLWRlR3NjckVqbV9LLU1TVnk2bHFHcmNETTY1Z2ZSVw?oc=5",
+      "published_at": "2026-12-28T14:31:15+00:00",
+      "impact_summary": "A weakening US dollar has helped international gold prices stabilize slightly after recent losses.",
+      "sentiment_label": "May Push Up"
     }
   ]
 }
