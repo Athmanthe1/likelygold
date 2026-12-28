@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "updated_at_utc": "2026-12-27T22:37:43.994154+00:00",
-  "b_hat": 104.0043,
-  "effective_basis_inr": 52.0,
-  "p_var": 23857.7943,
-  "n_obs": 5,
+  "updated_at_utc": "2026-12-28T10:51:24.119702+00:00",
+  "b_hat": 161.2805,
+  "effective_basis_inr": 87.97,
+  "p_var": 23731.2871,
+  "n_obs": 6,
   "q_var": 14400.0,
   "r_var": 62500.0,
-  "last_updated_date": "2026-12-27"
+  "last_updated_date": "2026-12-28"
 }
