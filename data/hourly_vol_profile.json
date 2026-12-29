@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "updated_at_utc": "2026-12-29T15:28:41.539040+00:00",
+  "updated_at_utc": "2026-12-29T19:10:25.643801+00:00",
   "source": "yfinance_730d_1h_next_ibja_fix",
   "n_obs_total": 13943,
   "n_oos_days": 306,
