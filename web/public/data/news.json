@@ -1,67 +1,75 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-28T19:59:44.473033+00:00",
+  "generated_at_utc": "2026-12-29T03:41:52.913380+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Gold prices are retreating both locally and globally due to rising yields and dollar strength, despite ongoing geopolitical risks.",
+  "daily_news_takeaway": "Global gold prices face downward pressure from interest rate expectations, while Indian buyers benefit from localized price dips.",
   "india": [
     {
-      "headline": "MCX Gold and Silver Fall, Crude Oil Gains in Evening Trade",
-      "source": "alivenews.co.in",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQZVg1Z1RVU3E2aW00WEc4MTNpWk5TOUc3OFlYdUZ0SUJxZkpqTF9BMDNFcXVtanB1dHdGaF9Ua0pONU5HMzNDdzJHODg4eEQ2Sk9TR1ZUbVBOOHg3MTVVN0ZLRG1JaTg1MThfcEI3Qml5V0h0b1lzbmFOS0VBeTk3SA?oc=5",
-      "published_at": "2026-12-28T13:18:37+00:00",
-      "impact_summary": "Domestic gold prices on the MCX fell, offering a temporary dip for local retail buyers.",
+      "headline": "Gold Rate Today, December 29: 18K Gold Falls Below \u20b910,000 Per Gram Amid Global Market Pressure; Check 22K & 24K Rates in Delhi, Chennai, Hyderabad and Other Cities",
+      "source": "Jagran Josh",
+      "url": "https://news.google.com/rss/articles/CBMiuAJBVV95cUxOMDBFRWZYUk4wTGF3cy0xc0RLaks5Ylh6U2Z2S3ZQZG9lRWpHTXExTHAyQUdsTElsMXlrNnlxTWpOZTFHTUtpSnp4NElVZFg1cC1SeHZ0LUpCRW1uLWp0SnljRHo2d1ZqWHVzR2FJRG9SSk4tVjh3dkxCZWhaRVUtS0FRZ3RjN1NQM0NvQ2lzLXhLQ05kMnZPMEE3UmRGUk53d2tqaTJwM0RuRnFlNFUtQ3JFbUxJMmVoSm44bndOYmRERFFHQ1ZhcTFNXzRRMDlXSnFBUjNLSkpMNmhpVTFPenNmMXdmbERkY0V3WnNXZ2pwZGpSclpZYW05U1pmUjlpb2ZmenRWNG43MktWWHRyVTRZbzhFcnlSQWx6M3JCYlNCMGdpUGJhaktoU3VaNjlleGtsS2NPb23SAb8CQVVfeXFMUGN1a3lvTXJVQW9NT1JiUEkxZjdGYjFOajNTZnUxUUowOE0tX3dUYnhBVWZ3MWY5OFVhdktYdkI0UVpReDVuWG1TbVBmeURrT25aUWJBY0NIaHBfbjBJd09rQTdTd1lQOURXeExTanpUNFdnYzFseVAyLW9kakFTWUNzak5URllKdmlGYVE0RFVtTUtSRUZKNVhUMDdUeFJvMVROMnYzN0U3c2FQNm95aHdpODY2WU9hSi1LaERKbWhGMXNuM3gwdlh5ekZVb1ZXU18tZ2oxZFRyZkFXeG5HNGZqVjUtVnVGM2lpM3l3bkVlcUtoaV9vRGN4eDA4eDltUTBQcTFLYzY5VEtNcGxaWDcyb0FrUG5vRldJMmZEb3N1YUpZVGYwREUyTUE4TDhCbHhMRVlnNWQyTUZWV3Bkcw?oc=5",
+      "published_at": "2026-12-29T02:00:52+00:00",
+      "impact_summary": "Lower gold rates across major cities give buyers an affordable entry point for purchases.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold, Silver prices forecast 2027: Dollar strength, Fed rate hike bets cloud recovery prospects | Experts shares rates",
+      "headline": "Gold Rate Today, Dec 28: Precious Metal at Rs 1.25 Lakh/10g; Check City-wise Gold and 999 Silver Prices",
+      "source": "APAC Media",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSEpKVGlvdC1TZ1Vka0d0dkwzMkVuMVM0UmJDdHg1dm1DdTRrb0pWaHNtd1BQdEpmNWxyUlNTNjhCemVJd09UWnNtNHdMbUtocXQzTHRPRGdKY20weldNdTZ0Y1NsbktfSkF4Qm9JaUk5em5qc2RrMnVmNy00SFdXMGxNVllqTEU1NDFfbkM1bW9RdVJTeGR2WVpyQ1otQXY2c0lGWA?oc=5",
+      "published_at": "2026-12-28T21:09:14+00:00",
+      "impact_summary": "High prevailing market prices mean retail buyers need to budget more for ornaments.",
+      "sentiment_label": "Neutral"
+    },
+    {
+      "headline": "ITAT rules in favour of company that gave 1,700 grams of gold as Diwali gifts to staff; allows \u20b915.81 lakh tax deduction",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxNNFJUakxCTE5NQW9kZ2hLcDl0QjNBX0tmdW1GYU9KNkNpMEdxWWVKc1k3MEFCVWFmMzN0Q0NISnRieGRRRDhxNERxdFduWXRiZDZjUEFzQmVfbzFOY2NTSmpzMjRLaU04VDdCZ21WdjZfaUpSc25FN3Z0b0p6UF90Mlk0Z080WmhLcU1NQlgzWnlUdVRrNW0wRWoweXpzT1JheEc5QlFrODlEaTY4VVRBSklqLTRMOUxZT3FSZUhLa1RmZHdzZWxTOFlCbVFKQ3RDZGR0VDBlTTdrYUh5U3NzUGZXUnY4eE1ZSjV6VnBkamc3Z2M3dG5ReNIB_gFBVV95cUxNRHhmaU5zYnQxbkZxdnJRSE1kUkNhWkE5SXd5NzVMSmJ0bk5IZUluN2NuSmN3a3I2WW1aTGY5TGktTTlpUHNtLTBqaXJhOHp0SzFjcU9BMXhfOHZlOGZFTzNaaGF5Nld0M0V3dW1KOUdPWkgwZjZ5TEZQMFQ0MGVnbElic1lDX0szV3VTMk5CY0t6dExZS2dnSkUzZi1ld2ZXdmE0WEhmQ3VLVEo5ZGwwejRJOHFKbzRCQklDOTEybDJqZWdKOWFDWXFzOU15VzlzWlBoWS01S0xTcmlQaVB4M3B1T1J4czhkTGx2c2t1ZVVLRm1WZ01LdnNrTTdYZw?oc=5",
-      "published_at": "2026-12-28T12:29:24+00:00",
-      "impact_summary": "Stronger US dollar and interest rate concerns are expected to weigh on domestic price recovery next year.",
-      "sentiment_label": "May Pull Down"
+      "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxQaVJfVERDZ1ZVUkc0QUQtNDJuU1ZtTUI3aHV1NHpZSlRlY2NNUHNuQWF2T0lNV19Zb3pjc3Z3NmNZX0VGdGJvZDM5MTBsQW9uMXF2Q0hJc0g3QXN5VGxQTE5fWjJRNngtM2plRG03R3BldHhhakFHMkowWDhaczM3ZVRIS2NoTkZoYjRJbU94ZnhITWFEekc4MEdsOHAzNEs5VUQzR2dlUEtMZTRNM3BzODFDa0VyTXNwYS1wY2d4V25fU1ZEQnlCXzVHM2RpaHY2eG9JMVlVNXNjb0ZWaDloNUFsbjlXVWlnS3JTaVVLbUpzeUZPakVIMzBDS0LSAYICQVVfeXFMTUwyelZ6NzVQazA3ZTlCRmd5NHhhOG5GLU15MnBGNmJBbXNaMXNOeVh4Wkp3anZxaFFvOUNvU1lPNWZtb0psbmlVX0lzdm11Sk5Ed0s0bGZuYWlIUG1pSE9uMmNpelZ1dDYzNWpXNWF6WG9xWWJaVTVwUVBNQWs2ME1Bc24wa2lKaEsyOUhzR0ZqYm1NWTJtWWtaOERmYkVKbFRFVnNmVVhQNTVNa0FLcUs0S29VdHhvRWNQOU1rY1V3WTV0NDNtLXI4b2JScXRtUjBMOHdRb1JET093YjNoTXR4bWNKTGtIZ1YwS2VEVmdRYnkxMFVoZjFDckJiMF9nVjhR?oc=5",
+      "published_at": "2026-12-28T15:08:36+00:00",
+      "impact_summary": "Tax clarity on corporate gold gifts highlights favorable legal treatment for workplace rewards.",
+      "sentiment_label": "Neutral"
     },
     {
-      "headline": "Gold rate today, December 28, 2026: Gold prices decline in Delhi, Mumbai and Bengaluru; check 22K rates",
-      "source": "IBTimes India",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQekZYTGN5V0dBUEFMcEV5ckxQQzlTSWZzYUlFcFhMVmlpWGhIUVhfSUhSallpcmR2ZnBEYmxBRGVPaDlTNWNJdTlEdW90eXA5S29zZUxtUmIxaDI1OUszUm91ZW50dEtSdjFlRmJFZVlwXzRTdnl0Q1gtSGx0WU5kNVJULVJMY1p4SUxxUzZHWHBYLTRoWmRadmVqbEc1QVlGWlI5QXkyeU9hdTZXSDRKZkZ5cFdyZzVxRFY3bFhteVFNZw?oc=5",
-      "published_at": "2026-12-28T11:41:51+00:00",
-      "impact_summary": "Retail gold prices declined across major metro cities, making purchases slightly cheaper today.",
-      "sentiment_label": "May Pull Down"
+      "headline": "Gold Rate Today, December 29: Check 24K, 18K, 22K Gold Prices In Mumbai, Hyderabad, Chennai, Bengaluru, Kochi And Other Indian Cities",
+      "source": "NDTV Profit",
+      "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxNbDlxVGFLT0N5ME1ISDNEVXIzWmFSUkVtcjRpVkE3N3o0S2dteHJWVUN1RDhMd2dQTGgzc1gyTDUzUUJrdE53X2wzTDZRejhsVnV5SnU4cGdfdVd6R2JTSzhLcGpQRWlLZldzT1JRbWRrS3ZFMGhXdDdmY3pOMWNydGlYTHkxZmxVQmh0aVBaZlZxdUpaV1dfMjB2dEpYeXh0SXFxSzUybVNVQkd2c0N3QWE5UTBfd0p4Wm5OSTIzTEdPc24tNE5pOUpsTjk2OEk1VzBXTm5Pd3gtbnNKbFdUTldSM3kxQml6ZDdmbF96bHJUNVBpOG5kTHJJLUZrd9IBhgJBVV95cUxORWRSdjVoOEVPRzNUdXZaYU1OeWw1UkJ3OS1KTWp6YXRjdzJ3c0kyYVdvcTBheEMxRm1VNTd3N1hmUi1LTnpDenNzc0c3OTVsc3pVTmtlalljRHQxUmVHTDZfZk84MXd4ZmRubUtyQ1hRcjZTV2t1MUpLdXRDcVB5Ni03bVBMWkJDNll6X2JzMENZQ1A4bi15RFBjVm5LNTZtR0JXUXlGdk5LNkY4T1JZdk1GVGZDaU4xT1JGLW45SGFsYld1aUJqSHc3T2NqQUtPRWNJdm9zRGRVeVVtQ2NGMUlDVTRYbFRtWGh2amh4RlFteFVZUWpfRzJKMEdFb0RCbVpDcHZR?oc=5",
+      "published_at": "2026-12-29T01:31:48+00:00",
+      "impact_summary": "City-specific price tracking helps local buyers compare rates before visiting jewelers.",
+      "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Gold Price Forecast \u2014 XAU/USD ($3,595) $3,850 Upside Target on 5.03% Yields and 85% Fed Hike Odds",
-      "source": "TradingNEWS",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQNV9uMnFmSm5jSEM5dWZNU3BmbldoME96dXFHcWF2YWRETHhGc2s5eXZIUlVrZ2dBRUc2SGlLbnotVFBwRFZFT1Y1WG5JQkpLbElZampGWWo4T21LNTYtT3R1Y1VTV1hGcVFYempFVEswVTNwTTE1MW1kRHhWZC03ejJRY3hrcm5nMDFYTmQzaXlXdjM3MVd6Ums2SHBxVmd6Q2VZSkVNWURKYTVoUFJFTzFrakFEZEk1Z1ZRRUE5cw?oc=5",
-      "published_at": "2026-12-28T17:18:53+00:00",
-      "impact_summary": "Higher bond yields and rate hike expectations are applying strong downward pressure on global bullion prices.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold price declines in line with equities after US strike on Cuba",
-      "source": "Mining.com",
-      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxObnRLbXJKck12dUxhbGkwTUZmbkxZSzZXOGFmQ29sSngyUjJlQ2tmUXV6Z1ZiTUJXNUdCV3g0cUxPNU9CNEI5Slh3RjA2c2xPWmpiVXR3clpMOFVEY2N2Qk1HOUJMX3dEU3NqSVRZMG1jZG04OTBuSGNNY0NJcHdEZEc3bUgtSTJ6ZFNacjVGY3NOMGEyQU5WVQ?oc=5",
-      "published_at": "2026-12-28T17:18:13+00:00",
-      "impact_summary": "Geopolitical tensions failed to lift gold as prices declined alongside broader equity markets following strikes.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold Price Today Falls Below $3,600 Despite US Strike on Cuba as Metal Heads for Its Worst Year Since 2013",
-      "source": "International Business Times Australia",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE8tSHVCNGg5VkFZTl9CNUo0dU9FcUNnaXZoQktwWWJWQk1YX0lUVGdoT3RaNkJ3SXBaalNmOXhlSE1PN2p2ZmVGS3R2WGxvRV9RR0gxYWRodDM3dkZMRW10VlBkeWs0V2dNY24xbHQ3ZmZ6dnJUSHppODBSZW0xdXM?oc=5",
-      "published_at": "2026-12-28T16:40:30+00:00",
-      "impact_summary": "International gold fell below key psychological levels as the metal heads toward a tough annual finish.",
-      "sentiment_label": "May Pull Down"
-    },
-    {
-      "headline": "Gold forecast: XAU/USD steadies as the dollar loses some momentum",
-      "source": "Forex.com",
-      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxONzh2dHljV2VKZkoxdERvOEVUZDVYZU84WmZqeWtzOHNqT2MzLVhoSlFqT2E3amJ6ZTJHZW0tWTg0RG93R3F0WmE1OGZvMTRHZnpaU1dXMk53anVWQ0U2SmE3TzZmbUdRaXVnNl81SlFMRXF0NzM5RjlreVJuQjg3MXhySHpiT1R5andQMlhLVjFrLWRlR3NjckVqbV9LLU1TVnk2bHFHcmNETTY1Z2ZSVw?oc=5",
-      "published_at": "2026-12-28T14:31:15+00:00",
-      "impact_summary": "A weakening US dollar has helped international gold prices stabilize slightly after recent losses.",
+      "headline": "Gold edges higher amid geopolitical risks, but Fed hike bets cap upside",
+      "source": "Investing.com UK",
+      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQS0h4cVV0Qm5kcllvVFdENEJBVktRQXBNU3pqQ3l5M201T2FreWhBZ1lWallQSXFrYWNyR3ZadUJWUERJdWtEbDNGVXVISHNVMU44cy1DUllHZlV2SjgxYXFDSHR2SGo1cG1JWnhPd3EwemVqeHRKX2VUb2NNMFVuSFkwNkRJVm53bkNYc1hoaWRYSWY0Zkc0VHduZUpJMVRpTkMyaG8xMlVDeHlISjMtQmM5MXhGT2NGbEhaMVg1RGZsODg?oc=5",
+      "published_at": "2026-12-29T01:52:00+00:00",
+      "impact_summary": "Global geopolitical tensions provide underlying support, keeping gold prices resilient against rate pressures.",
       "sentiment_label": "May Push Up"
+    },
+    {
+      "headline": "Gold Price Outlook Hinges on Fed Rates as Spot Slips to $3,621.",
+      "source": "CEOWORLD magazine",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOS3oxcWh3b0NtOWIwNTN1MUdjdjNiQjRYRjBmMldHZ1FKdTR2am1mX0h4RFNodmx0RFN5VEdBN21QUHJNNVA0MXc4V3NXMnBtelZndjNzM2NOb1Jwd001N2lleUlBZU1VbkVsejNQS3BXVXpvSC1hOGRadE02RkpGMzgyeFFyc0tTbG9WaThXZC1EdXpJR0JJUQ?oc=5",
+      "published_at": "2026-12-29T00:21:50+00:00",
+      "impact_summary": "Expectations around future US interest rates continue to dictate short-term price movements worldwide.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold price update morning of December 29th: Continuing the strong decline",
+      "source": "Laodong.vn",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPMmx6a3VLU0xfcjFLTGVKLTBVTlFVMkM4UjBLd1BBYzhrNXpUclNKWXRhdnpRT2VrZ0xFdGF2emNYejNUVmg2REVmQWYxUVBGWW92X0JNYVY4SExjb1MzQUM0UE5PRjdQSy1obUIzZExhZnlKenE0UkVQX3pPRExlY0tyWEtFbWhLVnFiWTgzS3MzNlUyeFFn?oc=5",
+      "published_at": "2026-12-28T23:00:00+00:00",
+      "impact_summary": "International price pullbacks offer global buyers cheaper entry levels in the spot market.",
+      "sentiment_label": "May Pull Down"
+    },
+    {
+      "headline": "Gold Price Forecast: Why Gold Falls While Demand Rises",
+      "source": "InsuranceNewsNet",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNbHdIM2NONkFjQ2VIVEQ2TG4xam9YMEVOS1I2ZFR0YnVCWTJPanhuTFJ4VTlHdVk4aW4zdDFzZjZ1czBmUVZoS0kzR0dwTHNXcVNYcUtiOWVyQUV6djFodGtXNHFjRllVT2dKc2pZYzRsYTJkME5QUHNIYkx5SkRUVlF4bDUzSUxjSGRjbWh6MjVYVGJZYkE?oc=5",
+      "published_at": "2026-12-29T02:49:16+00:00",
+      "impact_summary": "Diverging trends between rising consumer demand and falling prices create unique buying opportunities.",
+      "sentiment_label": "Neutral"
     }
   ]
 }
