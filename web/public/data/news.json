@@ -1,74 +1,74 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-29T13:29:53.639193+00:00",
+  "generated_at_utc": "2026-12-29T22:42:44.397935+00:00",
   "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Gold markets are stabilizing as investors worldwide eagerly await upcoming central bank minutes to guide future price trends.",
+  "daily_news_takeaway": "Gold prices are reacting to a mix of US currency strength and central bank rate expectations as buyers look toward next year's market trends.",
   "india": [
     {
-      "headline": "Gold, silver rate forecast: Will US Fed minutes trigger fresh rally or extend correction? Price prediction, levels",
+      "headline": "Have you taken a gold loan? A 29% fall in gold prices could trigger margin calls and put your jewellery at risk",
       "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxNRF9SUGh3YkJpZDhlWkZHemIzQTkxc2p4ZHRGbGNSclVVQkdwakV6X3R2V3VuNEtaWnNPSTFMOVhXTXRGam5WenVyUXRzYkNja3UwbjVzSUR5UHhUSDJJY1g4dW15ajdQZDdkbm40a0FfbWxPSVA1YnpPSGZMaFk1d2NCT0NtTnFBWDlXYUdzZGFQT1V6aExoaXhJQldycW8zVzZtTjhuUTA3ajE1YXByMExrXzktUk1VYlgwOHVGdDNYTmMya2ZIWHdfcDVWeHFsaTJoV2JaMENVLWp2a2tRcEY1LW5fRmdGU09FWEhnMUExT1prbFBodC1HV0FwekNvVVU5S1V2S1lKNlpn0gGSAkFVX3lxTE50Z3RxaDVaVVhEemkwYjNPQ2JhejJwLUZ3dmlJRWhuR1FIUUdMOVE5T3U2REgxemdxMzFBWl9xd3dPVk5Oa2dzSHVBejlNYXJZemFwSE1WWEx2MHJ2STlEbGlxSEw0bldaVGZ6X3FTd0tnMXhsYmMxa0xERGVaUkdnNmpLMnI2VEdKSjhUcjdJeG44eWM0OHp4eS1PVDVrbE80TC1iSmt6Y3pCQ2Y4cndRbnA1LTdPRl9pNS1FZTRTU0Z6SjVCcEZycUxLUWdSNlNOZFNUcmpiaHJlQVFvS0VBdGoweDVRTUx1QzdTSzI1N3FDMWJUS2lZV01xNmFzNEs3c3VYZElYUlEzd1g2Q0x4RXc?oc=5",
-      "published_at": "2026-12-29T12:38:12+00:00",
-      "impact_summary": "Upcoming US Federal Reserve minutes could trigger a fresh rally or extend the current gold price correction.",
-      "sentiment_label": "May Push Up"
+      "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxOMElBSUtHX2Fsal9ZdkptOTFlOXZRZVBxUi04TFpIY2daS2NiT2pBYWwxTGFtLU4wdHhtUnYxM2w2ek8xRkptbmhQMkt6Um52VHZybkRLeklQcFFKbkJLdXlLZDB5WWVCanRrRGpRaHYtaTNEbU16SDBGcjBFeXN2UTA3Mkx2dHpMU3huVnpqM1U3aHFDU1NUVnZHZmRvYnNnU3NhSGpkQmNDREhmbGZmdGE0b0MwWlhmeXdCek1WcVNFT3FTZFBSTno2UUJlRWVpam05TU52T3hmYldSbXZBTWZmYkJqdzNqSFM4eDBxdDZkcVRWM3dJb0JPdlRmN3lnV1pMVGVMRzPSAY4CQVVfeXFMTkpWYXZSQl9pbnZLT2pkVGNLUVJmdVgyQVpGY1Fxb2h2c1ppYzd1eDFPcW5uVS1lczc3OUpYX1Z1MEFRaWpyQmZlVnBuYVh2YmRaNkFKaERlYkpVSWtuWmxueW5DeGZSX243cWIzYzRDWFJIall6WGxHckE3UUt1UEVBT2t0NTQwdDdiZG9NeE16NnFTSG56WGVwQUotd2FQNzQxSlA4MElXbWVIVFNPRUVwWlhXdE85WTE2NkVnMG9rZnFTbHpfVm1HUmZmUFh4dUpfazVweVRybDYxOVRkS3VUc2RMS01JY1Q4bmJwSHFEQzdhY0lhX2QycVBsT2tWY1BFcXdOemtQTDUxckpR?oc=5",
+      "published_at": "2026-12-29T15:37:30+00:00",
+      "impact_summary": "A large drop in gold prices could cause trouble for borrowers who took loans against their jewellery.",
+      "sentiment_label": "May Pull Down"
     },
     {
       "headline": "India gold rate forecast 2027: After 33% correction from peak, is a rebound on the cards next year? Experts weigh in",
       "source": "Livemint",
       "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNYXI5MWZESllOTUU3Mmx5NGo3VkRpWkt0ZEZUOENPM1JCY1BMeEtvRlhDTzhFZGdna3NxeE1maDFYVFlod3IwaWtjaE1WRDJFc3lrVVpCdzZDSUx2UGtXUzBXQzh3aXhSZHdaYV96UVRQWEdBamNnR3ZBVGdJbjNtM1p5TGhST29qeFMweVVVV3dQN2VEazBpbFVXNHFrbHZpbmxyYnVoYmQ5MzJyMTFSQWs3LVJ4X3JaY1p1MzIxdHYzVWhNV0tYRnZnNlFBcHRpM24wVWloY0lFa1ZXelRjU2FLaVJXWkgxUjlqUXZuQjZNci03X1pLQlBtVTNZYXhoN2Vvb3ZMUdIBjAJBVV95cUxPNW5QV1ZVcFNrSHB5OVRGUU15VzZIWVNLeHptVWR6R25FYjVtU1o1R3RieW9PdjR6Y084NXNkbmMyYlFkMEVQMHZSV21naEhOVUVfUzZNdXl4cnVvTHNWUFJxWU50VmtMaXRvYmxidVZJSlQyRXhXNk5rV0NiODlMV2ZfM0R3TjZSVlJxWTYyREdDWi02YkFEZ1lsMWV6TGdnTlFPdHp2emszOXpEcnBuWjM4WmN6UmIxbWxjYTVRaFRVTkVPWGZwZkdnWlVydFVhT3dDZzNmSEJTZi03THJXZHNUT0tIRXB2TzUwS1VQOHNxb2JBSkhxZjdzSDgxYllCam1ZTHgwR3A2emRt?oc=5",
       "published_at": "2026-12-29T12:17:43+00:00",
-      "impact_summary": "Analysts debate whether Indian gold prices will rebound next year following a significant thirty percent correction from peaks.",
-      "sentiment_label": "May Push Up"
+      "impact_summary": "Experts weigh in on whether Indian gold prices will bounce back after a sharp correction from peak levels.",
+      "sentiment_label": "Neutral"
     },
     {
       "headline": "Gold price outlook 2027: Prices could hit fresh record highs as US Fed runs out of room to raise interest rates",
       "source": "Livemint",
       "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxOUGJnTkkzeVh2X1FnRVQyR0hOaXhfSlRfTnFYLUdEMnlBSVpGbWwxd3lLZzJXckd5NEVIMUdBcUowbFB1c2h4aHlSelNJV1lDSDZDU21leDlfN0IxaHZoZ2FFMWhjYnlDQkI3TXVaZEpNUldEQUx3R3NTNHIxb1NDU2xfa3lhQkp3SlRUQ2JvLTVsTXFnUGRSN0psUS1fZG1LRV80VGVudmZ3c0cwZFhtR0s5YnNwUDU3RzI1eGMzQURnSU8yUXh5OTdnUmhQbk8tb0czT0RsWmNLVHRUR1JPVVF1bDJIN0pOUEU3T0hOVDlLNTlGNWVrV1ROMmhZSXhpcElKYnNrZnZZd9IBjwJBVV95cUxQVmJRMzBfWE1Xd3J5UUprQ1FEWWh2UzRqNUl0d0l6XzVGaUdBSWJvUE93MW45b3hldmJRSWl5dEhQby1OZWlaTGVVbXZ5dUpjRGhRdFRLLTBqQWdKRlkwSzhPUGpWMVZXekt4R0REdXVYQVA4OGtWby1GN2JsMGVHbC1teW1JTmt2Vm5HVk92c08tX0ZHNmlKb0JHV3gtelJhUGxYRnlacURsVVJ6RGFlNWJldVZRVWk5VUlWWHhmU1JQZ1VCRzRBN2J3MWUyRWFFSHBhTzg0Z0NkS2dCTjJXZVlaenRidHptMk05ZGVyal9Vd3Y3dHRzdGVoZTl1WUFVdnhPWm14bVFTclZtaVpn?oc=5",
       "published_at": "2026-12-29T10:33:57+00:00",
-      "impact_summary": "Gold prices could reach record highs next year as the US central bank runs out of room to raise interest rates.",
+      "impact_summary": "Expectations of slower interest rate hikes by the US central bank could push Indian gold prices to new highs.",
       "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold price prediction 2027 in India: Check rate forecast by UBS, Morgan Stanley, HSBC, Goldman Sachs, Citi, JPMorgan",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxNTVVaTGNBTXFWX091WjJtTFYxZ21PNjczY1NfTnVMVFpySWxXYVo2N3N3NmFaTGNnc3l0bEhRR0FXSS1KQVRsbTRLMEZkYlVhQTFLdWdkbUhGQnUzbVlDNHpuZE82R3ZHYVh5MkJBVUYwYXBSV1g2a3Y5eExjb0xfS1FZRC1KbDBpVDBJX1NoeU9sRWl0WU9ZcXdaOXFjSnp0Qld6WlJRZVFqNXNpcVBWaVNReUZqa3dobGRGUkQ5WW5KSVpKekpsM1NpM1BFcG9JOEhFa3V6N3JES3VjNExTRGUxejRnUEFYWXFMOHRJSHFCYW1hbElDYTZiOVVibU1uOXJ3S2Y1ZXhtZ9IBjwJBVV95cUxPVlNLN1ZfYm1POEpFY0cyeHlNNk9DeEdScFVUNWVNcGE3bUkzUnhyc01qdThyeXVYQWRDaVJNQVh1RmM1MFRqWnJiMlNmOFpNaXJkdjJDMTRwd3JqM2lrLVVIVHhRaDAtRkV3ay1xUzFnRHJSWlZfVUs2dU9pVVYzM0lOOGQ2TVhiQWxpeHVuSHBiTjJLZG5MdFRGNDIyRmNFeUx0OFkwZzJqaU9vN1JidkFlV05LRmt5UUJjTFdXaEcwS19keV9DeVBTaUVXcWRsZ3NfTXJ3M3dIQ3NTRmxmd1Znek0yQUVEUWd1VVdXeUxKQ0l4ZGpnd3ZZZE54ZUNuY2szQ3o3VURHMnd0WWRV?oc=5",
-      "published_at": "2026-12-29T06:55:16+00:00",
-      "impact_summary": "Major global financial institutions have released their latest gold price predictions for India heading into the new year.",
-      "sentiment_label": "Neutral"
+      "headline": "MCX gold prices rise above \u20b91.25 lakh; silver rebounds nearly 2% after latest fall \u2013 how are jewellery stocks today?",
+      "source": "Upstox",
+      "url": "https://news.google.com/rss/articles/CBMihAJBVV95cUxPdG5tT0lvdWhHQkEyZVdCamRFTnJDZlNLT0wxS21qdzlZRFdKdE1aazdxd2JLWFBQQ3RjZ3dsa1hCT3o1NFdoa3IxRGpkbjNzblNXMEZjaU1hMWVBZzVocW5OR2hGRWhDU1RqT2gyZTZhdnhaeEFoYUF6cVpsMU9Uc0tZaVgzalpQWXVxQTVVTlAzbnB4SkxwRnRDWU1ITk1Xb05MTHR1ZEh4X2U3Nmwyc0Z5aGN1eFc1Zmk4TldPWTdHWW5YX24tanQ0Z2VJNnZZRXExZG9IQmpJOFAyOHNON19XaU1SM2p2a05qbEZ3XzMxVEg4WWJQUkJWX1d3NzdQMFF2Qw?oc=5",
+      "published_at": "2026-12-29T07:23:03+00:00",
+      "impact_summary": "Domestic gold prices crossed a key milestone, offering a positive signal for retail buyers and jewellery stocks.",
+      "sentiment_label": "May Push Up"
     }
   ],
   "global": [
     {
-      "headline": "Gold steady as market waits on Fed minutes",
-      "source": "Reuters",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOMzlOR0lBbU9PZ1ppODd2R3BRalNsU0VkRUtUNDNPYzNFSWhRREVuVlA4YklzZ3l5UEtDQzRCREcta0dmTUhoR21WMlBPSUpKSFo1UHJsTGlQNlJkRW5TRENJT2pKbWljSjltSzBTVnRZcXc5Q3B6Z0tabXdjQlJ6SnY0cVpncjNlQ1d5LVVuVkpleV8xOVhjaDFNTWZXVjBxT3A2cW8wSVU?oc=5",
-      "published_at": "2026-12-29T13:01:35+00:00",
-      "impact_summary": "Global gold prices remained steady as international markets awaited key policy signals from the US central bank minutes.",
+      "headline": "Gold price today (December 30): Gold surges ahead of Fed meeting.",
+      "source": "Vietnam.vn",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNQmFqamoyQ3JjVUd0YUF0dy1TZVVhMmdySzlpZnpRSjJSMl96aEVkbGNMdXZYY1VHb3VyUzRvajZ4Ny1OOVRoRWRqOTJlVzcyMjJIU3ZiWWZsV1F1THRHZ1poNW13NWVPT3NUNXZOZkxrRUwyV3NmU1IyQVJjOFBDVVhIWExmRVF4Z3c?oc=5",
+      "published_at": "2026-12-29T22:36:38+00:00",
+      "impact_summary": "Global gold prices are rising as investors anticipate upcoming decisions from the US central bank.",
+      "sentiment_label": "May Push Up"
+    },
+    {
+      "headline": "Gold price faces a mixed monetary policy landscape in 2027",
+      "source": "Kitco",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOdHZlQzNPM3FreUREZVpTLVBQLVBZRXNTQnBsY0xCMVVMX004Vmc5ZERRN1V4dVlzYzhGYmtKcWhHTTdIejk2a1Vkd2V0NnFMc0lkN20wNUkteXkzWXVQdUlnMXEwT005T2hnaDBXcUtpWFV2eGg4dUZza1psY1ZSdWJ1QmNiXzNPUG5Fd0xsSlhKNERxUTVqbmFxcHZIOU1Q?oc=5",
+      "published_at": "2026-12-29T22:15:12+00:00",
+      "impact_summary": "A complex mix of monetary policies globally is creating uncertainty for future international gold prices.",
       "sentiment_label": "Neutral"
     },
     {
-      "headline": "Gold price outlook: Technical indicators signal recovery towards $3,825 in 2027; key levels investors should watch",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxQUnBMTXE2Ty13TzFPR19NYnRXOC1DTmkzOU9tYVV5ZjNQS1J5Vk1NWE0tSVAzS0U1NkxzSlU2WEszVGxkYmE5TEticUtPYXZSc0RkaU5pMXExMmpvMmhpd2Y5aWthdEdCb2t4c0Vsa3JSandjMFA1cUNZTUpHeXBMei1lV0dZd0hqYmFHWnBtLWxvZzNyY0o1R2tTTjJURnNfaDBjUGVBdDRkRlM3SmdPX25tSzJsWEdBSkJZUV9ZakN5OGt2Sm1keGNVRHZETER3bnlVU1ZYb3p6Q0VsWTBUQlRhbFkxSU9ybFAwRmpHVExmdGI0Si1GeFNqVlRwd2RpRndleFdxUUs1M2vSAZACQVVfeXFMTXZTT1FfOGs1Q3dld3pWRnhvSDJwdlNyT1BZLUVtLXdOU0NWZjFvUl9NbXl3UTNhYW5maWpFZEpXZzhfemtvTktpc2dtZTlkOFIzUFd0MUlWR0dBYUNaeXkxMmdxZWxCWE1lUklxb1ppZHFiUUZBRllESDFiSnVnejRVUUpsbWY1NTB2bW1ndjZIOFpnWktTOW53XzVaZDlmbEEyRERiMTUxZ2dDa1pJM01WV1l4RUFtd2ZYMXpDeXUtT2pTWFVCYnZvSk1sOFM2anpwN3RLamRMTTNlWDBPbVUtUUlyTjVNa0Q0MnZCV1h1bDhIc19aUF83NGg4VzRvbEtfU1c4SmlQZ0RialIzV18?oc=5",
-      "published_at": "2026-12-29T12:36:04+00:00",
-      "impact_summary": "Technical market indicators suggest global gold prices could recover toward higher levels next year.",
-      "sentiment_label": "May Push Up"
+      "headline": "Gold Price Sinks Below $3,600 As US Dollar Hits Fresh 2026 High - TalkMarkets",
+      "source": "Howl.Link",
+      "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE5oSmpnMVduV3NwRUtwa1JlLUhDUnpENjJkRDg0b3dxV3psdjZQLVQwQmZRcmVRSW9iUHpZ?oc=5",
+      "published_at": "2026-12-29T19:15:00+00:00",
+      "impact_summary": "A stronger US dollar has pushed international gold prices down below key psychological levels.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price today: Why is bullion rising ahead of Fed minutes?",
-      "source": "Invezz",
-      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOZnM0THpBeWxfcHBPR2ZZLVdWdzU4dnprbWtpNE0tMUtGMXA3algzUmc4SUdmd25ITkFOUnBIWVgza0xrTTVYX3ZlNmhXeGRVOGgyVkp6S19jTzlqSUJVeXF4dkNRYXNBS0Q2a2dEZkxFWkVYMmI4MTRwS08xM0ZDTGZwTTBuZFJTUlRnaF9abTZqaWdGUFVzTG5uV2tOV1dmakJz?oc=5",
-      "published_at": "2026-12-29T10:58:29+00:00",
-      "impact_summary": "Global bullion prices ticked higher as investors anticipated upcoming monetary policy updates from the US Federal Reserve.",
-      "sentiment_label": "May Push Up"
-    },
-    {
-      "headline": "Gold price outlook 2027: Prices could hit fresh record highs as US Fed runs out of room to raise interest rates",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxOUGJnTkkzeVh2X1FnRVQyR0hOaXhfSlRfTnFYLUdEMnlBSVpGbWwxd3lLZzJXckd5NEVIMUdBcUowbFB1c2h4aHlSelNJV1lDSDZDU21leDlfN0IxaHZoZ2FFMWhjYnlDQkI3TXVaZEpNUldEQUx3R3NTNHIxb1NDU2xfa3lhQkp3SlRUQ2JvLTVsTXFnUGRSN0psUS1fZG1LRV80VGVudmZ3c0cwZFhtR0s5YnNwUDU3RzI1eGMzQURnSU8yUXh5OTdnUmhQbk8tb0czT0RsWmNLVHRUR1JPVVF1bDJIN0pOUEU3T0hOVDlLNTlGNWVrV1ROMmhZSXhpcElKYnNrZnZZd9IBjwJBVV95cUxQVmJRMzBfWE1Xd3J5UUprQ1FEWWh2UzRqNUl0d0l6XzVGaUdBSWJvUE93MW45b3hldmJRSWl5dEhQby1OZWlaTGVVbXZ5dUpjRGhRdFRLLTBqQWdKRlkwSzhPUGpWMVZXekt4R0REdXVYQVA4OGtWby1GN2JsMGVHbC1teW1JTmt2Vm5HVk92c08tX0ZHNmlKb0JHV3gtelJhUGxYRnlacURsVVJ6RGFlNWJldVZRVWk5VUlWWHhmU1JQZ1VCRzRBN2J3MWUyRWFFSHBhTzg0Z0NkS2dCTjJXZVlaenRidHptMk05ZGVyal9Vd3Y3dHRzdGVoZTl1WUFVdnhPWm14bVFTclZtaVpn?oc=5",
-      "published_at": "2026-12-29T10:33:57+00:00",
-      "impact_summary": "International gold outlook points to potential record highs as global interest rate hike cycles near their limits.",
+      "headline": "Gold price update today, December 30, 2026: Buying pressure returns, potential to reach historical peak in 2027.",
+      "source": "Vietnam.vn",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOVHdJRDBNUmY1VzNod3pZem9IVlVZblgtRDlOQnNQdkZvajUyWUhJSWZKSGZEUjRYY05TenZpdFBvdER6dmlOemVTU09nUDVCbWJ0Q1hqLVVEWklidGlOOE5iQmdxQXFCMWtweFZMbnA4M09tbW1HNzl0OEl0LWVoQzRFZDdja1p5dWl1d2tkVmliamlLVC1Ha1NWUS1rT1J1NFp6aENyNVZZVUw4VzhOZGJtVVMzMWhQOWVvRXpzTThiNlNoREJkVA?oc=5",
+      "published_at": "2026-12-29T18:42:37+00:00",
+      "impact_summary": "Renewed buying interest in global markets suggests gold prices could target record highs in the coming year.",
       "sentiment_label": "May Push Up"
     }
   ]
