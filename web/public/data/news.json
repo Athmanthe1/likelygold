@@ -1,32 +1,24 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2026-12-30T07:54:01.551647+00:00",
-  "ai_summarized": false,
+  "generated_at_utc": "2026-12-30T16:58:59.463070+00:00",
+  "ai_summarized": true,
   "surprise_shock_alert": null,
-  "daily_news_takeaway": "Latest India and global gold headlines are listed below; watch US dollar moves and rupee rates for near-term price direction.",
+  "daily_news_takeaway": "Global dollar strength and lower international bullion prices are pulling domestic rates down, giving Indian buyers a more affordable buying window.",
   "india": [
     {
-      "headline": "Gold price may hit $5,000, silver $80 in 2027: Targets from leading global banks",
-      "source": "CNBC TV18",
-      "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNWDNXVEgzaC1XV3BYeGE0bUEtREZWODE5MG9pdmNRVkdsMGNqMkhvWDljRTZfTmpJb3ZFeTlqRy1ISzVGNWZBZE1NUjliU3FhQUFKQWJLVWpMTzVxeE1sb3dmdmdFT3pRNHBPUTZuaE1mS0MydFFneFBPMm10WUtQaW9CUDFVaWd1YWljMC0xLXR1Z3NqSnMxb0FOUDVyNkttZy01TUkyNXlQTWthYXEzRFdsN0hlSXV0TzZvdHhfQWExSTc1M0VfYm9PZjdlMVZRVElTWk1CcHotY2VtM01mWHZQT0dDdXFuTkhJLTZld2VlQdIB9wFBVV95cUxObGlESkp3THVPSmQ3YU9PNWV3SWVrTEJ5THI0d0RUdlJidjdqaS04R1BiYnlVa3FmZ0xjaWU3R3hvMkVkRjF1b1paTTZUbFo0SlAweFQ4eHBTVjlzRFFDQ29IQXNXMEFkY1hPZXlRMHotY2tBbEVpRld2ajc3U2dLMVlXVHRCNDRsenVfMG8yeW5xMnI0VHJ4OE9nQ0tweld6bjZQbnFoN2t0S1hWYnBsbkNSMVotbnRiUUs4WVZjMER5YkcxMnRpdTRjdUlPd0V6UWJCZ3RxbVhrcDBCdmlyV0tTWDhuYWFJZUcxV0hZMUdWTEdYd0tJ?oc=5",
-      "published_at": "2026-12-30T06:44:34+00:00",
-      "impact_summary": "Update from CNBC TV18; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Guwahati Gold Rate Drops \u20b9186 Per Gram for 24K Gold on December 30 - The Sentinel",
+      "source": "The Sentinel - of this Land, for its People",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQcEtxSDdQWnFWWGdrYk45dDRxVE9HbmtkV3pfVUdQU2dSQUpReHNZTWdDNzZyTWx5WkFzZGFyV1VnTmFoZ05faU1LTDFBNHJPcm5qbktxZ3dNU3dHejc5ZmY0bWlweDBCYUdfeXJEd0ZnRGVuMEoxdWNkNnEtRTh3ejVqeC1BeGFFVUp3XzRZQXQ0cFRTQTJoN29SSHV3Uml6OTVtY3ZVdmxRTHU0YmpxaWRhWGNqeHRmUGRuMThFTmlNYU5zOWww0gHUAUFVX3lxTE1qemFaelVQMjh0WVJvaEExMHEyRWhrTFFuck50eEVxc2VRT0JTOEU1MWRPUXVUcFNEamlMSzNVV2JuQkY2ZDM2S2xyQ185Ty00VF8yWndZUWJHYm56MEtGOV9UMWJ3bzRaUXY4dWhRTEFfNjVtSHc2ZUFnRDdoYjZXZExJMG80SDFWb1BlbERFbDk5ekNDOWtySVhBeDUzX3VUSmZwMXpsd0lNMHlKd3RIczFkalNobDhacXVGdUVzeFNwT2NzSXlLS3NkTG9tZ0NlcDVo?oc=5",
+      "published_at": "2026-12-30T10:51:41+00:00",
+      "impact_summary": "Local gold prices are dipping slightly across cities, offering a cheaper entry point for retail buyers.",
+      "sentiment_label": "May Pull Down"
     },
     {
       "headline": "Recalling 2026: Gold loan lenders go from bullion boom to RBI warning on auctions",
       "source": "Moneycontrol",
       "url": "https://news.google.com/rss/articles/CBMiiAJBVV95cUxQNkNiTnN2VFQtMnBpSWhlei13NDlkazlLQ3pGUzJMTWk1R3ZvdVhxaWNmNkEtdjlLN05iaE5xT05neGU0ZTNhMTB1S2ZGbFdOUUtDT29xR2VuUk1QRHkxZk0yd29GMjNlYzVLQThvVzhPVnNrazg5aDloMkV5Ym9hcnhWVThQeUR2RWtGOXZrRXhkR19pVVphZUxkWTdkQzNVV1FyVjR6eHR3anVuZVNNbHF2bmNDSkhJWGxPODBDOS1SR1VrUXBGSVhIeTFPOUJjSGR4a2sxS2pQOW1naWpOTHZTbzNFTFBLX29Jb3FRQlVibURnaEIxMWJ2WXhsUHVqY3habi1PSmrSAY4CQVVfeXFMTzgwN09jT2J1MDNPZ3BaZVhZVVcxNlBDUG5ma0FRS3ZQQWlWRERBblprblIxZzVOTjBZX0tLQnA3UjQ4VkF6SDlXbFJVOExCNnBDVV9BSjkzNnQyWkhYTERzN2Q0Q1NCVUI2cXY0amtKTHRiZGN2SzA4eGg0MlJoandGX2hRa1BJbWVuMHczd3B4TXF1SHNna3dmLXRjZ00wVjZhUzZaRVMxZkZ1NE1hWVlnelhWdXZabmdoQ2RqcVh2UG1ZbDR1anFONGhoZ2NXcGs5bUhOdFNIYTU2RGpkZktZVERMUS1zRVZaUHlDR0o4S3FOcEp1V040VlFZSXotT1d6aWx2UGZydFNZeEpn?oc=5",
       "published_at": "2026-12-30T06:35:49+00:00",
-      "impact_summary": "Update from Moneycontrol; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold vs Silver vs Copper price prediction 2027: Which metal's rate may outperform others on MCX? Experts forecast",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMihAJBVV95cUxQdkplUzVXQV9xSHNzSHNWa3JoQzNLOXRmMm0zS1lMT3lMckdYOFFqM0I5bUk5emNOaVRDYVNscmRucUFqR1hBNHktSXQxWUNxNVZhQWtucl84VmJJNGJ0bEVJQ0RsUmJ0M0Q0WkhTVmN2VDFtYXNhTWZBUGhjcDRZaGRocGQwcEEzLTFjUWhmZ1VyYWZIcE5NVllEZXU2T1hDbDJBQ1h2TlEzeTNBRjh3NWE3OE1iZnFxeVFZRjg4NXlXRDc1T3NlclIyaTNjdG1ZWFF0Zmd2NHRBUmhZVlBKWElkNFJpdUhqMnF4ZF9ORVREWUZJaDhCWmRHQ2lDTkROS0plLQ?oc=5",
-      "published_at": "2026-12-30T06:33:13+00:00",
-      "impact_summary": "Update from Livemint; watch global spot gold and rupee moves for impact.",
+      "impact_summary": "Stricter regulatory warnings on gold loans mean buyers should carefully verify lender transparency and auction policies.",
       "sentiment_label": "Neutral"
     },
     {
@@ -34,42 +26,42 @@
       "source": "Livemint",
       "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxON0xlQUowMUhEa0haQmtrVEk2WWh0dDlhWkFyT1pzQWhBWDBaWjFyNkZPbU56VkttSnh5RkZyWlNRdWVGOEJZZVZ0eThzVGIzNUdOeVdlTzJQeEFaUno0eHQyNnFwdGlHQ3BqbE4yZUZDeUw4R0dVTFFyUUwtZW92SU9sRHJFdUZaN002Q0ZoMEV5M01FVm9sZm9USTUybVpHUlNINmZBWEp0RXNMSVIxdnJuVEhNaW9ucUVXY1lIY1pTMllDNXlYUXZhVU9zTUlrZjVSd2ExMzV1b3JlSVRicWZzNDRyVWJrOHA0WlFLMXVBN1pDOTk40gH8AUFVX3lxTE1seFUzMS10TjFyVlNmUTYxLUk4elk5U3laZ3hIejJzVElOWW53MTBkZXRVd1YtQzRyaDhxMnB4enk3U3VRX1VTY2x5MDlIVDNQLW9qeHAyZUlKbmU4ZjNPZk1uNFR3VW5qdFc4aVExbUswc3dpNlVyOVFjUXRBcnJFaWhJYW03dWtKeHFKWEFldGlQSncxQXAwa1JJVllodU8wTjJoZFNjQmZVNkFoVWhzZFN0N2RZMVU2VmdfZXA2VEZuNHJjVVhfREgzdmRTUTlwRDUyYVJvQmNGZkdlSWZHaElGWHpiM2ZkYzQ3bEJwb09hd01xWi0tV08xbA?oc=5",
       "published_at": "2026-12-30T06:25:10+00:00",
-      "impact_summary": "Update from Livemint; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "impact_summary": "A significant correction from earlier records presents a potential long-term accumulation opportunity for domestic buyers.",
+      "sentiment_label": "May Pull Down"
     }
   ],
   "global": [
     {
-      "headline": "Having lowered its gold price forecast twice, what does Goldman Sachs have to say about the 2027 scenario?",
-      "source": "Vietnam.vn",
-      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOT1p5R09fNEhpc0x5RG16aHFEZFFIWWQ4aS1nc3JPV09wbUFLM1Ryd29RVEhvMW96dFo3YXcwTzB1RURQc0U1R1I4aGU5ZFJna1VxbVNBWDNVeW44My16UnJCS1ZVRl9MWmtpU2hWaFktX0dGSGc3TzdfVXpHUkZtVGVWN0FubnZrcjVBZmJyWVFGd0x2?oc=5",
-      "published_at": "2026-12-30T06:48:31+00:00",
-      "impact_summary": "Update from Vietnam.vn; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold News: Gold Price Struggles with Firm Yields and Dollar as Traders Await Fed Minutes",
+      "source": "FXEmpire",
+      "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNcFlrS0FXaDJFUkw0ay1MQ3VvMWN3cVQtVzRzRmZvWVppc3hIdHhPSDNYaXZhMTRJWmNMOE5VQVFVRVI1RWZVdGQ5cFE5RkViZXFCNTV4dHFaa0wybFItd3BrYXJ3NktzSDZ0a3FEWHJpQmxJeXFaNWUtN2U2aV9TZ0VkM0lrR183TnNLU1RZcE1SWmE4Y2UxVERzcjhuMDRGYTlvMnZLeHFWNUd3ODZHdnZ0RTgyYjJEenNVYkhCSVYzUHBrTHdpY1BycjA0eDVsR3VEaQ?oc=5",
+      "published_at": "2026-12-30T16:50:34+00:00",
+      "impact_summary": "A stronger US dollar and firm yields are weighing on bullion prices as international traders await Federal Reserve updates.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price may hit $5,000, silver $80 in 2027: Targets from leading global banks",
-      "source": "CNBC TV18",
-      "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxNWDNXVEgzaC1XV3BYeGE0bUEtREZWODE5MG9pdmNRVkdsMGNqMkhvWDljRTZfTmpJb3ZFeTlqRy1ISzVGNWZBZE1NUjliU3FhQUFKQWJLVWpMTzVxeE1sb3dmdmdFT3pRNHBPUTZuaE1mS0MydFFneFBPMm10WUtQaW9CUDFVaWd1YWljMC0xLXR1Z3NqSnMxb0FOUDVyNkttZy01TUkyNXlQTWthYXEzRFdsN0hlSXV0TzZvdHhfQWExSTc1M0VfYm9PZjdlMVZRVElTWk1CcHotY2VtM01mWHZQT0dDdXFuTkhJLTZld2VlQdIB9wFBVV95cUxObGlESkp3THVPSmQ3YU9PNWV3SWVrTEJ5THI0d0RUdlJidjdqaS04R1BiYnlVa3FmZ0xjaWU3R3hvMkVkRjF1b1paTTZUbFo0SlAweFQ4eHBTVjlzRFFDQ29IQXNXMEFkY1hPZXlRMHotY2tBbEVpRld2ajc3U2dLMVlXVHRCNDRsenVfMG8yeW5xMnI0VHJ4OE9nQ0tweld6bjZQbnFoN2t0S1hWYnBsbkNSMVotbnRiUUs4WVZjMER5YkcxMnRpdTRjdUlPd0V6UWJCZ3RxbVhrcDBCdmlyV0tTWDhuYWFJZUcxV0hZMUdWTEdYd0tJ?oc=5",
-      "published_at": "2026-12-30T06:44:34+00:00",
-      "impact_summary": "Update from CNBC TV18; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold price nears one-month low as dollar firms ahead of Fed minutes",
+      "source": "Mining.com",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOZDZocEFUNTdrSU42NW42cEdsYzFwYkhTMDVudWlpZ3FBUmtpM1hhQk1uNkdnbnNGZEtMc1NtZVJXanJlTkkza2JNa3JIYTBOeXM3WThzX08za3c5YzZ3Tk5yUXZLSEM0T1RHOWg3M3RkQjRoSkI0U21UQVJTNFVUTW1lMi1nNjRLSE50VlJUdjdXQWdDSkJrejdSVQ?oc=5",
+      "published_at": "2026-12-30T15:59:35+00:00",
+      "impact_summary": "Global bullion prices near one-month lows due to currency pressures, making imports cheaper for Indian buyers.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price drops by Rs 3,800 per tola in Nepali market",
-      "source": "Nepalnews.com",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPT3lQd3FQbk9xSkhPTzdFdENNaE1pX2VLSVZobUNydEJHMmJEY3FlellqUUh4VzRqR2JWa2YzZThabGdNa1hyMVBTRmVpQTdNOUI5OXJDbExNazEtdTNVazQyNlB4RDJlU0FiY3Z6TGxSUVMtSTZFQTU1TjdKX0lrLUV4S1pDOGFIR3BXbHpQRmxVS1lRbHZMdWNKMA?oc=5",
-      "published_at": "2026-12-30T06:40:29+00:00",
-      "impact_summary": "Update from Nepalnews.com; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold price today, Wednesday, December 30, 2026: Gold prices dip below $3,600 on strong dollar, Fed expectations",
+      "source": "Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxOSlhDcnVXS2tsZE52ekxqZ2xXMWRobGxqNzZBVXFxZHJyZG1JTlUzX0JoTEpoUV91dGFacUtHSmxEcGNBcW11SXZwVVAySmIwLUhvb2VQZGx6eThuVmVldzBGNjM3ckVjS2tLaXNKamlUdXN4dlJsaDBKZ25YNXhJYkRIMGJYSVotSmgweE5IN3lIclBhUHV1VWhMWS14Y250eDBuSGJ1ZHJ0aHhXWUpiOUF3VVFMODVyUVZ6cGxSZEpYT0gxcC0tOVhNRl9hTmdEZ3AtV3A1TzlqLUpfcU5meEpBV0Jiekk5b2VyS1U0cmpvVWVUb3lCVUoxY2M2LTVRZ3pPQkFNY0ItcmR3?oc=5",
+      "published_at": "2026-12-30T14:40:26+00:00",
+      "impact_summary": "International gold prices dropping below key psychological levels could translate to lower retail jewelry costs domestically.",
+      "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold price prediction today: Will gold remain under pressure? Check December 30, 2026 outlook",
-      "source": "The Times of India",
-      "url": "https://news.google.com/rss/articles/CBMi5AJBVV95cUxObDVHMmdlTXR0aWtfNjNSbTdZejlLOENleWdndDBESWRxUXVhYTRrYmRZTG1ZZUdqMFVZd1RZTVNScUZhT09MdHJqUWZ4bzdBeGMxZVhVODJ2RVZqZ0NBRFB2UVZoYjNkSWFLOTdjRHNDX1A3ZEhqWHNwRjVvdlVKaUVTQVZkM3g3RUh6T0pKdWxpN3hvMzJCOHF3ajQtdDdTQTk5cGhGalJ0SGRBZ2hDR3lCdVdKWWRjaXloWTFGSWNEbWY2SUUzTGdwTU5XekNSU1pLMU11ZXJwVGx1MW4tVmxIQlBMX0xLT2NFYUhMRUJCQTVSMHdYWEVwVE1SdW5USTd5SFliMXpaSm9xOGw4WXN4cm4xTW5XR3RjWjBHZzBuRWhuajFvRTlZUk5CRlVEbnBaRXpxMWJJWWJESVZaWUZMWU54Qzl6T0Vock9yNFBQV3FtWVVKcTFNSlJUeTJKQy1hU9IB6gJBVV95cUxQNVd1MW54OTVEaGxCWEotSHZGdG1ibVdOS1c5MFN0NC05bU13V2p2Wk1vdXAwNE85OVhqV0dtbkRWVzE4UDZscmVCZHJ1T1B0bnZWZ2oycDg2Sm5SV3JKSmRjN0ZENVlvWVdYeUowanIzRDI3VkNBNmNoTTF6anBPM0VzVEZsZWhObVZoUEdBS3Y3elFoVUc2Mm1oSjV4T3k2QWNGLXJKYUEycmFFaGYtR3V4YzA1X2F4Z0RrOXdGOVB6UVpsbEtjOWVBZk95aW5zSXVlSVVzVUFVUWNCUmNJalFJN0NxYWpEc3BNRjlGczBjUW9tdnpZbVdxYUJOdTNjLTlEVXBXZF9vUUZtMG9Xby1USzJIeGZtSUppUFB5dzVtODBNWjFzd0t3RXR2am9rcUc5bmduVzRlTmQtdzFwV2hZUGRCOVVlU0Z6b0l2TFNRWllFTlZ3b1B5dXdyMWlmbHRJUW9saGxCQQ?oc=5",
-      "published_at": "2026-12-30T06:18:00+00:00",
-      "impact_summary": "Update from The Times of India; watch global spot gold and rupee moves for impact.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold Price Resumes Selloff as Strong Dollar Caps Demand",
+      "source": "FXEmpire",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNalcxaHVXLVZsdjJhd0dPNFNWcjlQZTRVbnBsa0lJLW9HdElhMVBOTThvRGhYZW1pOW1FM0V5TnUxdTdEWW1iZlRtNmVLclJZWXY2NVVSRFhpYVFCVHN0c09aT0FMWFlkRVcxS0M3SXpWc1E1NlFIblMwNjYyMmRsQUZGR0RFNzIxU0YxdlA2ZERfT3ZkQlg3SGtNWjRqMTBpUEk3cnoyQmN2dw?oc=5",
+      "published_at": "2026-12-30T13:43:40+00:00",
+      "impact_summary": "Continued global selloffs driven by a robust dollar provide ongoing relief for retail gold purchasers in local markets.",
+      "sentiment_label": "May Pull Down"
     }
   ]
 }
