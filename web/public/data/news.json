@@ -1,74 +1,66 @@
 {
   "schema_version": "1.0",
-  "generated_at_utc": "2027-01-02T01:59:05.492251+00:00",
+  "generated_at_utc": "2027-01-02T12:11:32.657089+00:00",
   "ai_summarized": true,
-  "surprise_shock_alert": null,
-  "daily_news_takeaway": "Gold prices are seeing mixed movements globally as currency strength and new year forecasts shape buyer sentiment.",
+  "surprise_shock_alert": "Geopolitical tensions escalated sharply following unexpected strikes involving Iran, driving sudden safe-haven demand.",
+  "daily_news_takeaway": "Global geopolitical tensions are driving international gold higher, leading to elevated domestic prices for everyday buyers.",
   "india": [
     {
-      "headline": "Gold, silver prices today, 2 January: Check retail rates of 24K, 22K gold, 999 silver in Delhi, Mumbai and Kolkata",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxQT1JRWnNBdDhpNXlxQjdQdzhacUZKWjMxVDJ5alpxTWpOSzRtM2p5WUZCNzNBT01DU0tTOXhDWWVXeWJNOXk2Q2R2TVJQejkzaFR5SXdCUzhyOXh1ZkxJZEwxcFhuY3A3SFNBaW50dGpYWE96ZWFyeHhRdm5CaG8xZU1KLWt5NGNkeS1NNy01MXgxZlh5Z0NpbXRLZHpmZHpuajJkV25pSUtYeG1TdUw3cE5XcjdjWUhsWi1fMlZoZV9xaTVQQ3R3X3hWYm95ZmFHRUYwcHh5dEZJS0Jzcnl5TVl2dHJ3OWxOUmVHWWZEQzA1dzNyall2dGtOakVfaEdSSHpTb2hZQdIBjAJBVV95cUxQQmhJUFZNOUtscVpHWEg1VmpLbklWNVdWZDdwZThPcFFBMHl3REJnSklxWmdPb0NXR0lVMGxYZmpoTjR2QkcxMnl3LVlERWVKU1Uxc2ZtcFBESl9kWXVUaVo2akVmbXZWQkUxMFBYRFQxNGwtNldhQWlmZ21Hb2tzWThieFJlT2E0dWNpcE13S2FRWFFMNWFocWxiUGVGMXA3SEZiZ0o3QjB2N2NqMTZoZHlHMzd4aFZKd1BEUGJDeWpIcjJ6emU1SUFNSXJnV3o4cnhzekxZTWlKMDVJN3hlcDFnXy1RUlJ1Zk5lTnVjX01rNW5hUlMyWkl1TDF0UzhnR2RxZDlRdy1xMG5G?oc=5",
-      "published_at": "2027-01-02T01:34:55+00:00",
-      "impact_summary": "Retail gold prices are updated across major Indian cities for buyers to check daily market rates.",
-      "sentiment_label": "Neutral"
+      "headline": "Pune Gold Rate Today: 24K Gold Rises by \u20b9600 to \u20b91,26,440; Silver at \u20b91.60 Lakh per Kg",
+      "source": "Pune Mirror",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQSEtldmtKU3duMklNMUEzU1o5MUJ3bmY4RThPRUlWYjNTa2xJdkpEdzlaMjNscmlWSms1bGs4MTh3NHI3R0JBOFNtV1haNjhJcVhIWFV3Slc0MHRCZWk1OXc3anBuaDF1TEE3T3BJV05zczZfRjIybTlEMndBTEFrR1V3?oc=5",
+      "published_at": "2027-01-02T10:16:50+00:00",
+      "impact_summary": "Pune gold prices rise to 1,26,440 rupees, meaning retail buyers face higher costs for physical purchases.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Sovereign Gold Bonds early redemption in January 2027: Is your bond on the list? Check dates and deadlines",
-      "source": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNMVkwWENISWUzWldwbGRub0t5RXVVeDZpMzhiVzlOWmxxeFJtM0xwUVdrMmdQbWZJZTVadk9TV0dZeGlQemZOWHhMVkwzT3hrc2NmbjRrMWhlYTFwVVNsRTdRRk5vT0pOUVRFZGlXNVE5Z0ZBd09aVDVsbmQwNEo2QTdCUnVmRXZhUEg4TkRneFpDZFpDc3p0bnNVakJVS2Z2dzdhanc1cjBhazA4UVZvbmxmOEVudXMxZHdxMzRSMF9kdlJwOW1falZhQmlOLUpKRm9sR0tjNlBIQkQ4TWhnYU91Y3lZUUNnMlA2ZlBFSGRGcVZreXo0NWlJY3lHRW1Jc0tVTUxia9IBjAJBVV95cUxNVjFxbG1iUkdUWnI0VmhrcWVjc3lrR3h4SlIycWpFR1A5YS1Hd0xSazBoeS1yZ1EwMFpmenVwTVVWRkxwR2hYRUFjaVUtN2JDbmp0RXNjY2NnSWVydnRiY2hyMGdYbGVoOTQ0WVJFLXRwd0tmR3VodFhVOUwwVkM1anducGVZMnRDZVdxV0c0NFllZnFRdWxhbXJMblJrSUFoTEVJUlVHU09qWTNPTndmU0hNNE5FdmJNaUp5QzV2RWRkOFo1SS1rSTdYOWNDTjhQY0JxeWVQWFJnSXExSUo3S3ZWYWQ4alZHcUlsd1JrUGhtOTB3aC1MTDZnY0llVzBCS0FGekthXzF4UFBG?oc=5",
-      "published_at": "2027-01-01T14:39:24+00:00",
-      "impact_summary": "Sovereign Gold Bond holders can look into early redemption windows opening this January.",
-      "sentiment_label": "Neutral"
-    },
-    {
-      "headline": "Gold Rate 2027 in India: New Year Begins After a Volatile 2026; Will Gold Prices Recover or Fall Further?",
+      "headline": "Gold Rate Today 2 January 2027: Should You Rush to Buy at Rs 1,24,960 After the Iran Strikes, or Wait for Monday?",
       "source": "theopenpress.in",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxONGxVTF9tekhyYTd2cHVDSTVoV1ZJZ0tCLVFkN2kzMHRXSkozQjlMNUpWR3IxRGQySzlQRFFUMzZJcmNnUFJHUjJiTndhSEJJZFUza3M5YW9TV0FGa2tqMVpPZXNjQVZzYWpmblZyMXFmSjJsbjQxT3FFVmNtR2N6RVZR?oc=5",
-      "published_at": "2027-01-01T13:09:00+00:00",
-      "impact_summary": "The Indian gold market enters the new year following a highly volatile previous year.",
-      "sentiment_label": "Neutral"
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5BX1dWbDdBUWNwRmJPemlOOUdPX0ZzRGtLUnh5ME1RWnZVNWU0U1Nad3c5Q2F6anhNc2g1SFVSMmV5ejRsQWliMmpFbldJNUNMUUFrVVBaVHpOOVRxcDRHejVOS3NjVnF1dzR3QXByRQ?oc=5",
+      "published_at": "2027-01-02T11:09:13+00:00",
+      "impact_summary": "Iran strikes push gold prices higher, creating urgency for buyers deciding whether to purchase now or wait.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold Rate Today 1 Jan 2027: Surprise \u20b9160 Cut On New Year",
-      "source": "Flickonclick",
-      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFB6R2JEUUVIX3ZXUzFFYlplaFN1bng4QlFNTzFzb1M3RjV2R3ViOHZvVjJDbEZRZ1E5ak9uVVc1N2ZmUWYxdDI5SXBSTFMzSFpGNWxxRC1VUDd5SXVSNGFRQjlPV3o0SG4xMzN5WlZsMk5LQUhUSUk1VA?oc=5",
-      "published_at": "2027-01-01T09:00:30+00:00",
-      "impact_summary": "A small price cut brings a brief festive discount for local retail shoppers on New Year day.",
-      "sentiment_label": "May Pull Down"
+      "headline": "CBIC revises gold, silver and edible oil import tariff values from 1 January 2027: What it means for your pocket",
+      "source": "Livemint",
+      "url": "https://news.google.com/rss/articles/CBMiigJBVV95cUxQNGhuMDdrb2o2dHpDc3RQVk1xNjBUWU16SmpCZ1VEcE9UUE9Ob0hPNlVOemRmX0ZwNWlMM1ZLdFVSTjIyWnN2MWV4WkpCN1IzYWhsNllwd2RsLWRwTUJHdDQ3TW55bHNSN25pcGp4ZGtIQ09hN0xJMEtfY1U5UXJwcEtOUGhIakNoWWlPMTVheHhqS05RYTVidE5xajgzX0cwSW5hVHpBdWJqTENycUpDQTA4WHFmblk1ZE5PT0U0OHctZUdkemdReWhhdEl4dVVFblg2aUVtdThtV09VUk94SmVmV2hWWDNYZ013QXB5eXlPWU5mcDcxLXRDaXBWMDJTU2Q0NExiQzNxUdIBjwJBVV95cUxOOWFkaTJXWGNCM0ZJeHRURXo0Z3J2RG9LVkxLY0hOdjhlWmJtbzA4bFZpdVBTQ0h4cnVvSXZ2VzlELUNwa0xYQ1dKYmQ2WWJQQlFpVVhCZnVESUd6OWdfSUZQUjFQUHlmX1N1UXlONHkxNDhQNVpJVVA0SlBpOVR0dWZiX3RUYWp4YzhkZHk4VGtxREd5YWM5V3I1QWtxV05zZ1dQQU1zX09LVm1CMFhGc1JSRk9iUkE2aXpla2I2emxOQUN5djh4OU44N0ZPbmFxMVFodVh5VmoyanhzOWlBUFRPOGl6Yy1ZZlExN3hSckdkRFNvRE44dHJvR2VxQzdrX3k4RkJjUERyT3ZOMEpR?oc=5",
+      "published_at": "2027-01-02T08:38:44+00:00",
+      "impact_summary": "The government revised import tariff values on gold, which directly impacts the calculation of import duties for buyers.",
+      "sentiment_label": "Neutral"
     }
   ],
   "global": [
     {
-      "headline": "Top bank resets gold price target for 2027",
-      "source": "TheStreet",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1KX0J5TVcwRDVCSms2cm51ek5qWEF0QmVlWHpJeS11VGE3Mm1ubzRmdzBiV1hXVHJTME5nTHYtVU44M0NuQ25QRnZIQmJ0dk5ORnhJQjJ0d1ZFTS1mdTczbWI1eXV4eEtFYVBCZXNmRDFMNVlsVW1CLVZiaDN0VE0?oc=5",
-      "published_at": "2027-01-02T00:33:00+00:00",
-      "impact_summary": "Major international banks are releasing fresh price targets that could guide global market trends.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold Price Today $3,579: Iran Strikes Before Sunday Open",
+      "source": "FinanceFeeds",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNbkxyZjVaZ21SLVRpdURFdDFxTUhxYUV4Zi0yZzFIX2tsNEVHMjVZbDJ4UUZNQXpfZFljY0hqMThNdzlJT0VWNVIwdUh3aDF6dWxxemh5QmRRVDh4ZGRaOGs4R21GRXR6MHhwVUtCc2JsS2dScDhITHFnUER4UE9SSE5jMmE5ekstTmtEMDdVWkdYazZUV19Lck5QQjdQRGtjdzNpYzdidWpaY2xuZVphWkJFaVZYQ2hNcWVR?oc=5",
+      "published_at": "2027-01-02T06:53:29+00:00",
+      "impact_summary": "Geopolitical tensions from Iran strikes drive international gold prices up towards $3,579.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold price today (January 2nd): Gold awaits a turning point at the beginning of the year.",
-      "source": "Vietnam.vn",
-      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPeUxmNnRNSEFlZkRMdks0LU9rRXlFNDhGVVpGbnNvTDJTalBIdUhWQ0RaRENCNUg5YzNWSVV2VFd0OUtkYXhGYjN3MEJhUUZTX1U3SVlwNU91TE1CdXB0YTBQVWRRd3VZM2xGOFNvOWh5UHlCeUNTb2wwTExMS0g5MktR?oc=5",
-      "published_at": "2027-01-01T22:20:55+00:00",
-      "impact_summary": "International bullion markets are waiting for new economic triggers at the start of the year.",
-      "sentiment_label": "Neutral"
+      "headline": "Gold price at the close of the session on January 2nd: Strong increase, more major banks forecast gold price to reach 4,500 USD/ounce",
+      "source": "Laodong.vn",
+      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPbjJNbGtnRUZSZC01eWkzUVFNQXExVVYwU3lnMXNXRU55aVVRTUQ1UXJTM3R3bVdFX21lQzFIb0hFSmprTm9jMEpQVHhXOHRHSW9pZ3BrWlFPNVkzMHpBNFVZOG1Zb09PU3NpSURmQWhmZ2R4Wm1BbnByT2N4N1BNWWZXSDZCRlM5RUl0U3FRc1RocjlPc3k0QmRoTi1qZ0VxdTFCdnRUX1NfTHJIWjBBamV0VEd1d2U3ODl3R1BmaE5JemdUR2tLNjNMN2ZzOTNxX3c?oc=5",
+      "published_at": "2027-01-02T10:39:58+00:00",
+      "impact_summary": "Major international banks forecast global gold prices could reach $4,500, signaling strong long-term momentum.",
+      "sentiment_label": "May Push Up"
     },
     {
-      "headline": "Gold forecast: XAU/USD undermined by US dollar strength",
-      "source": "stonex.com",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNSEpmV3pXUVlqNWs5emNiOERGX3NLalhkLUhnS0NNZVBOUDY4b25JaTc1OC1rUmxMRkNkUThRUTBhOXV4SjJyOExDeXRscm5DcG0wb1dEOGplejBGMWFrd2xROFdaa2d5Sm1FNDlybkFQTTNINHowYXBGdXIyUnM2T1IwWlBMQ28weHNIbnNLQ2M0VEU0ZENIVUF1YUFVSTlHOU1PSw?oc=5",
-      "published_at": "2027-01-01T19:25:25+00:00",
-      "impact_summary": "A stronger US dollar is putting downward pressure on international gold prices.",
+      "headline": "Gold declines \u20b92,267, silver up \u20b925 this week: 24-carat gold falls to \u20b91.24 lakh; silver rises to \u20b91.48 lak...",
+      "source": "Bhaskar English",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPT1RWR283azRFM1d2QlhqZlRBZG12d01HU1c3alJpVUN3dzFkRk1ybTZjcWVTa09UcmNJSGdhcVNqQm02aWhUTk1DdHlBaTZObDVPSHh5SHV2UEpKZUVoZWp5bHpVS2Z0V09NQjc5enVtLW1HRkIyTS1Nc3o3d3h4dXdQNk92c18tRE1BRWw0NTBmVjlualZsTy1tWEcxc3BPektONEtkQm5fQlZxWUxROGFaY1dLQndz0gG-AUFVX3lxTE5lczFUWW5OMy1SSlVZSU9LSVZ4OTVjcFJEdDR0TjBDcDBzUHhkSkxGRmtkZ1E5WjFLbnBGWV9rUGNvUGw4Z1JOR3g4UElDRUotaFlDWWlic29nX1FreEhKUnVJVHcyMnVqQkRJcEdaUGJOZDJoMWNwS2FnQzRMQ0tRUjMxTjRBamNxTUY0YVZqaS1lMHZYdnVQdkRYcFA1Rlo0SVRjRzgwMGRxdnAwaURjQ3FQWlNUWC16ZS1HY0E?oc=5",
+      "published_at": "2027-01-02T07:11:32+00:00",
+      "impact_summary": "Global gold prices saw a weekly decline down to 1.24 lakh rupees equivalent, offering some temporary relief.",
       "sentiment_label": "May Pull Down"
     },
     {
-      "headline": "Gold Price Forecast \u2014 XAU/USD Rebounds to $3,578, $3,779 Target Opens Above $3,663",
-      "source": "TradingNEWS",
-      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPOElZUHE3V0t6WkZNOWxsNGUxMlNtQ2JGbU9hS2VSb1dhWTExZkpnNVRldzRycGx4Z1FNOVJFQW9sMVZYelY3RXp1RXViLVEwMGNGSENNcVhXN2lrZ0E2cHFwSUpXaHoyZXVIR21yYlI2YVQ1UlhtQ2xFSmtqVWs3YTdYSEV3R3VJNnRLQWI1OEVxcXVVQVk4SzhJcG54OFdXeTA5NjNjYVBRMWl4ZWc?oc=5",
-      "published_at": "2027-01-01T17:18:58+00:00",
-      "impact_summary": "Global gold prices are showing a rebound with higher price targets being discussed.",
+      "headline": "Gold prices gain",
+      "source": "VnExpress International",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZXhBM1lVLThXY3kxeU1EMGN6cGtXaGJOblhfREJxUWg5ZXFaM2FjOVQ0eEVpc1ozV3RuZk9Qd1pjLUtFUVR4MVpQMUp3dTRnOC04RmM5cUp2U2xOVFUtX3lHcUdVZnBOQk01Q3A2TmFXYmNfeTdLRkp2ck5xRmV2ag?oc=5",
+      "published_at": "2027-01-02T06:34:10+00:00",
+      "impact_summary": "International gold prices show steady gains as broader market demand remains supportive.",
       "sentiment_label": "May Push Up"
     }
   ]
